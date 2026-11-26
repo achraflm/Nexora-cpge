@@ -1,0 +1,17 @@
+\chapter{Fondation NestJS — Gateway}
+\label{ch:nest-gateway}
+\section{Bootstrap et séparation}
+\code{microservices/gateway/src/main.ts} appelle le runtime avec la base optionnelle. Le runtime valide l’environnement avec Zod, crée l’application avec \code{NestFactory}, active les hooks d’arrêt et écoute sur l’interface prévue. Le port Compose est 5100. Le module Gateway expose \code{GET /health} et \code{GET /health/:service}. La liste interne fixe la destination et le port. En mode Docker le hostname correspond au service. Le contrôle à distance possède un délai de trois secondes. Un nom inconnu renvoie 404, une destination indisponible 503.
+\sample{nest-gateway}
+Ce relais ne forwarde aucune route métier ni identité. \code{EventEnvelope<T>} dans le runtime décrit un contrat de données et aucun publisher ou consommateur actif n’a été relevé. \code{check.mjs} vérifie les endpoints déclarés. Les limites de ce contrôle sont les mêmes qu’un contrôle de vie HTTP. Il ne démontre pas la connectivité PostgreSQL, RabbitMQ ou MinIO de l’application.
+
+\src{microservices/packages/runtime/src/index.ts}
+\src{microservices/gateway/src/app.module.ts}
+\src{microservices/scripts/check.mjs}
+
+\input{microservices/nest-identity}
+\input{microservices/nest-academic-content}
+\input{microservices/nest-communication}
+\input{microservices/nest-student-analytics}
+\input{microservices/nest-document-processing}
+\input{microservices/nest-adaptive-qcm}

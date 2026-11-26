@@ -1,0 +1,13 @@
+model DigitalVersion {
+  documentId String             @db.Uuid
+  number     Int
+  kind       DigitalVersionKind
+  blocks     Json
+  warnings   Json?
+  engine     String?            @db.VarChar(200)
+  createdAt  DateTime           @default(now())
+  document   DigitalDocument    @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@id([documentId, number])
+  @@map("digital_versions")
+}

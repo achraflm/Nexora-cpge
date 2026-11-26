@@ -33,7 +33,8 @@ import {
 import { MathFormula } from "@/components/MathFormula"
 import { DocumentStudio, type StudioDocument } from "@/components/document-studio"
 import { StudyWorkDeposit } from "@/components/StudyWorkDeposit"
-import { sendStudyActivity, studySubjects } from "@/lib/study-activity"
+import { studyCorrectionLink } from "@/lib/study-work"
+import { studySubjects } from "@/lib/study-activity"
 
 // ============================================================================
 // TYPES & DATA
@@ -377,7 +378,6 @@ export function ConcoursPdfExamViewer({
     setExamPhase("submitted")
     setShowSubmitModal(false)
     setShowSoluceUnlocked(true)
-    if (exam) void sendStudyActivity({ type: 'copy_submitted', itemId: exam.id, subjectCode: studySubjects[exam.subjectId] })
   }
 
   const toggleQuestionDone = (id: string) => {
@@ -526,8 +526,9 @@ export function ConcoursPdfExamViewer({
           )}
 
           {/* Right: Actions and Mode Switcher */}
-          <div className={`flex shrink-0 items-center gap-2 sm:gap-3 ${viewerMode === "normal" ? "max-sm:w-full max-sm:justify-end" : ""}`}>
-            {viewerMode === "normal" && exam && <StudyWorkDeposit key={exam.id} kind="concours" resourceId={exam.id} title={exam.title} />}
+          <div className={`flex shrink-0 flex-wrap items-center gap-2 sm:gap-3 ${viewerMode === "normal" ? "max-sm:w-full max-sm:justify-end" : ""}`}>
+            {viewerMode === "normal" && exam && <StudyWorkDeposit key={exam.id} kind="concours" resourceId={exam.id} title={exam.title}
+              correction={{ links: studyCorrectionLink('Ouvrir le corrigé du concours', exam.corrigeUrl) }} />}
             {viewerMode === "normal" ? (
               <button
                 type="button"
@@ -1371,7 +1372,8 @@ export function ConcoursPdfExamViewer({
               </p>
 
               {exam && <div className="mb-4">
-                <StudyWorkDeposit key={exam.id} kind="concours" resourceId={exam.id} title={exam.title} />
+                <StudyWorkDeposit key={exam.id} kind="concours" resourceId={exam.id} title={exam.title}
+                  correction={{ links: studyCorrectionLink('Ouvrir le corrigé du concours', exam.corrigeUrl) }} />
               </div>}
               <div className="flex flex-wrap items-center justify-end gap-3">
                 <button

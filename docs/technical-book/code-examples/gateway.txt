@@ -1,0 +1,9 @@
+  app.use(cors({ origin: corsOrigins, credentials: true }))
+  app.use('/api/health', createHealthRouter(healthTargets, internalSecret, quota.checkStore))
+  app.use(identifyAccessToken(accessSecret))
+  app.use(quota.beforeAuthentication)
+  app.use(authenticate(internalSecret, authUrl))
+  app.use(quota.afterAuthentication)
+
+  for (const route of serviceRoutes) {
+    app.use(createProxyMiddleware({

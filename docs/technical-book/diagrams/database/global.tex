@@ -1,0 +1,9 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+\tikzset{schema/.style={block,text width=62mm,minimum height=17mm}}
+\node[schema] (auth) at (-3.55,0) {\textbf{auth}\\User → Student, Administrator\\User → RefreshToken};
+\node[schema] (catalog) at (3.55,0) {\textbf{catalog}\\Subject → Chapter → Lesson → Exercise\\Exercise → ExerciseAttempt\\ClassicProblem → ClassicProgress, ClassicReview};
+\node[schema] (exam) at (-3.55,-2.65) {\textbf{exam}\\StudyWork → DigitalDocument\\DigitalDocument → Originaux, pages, versions, jobs\\CncExam → ExamSession, WrittenSubmission};
+\node[schema] (contact) at (3.55,-2.65) {\textbf{contact}\\ContactTicket → ContactMessage\\ContactTicket → Notification};
+\node[schema] (analytics) at (-3.55,-5.15) {\textbf{analytics}\\Journal, documents récents, streak et reçus\\Liens par identifiant d’utilisateur};
+\node[schema] (qcm) at (3.55,-5.15) {\textbf{qcm}\\QcmQuestion → QcmChoice\\QcmSession → QcmAnswer\\QcmMastery et QcmSpacedRepetition};
+\end{tikzpicture}

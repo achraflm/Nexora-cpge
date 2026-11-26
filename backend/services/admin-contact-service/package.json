@@ -6,8 +6,10 @@
     "dev": "tsx watch src/index.ts",
     "start": "tsx src/index.ts",
     "typecheck": "tsc -p tsconfig.json",
+    "contact:integration": "tsx test/contact.integration.ts",
     "db:generate": "prisma generate",
-    "db:push": "dotenv -e ../../.env -- prisma db push"
+    "db:migrate": "dotenv -e ../../.env -- prisma migrate deploy",
+    "db:check": "dotenv -e ../../.env -- prisma migrate status && dotenv -e ../../.env -- prisma migrate diff --from-schema-datasource prisma/schema.prisma --to-schema-datamodel prisma/schema.prisma --exit-code"
   },
   "dependencies": {
     "@cnc/common": "*",

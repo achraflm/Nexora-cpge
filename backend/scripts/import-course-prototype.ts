@@ -4,7 +4,7 @@ import { open } from 'node:fs/promises'
 import { coursePrototype } from '../content/courses/prototype'
 import { pdfUrl, sectionsLatex } from '../content/courses/format'
 import { prisma } from '../services/catalog-course-service/src/db'
-import { cpgeProgramme } from '../../frontend/lib/cpge-programme'
+import { cpgeProgramme } from '../../shared/academic/cpge-programme'
 
 const subjects = { MATH: 'Mathématiques', PHYS: 'Physique-Chimie', SI: 'Sciences industrielles de l’ingénieur' }
 const programmeSubjects = { MATH: 'maths', PHYS: 'physique', SI: 'si' } as const
@@ -51,7 +51,7 @@ try {
       const lesson = {
         chapterId: chapter.id, title: course.title, estimatedDurationMin: course.minutes, orderIndex: 1,
         contentLatex: sectionsLatex(course.sections), coursePdfUrl: pdfUrl(course.slug, 'cours'),
-        editorial: { source: course.source ? { ...course.source } : null, summary: course.summary, legacyId: course.legacyId ?? null, quiz: course.quiz },
+        editorial: { source: course.source ? { ...course.source } : null, summary: course.summary, legacyId: course.legacyId ?? null },
       }
       await tx.lesson.upsert({ where: { id: lessonId }, create: { id: lessonId, ...lesson }, update: lesson })
       for (const [position, exercise] of course.exercises.entries()) {

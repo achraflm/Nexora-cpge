@@ -25,10 +25,10 @@ import { UserProfilePopover } from '@/components/UserProfilePopover'
 import { StreakBadge } from '@/components/StreakBadge'
 import { getStoredUser, DEMO_STUDENT, UserProfile } from '@/lib/auth'
 
-export type NavTabId = 'dashboard' | 'ressources' | 'cours' | 'annales' | 'problemes' | 'qcm' | 'contact'
+export type NavTabId = 'dashboard' | 'ressources' | 'cours' | 'annales' | 'problemes' | 'contact'
 
 export interface NavItemConfig {
-  id: NavTabId
+  id: NavTabId | 'qcm'
   label: string
   icon: React.ComponentType<{ className?: string; strokeWidth?: number }>
   hasBadge?: string
@@ -39,7 +39,7 @@ export const MAIN_NAV_ITEMS: NavItemConfig[] = [
   { id: 'cours', label: 'Cours & exercices', icon: BookOpen },
   { id: 'annales', label: 'Annales', icon: ScrollText },
   { id: 'problemes', label: 'Problèmes', icon: PenTool },
-  { id: 'qcm', label: 'QCM', icon: Sparkles },
+  { id: 'qcm', label: 'QCM (à venir)', icon: Sparkles },
   { id: 'contact', label: 'Contact', icon: LifeBuoy },
 ]
 
@@ -101,7 +101,8 @@ export function Navbar({
     return () => window.removeEventListener('nexora-user-updated', handleUserUpdate)
   }, [])
 
-  const handleTabClick = (tabId: NavTabId) => {
+  const handleTabClick = (tabId: NavItemConfig['id']) => {
+    if (tabId === 'qcm') return
     setMobileMenuOpen(false)
     if (onSelectTab) {
       onSelectTab(tabId)
@@ -166,7 +167,7 @@ export function Navbar({
           </span>
         </div>
 
-        {/* CENTER: Navigation Items (Épurés, Sans Encombrement, Badge '15' sur QCM) */}
+        {/* Navigation principale */}
         <nav className="hidden xl:flex min-w-0 items-center justify-center gap-1" aria-label="Navigation principale">
           {MAIN_NAV_ITEMS.map(({ id, label, icon: Icon, hasBadge }) => {
             const isActive = activeTab === id
@@ -174,9 +175,10 @@ export function Navbar({
               <button
                 key={id}
                 type="button"
+                disabled={id === 'qcm'}
                 onClick={() => handleTabClick(id)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`flex h-[62px] shrink-0 items-center gap-2 border-b-2 px-3 text-xs font-semibold transition cursor-pointer whitespace-nowrap group ${
+                className={`flex h-[62px] shrink-0 items-center gap-2 border-b-2 px-3 text-xs font-semibold transition cursor-pointer whitespace-nowrap group disabled:cursor-not-allowed disabled:opacity-50 ${
                   isActive
                     ? 'border-[#3978F6] text-[#3978F6] dark:border-[#3978F6] dark:text-white'
                     : 'border-transparent text-[#64748b] hover:border-slate-300 hover:text-[#101b33] dark:text-[#aab8d0] dark:hover:text-white'
@@ -279,9 +281,10 @@ export function Navbar({
                 <button
                   key={id}
                   type="button"
+                  disabled={id === 'qcm'}
                   onClick={() => handleTabClick(id)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-semibold transition ${
+                  className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
                     isActive
                       ? 'bg-[#3978F6] text-white shadow-md'
                       : 'text-[#64748b] hover:bg-slate-100 dark:text-[#aab8d0] dark:hover:bg-white/5'

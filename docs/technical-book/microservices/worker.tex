@@ -1,0 +1,22 @@
+\chapter{Document Worker et moteurs de traitement}
+\label{ch:worker}
+\section{Un processus autonome du domaine Examen}
+\code{workspace/worker.ts} expose santé et readiness au port 4007. Aucun endpoint métier du Gateway ne lui est dédié. Il partage le client Examen, restaure les anciens jobs de scan éligibles, réclame du travail et attend environ 1,6 seconde en l’absence de résultat ou après une erreur de queue. \code{SIGTERM} et \code{SIGINT} déclenchent une annulation puis la déconnexion Prisma.
+
+\section{Baux et validation de la possession}
+\code{jobs.ts} sélectionne une ligne \code{QUEUED} ou reprend un bail expiré. Une mise à jour conditionnelle attribue un jeton, incrémente l’essai et passe à \code{RUNNING}. Le heartbeat prolonge le bail. Les écritures de résultat exigent le jeton courant et un bail valable.
+\sample{worker}
+Un processus lent peut conserver une réponse du moteur alors qu’un autre a repris la ligne. Le filtre d’écriture empêche le premier de publier ce résultat tardif. Le processus peut échouer après avoir produit un fichier temporaire et avant le commit. La queue permet de relancer le calcul, tandis que la transaction protège l’état publié. Une erreur de traitement et une interruption récupérable empruntent des branches distinctes.
+
+\section{Reconnaissance et export}
+\code{cv-scan.ts} vérifie la configuration et lance Python localement pour la reconnaissance. \code{cv_scan.py} combine prétraitement, localisation, OCR, récupération cursive et reconstruction. \code{cv_models.py} exploite ONNX Runtime, des modèles de texte manuscrit et de formule et leur accord lorsqu’ils sont configurés. La confiance oriente la revue, les régions conservent leurs coordonnées et les figures peuvent être exportées par recadrage. Les jeux de données et scripts d’évaluation ne font pas partie du trajet HTTP.
+
+\code{processor.ts} lance la CLI Node dans un conteneur isolé avec JSON sur stdin et limites d’octets, CPU, mémoire et temps. PDF.js rend les pages. Pour l’export PDF, \code{exports.mjs} génère le document et appelle XeLaTeX, sans shell escape. Les modes LaTeX et HTML fournissent respectivement un ZIP et un fichier lisible hors ligne. La source d’un export en file est une version validée repérée au moment de la demande. Le contrôle de sortie vérifie aussi la signature du type demandé.
+
+\section{Vérification et limites}
+Les tests Node du processeur portent sur la reconstruction, l’échappement et les formats. Les tests Python couvrent les utilitaires et la reconnaissance selon leurs fixtures. Les scores de \code{evaluation/} dépendent du corpus. En production, instrumenter temps de queue, délai par étape, échec et occupation du stockage permettrait de distinguer pannes de capacité et insuffisances des modèles.
+
+\src{backend/services/exam-submission-service/src/workspace/jobs.ts}
+\src{backend/services/exam-submission-service/src/workspace/worker.ts}
+\src{backend/document-processor/cli.mjs}
+\src{backend/document-processor/exports.mjs}

@@ -1,0 +1,26 @@
+\chapter{Catalog Course Service}
+\label{ch:catalog}
+\section{Carte du domaine}
+Le port local est 4002. \code{index.ts} monte les sous-routeurs et lance la reprise des conversions. \code{published-courses.ts} assemble les chapitres éditoriaux, supports et dernier essai de l’étudiant. \code{chapter-materials.ts} expose les supports et leur gestion administrative. \code{educational-resources.ts} pilote les ressources éditoriales. Pour les classiques, \code{classical-problems.ts} adapte HTTP, \code{classical-input.ts} valide les DTO, \code{classical-policy.ts} définit les règles et \code{classical-service.ts} orchestre Prisma et la lecture des fichiers.
+
+\begin{lookup}
+Cours publiés & \code{GET /catalog/chapters} filtre matière, niveau, filière. La requête sélectionne des leçons et exercices avec données éditoriales et retire le quiz hérité du JSON de leçon.\\
+Ressources & \code{/catalog/resources} expose les liens externes. \code{/catalog/educational-resources} couvre inspection, publication et fichiers. Les mutations demandent le rôle ADMIN.\\
+Classiques & \code{/catalog/classical-problems} offre liste, fiche et documents. L’étudiant voit les publications autorisées et écrit sa progression. L’administration révise l’état et les métadonnées.\\
+Stubs & Les routes génériques vers une matière, le détail historique de chapitre ou le CRUD prévu ont des déclarations 501.\\
+\end{lookup}
+
+\section{Enregistrer un essai et reconnaître une résolution}
+\code{POST /catalog/exercises/:id/attempts} accepte un UUID de requête, un statut, un mode et un booléen d’usage d’indice. Le routeur exige le rôle étudiant et cherche un exercice éditorial ainsi que sa matière via le chapitre. Le référentiel fournit la matière au lieu de la recevoir du navigateur.
+\sample{catalog-attempt}
+L’identifiant d’idempotence est propre à l’étudiant et à l’exercice. \code{createMany} ignore un conflit de clé, puis une lecture vérifie que l’essai retrouvé correspond au corps. Une relance identique reçoit 204. Une réutilisation incompatible reçoit 409. Un premier statut \code{MASTERED} ou \code{WITH_HINT} compte pour une seule résolution historique, indépendamment du nombre d’essais. Le statut \code{TO_REVIEW} reste un essai.
+
+\section{Réviser un classique}
+L’administration crée une fiche puis documente sa revue. La politique sépare état de workflow, provenance, autorisation et qualité du corrigé. Le service valide la transition et la disponibilité des pièces avant publication, compare la révision de la fiche, écrit la nouvelle version et le journal. La progression étudiante utilise la clé problème/utilisateur. \code{STATEMENT_COMPLETED} et \code{MASTERED} peuvent créer un fait de complétion dans la même transaction. Ouvrir le corrigé ou ajouter un favori ne satisfait pas cette condition.
+
+\section{Fichiers, sécurité et tests}
+\code{resource-files.ts} encadre les noms et la lecture/écriture dans une racine configurée. Le convertisseur récupère une ligne \code{PENDING}, tente une prise conditionnelle sur la révision, exécute l’image Docker, puis écrit un PDF et un état \code{READY} ou \code{FAILED}. La reprise au démarrage traite les conversions interrompues. Le service teste les règles éditoriales, l’inspection de fichiers et les filtres, et fournit une intégration des classiques. Les ressources sur fichiers exigent une stratégie de stockage commune pour un déploiement multi-instance.
+
+\src{backend/services/catalog-course-service/src/classical-service.ts}
+\src{backend/services/catalog-course-service/src/resource-converter.ts}
+\src{backend/services/catalog-course-service/prisma/schema.prisma}

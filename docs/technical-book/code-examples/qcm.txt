@@ -1,0 +1,9 @@
+export function updateMastery({ mastery, correct, difficulty, timeSpentSec, targetTimeSec }: AnswerInput): number {
+  const s = correct ? 1 : -1.2
+  const delta = ALPHA * s * difficultyWeight(difficulty) * speedFactor(timeSpentSec, targetTimeSec)
+  return clamp(mastery + delta, 0, 100)
+}
+
+/**
+ * Selection adaptative : juste ET rapide (t <= T_cible) -> D+1 ;
+ * juste mais lent -> D inchange ; erreur -> D-1.

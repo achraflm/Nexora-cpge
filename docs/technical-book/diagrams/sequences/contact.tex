@@ -1,0 +1,13 @@
+\begin{tikzpicture}[x=1cm,y=.7cm]
+\node[block] (a) at (-6,0) {Administration};
+\node[block] (c) at (-2,0) {Contact};
+\node[block] (d) at (2,0) {PostgreSQL};
+\node[block] (s) at (6,0) {Étudiant};
+\foreach \p in {a,c,d,s} { \draw[Accent!30,densely dashed] (\p.south) -- (\p.center |- 0,-7); }
+\draw[flow] (a.center |- 0,-1) -- node[edge text,above]{Réponse via BFF} (c.center |- 0,-1);
+\draw[flow] (c.center |- 0,-2) -- node[edge text,above]{Message + notification} (d.center |- 0,-2);
+\draw[flow,dashed] (d.center |- 0,-3) -- node[edge text,above]{Commit} (c.center |- 0,-3);
+\draw[flow,dashed] (c.center |- 0,-4) -- node[edge text,above]{Message créé} (a.center |- 0,-4);
+\draw[flow] (s.center |- 0,-5) -- node[edge text,above]{Lit ses notifications via BFF} (c.center |- 0,-5);
+\draw[flow,dashed] (c.center |- 0,-6) -- node[edge text,above]{Fil et éléments à lire} (s.center |- 0,-6);
+\end{tikzpicture}

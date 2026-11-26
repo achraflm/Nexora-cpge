@@ -1,0 +1,30 @@
+\chapter{Tests et lecture des preuves}
+\section{Commandes et périmètre}
+\begin{lstlisting}[numbers=none]
+npm --prefix backend run typecheck
+npm --prefix backend test
+npm --prefix frontend run typecheck
+npm --prefix frontend test
+node --test backend/document-processor/test/processor.test.mjs
+python -m unittest discover -s backend/document-processor/test -p "*_test.py"
+\end{lstlisting}
+Le test npm du frontend cible les fichiers \code{tests/*.test.mjs}. Les tests TypeScript et TSX qui existent dans le dossier décrivent d’autres comportements mais ne sont pas découverts par ce glob. Le script backend délègue aux workspaces définissant \code{test}. Les scripts d’intégration séparés n’entrent pas tous dans la commande globale.
+
+\section{Exemple de test HTTP}
+\sample{health-test}
+L’injection d’une vérification PostgreSQL qui échoue permet de tester le contrat HTTP sans couper une vraie base. Le test vérifie deux résultats, liveness 200 et readiness 503. L’assertion sur le détail vérifie que le statut est structuré et que le message brut d’infrastructure n’est pas reflété. Les cas voisins couvrent les pannes optionnelles, le timeout, la réutilisation d’un échantillon et la protection de la route détaillée.
+
+\begin{lookup}
+Rate limit & \code{rate-limit.test.ts} vérifie les politiques et les réponses. L’intégration avec plusieurs gateways nécessite \code{RATE_LIMIT_TEST_REDIS_URL}.\\
+Contrats et permissions & Auth valide les schemas; Catalogue teste fichiers et politique classique; Contact fournit une intégration utilisant sa base.\\
+Événements métier & \code{backend/scripts/activity-events.integration.ts} exerce les écritures et la synthèse dans un environnement de test.\\
+Numérisation & Les intégrations Examen attendent une base de test et certaines fixtures. Les tests du moteur vérifient la génération et les cas limites de formule.\\
+Fondation & \code{npm run check} exécute les contrôles HTTP de la fondation. Cela ne couvre pas un parcours utilisateur de Next.\\
+\end{lookup}
+
+\section{Reproduire une vérification utile}
+Pour un changement de quota, tester les mêmes requêtes sur deux instances avec le même Redis, puis interrompre le store local de test. Pour une écriture de copie, comparer la copie et l’agrégat métier après deux PUT ou un échec, avec une base jetable. Pour un scan, inspecter l’état du job, les pages et versions puis le PDF avec des entrées dont on connaît la vérité terrain. Une validation end-to-end inclut une réponse ou erreur visible à l’écran. Réserver les tests qui écrivent à une base temporaire.
+
+\src{docs/development/testing.md}
+\src{backend/services/exam-submission-service/package.json}
+\src{frontend/package.json}

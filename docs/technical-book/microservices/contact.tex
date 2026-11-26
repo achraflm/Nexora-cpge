@@ -1,0 +1,17 @@
+\chapter{Admin Contact Service}
+\section{Encadrement HTTP et responsabilités}
+Le port 4005 est monté sous \code{/contact}. \code{tickets.ts} exige un utilisateur et réserve \code{/contact/admin} à ADMIN. Il distingue création, listes, fil, lecture, changement de statut et notifications. \code{ticket-input.ts} borne les entrées, \code{ticket-service.ts} porte les règles, et \code{ticket-repository.ts} centralise filtres, transaction et écritures Prisma. Le BFF peut enrichir les vues d’administration avec les comptes via Auth, sans accès direct du service Contact au schéma \code{auth}.
+
+\section{Répondre à une demande}
+Un étudiant ouvre un ticket ou signale une erreur avec son contexte de ressource. Le filtre de visibilité donne accès au propriétaire et à l’administration autorisée. Pour une réponse, le serveur vérifie la visibilité, refuse un ticket résolu (409), enregistre le message puis éventuellement la notification. La pagination utilise un curseur rattaché au ticket et retourne les messages de la page en ordre de lecture.
+\sample{contact-reply}
+La mise à jour conditionnelle du ticket engage l’écriture. Le service peut ainsi renvoyer un conflit lorsqu’un état ne permet plus de répondre. Une réponse admin crée la notification dans la même transaction. En cas de rollback, le destinataire ne voit pas une notification pointant sur une réponse inexistante.
+
+\section{Statuts, intégrité et lecture}
+\code{OPEN} peut devenir \code{IN_PROGRESS}, puis \code{RESOLVED}. Réappliquer le même état renvoie la représentation existante. Le service contraint l’update par l’état initial et signale la modification concurrente. Les threads et notifications réfèrent à \code{ContactTicket} avec cascade de suppression. L’index du fil trie par ticket, date et ID. La lecture par utilisateur via \code{readAt} utilise le périmètre de propriété.
+
+L’intégration \code{test/contact.integration.ts} exerce le service avec une base dédiée. Le backfill préserve les anciens échanges dans les nouvelles lignes. Tester un fil historique migré et les courses réponse/résolution aide à protéger le contrat en cas de changements ultérieurs.
+
+\src{backend/services/admin-contact-service/src/tickets.ts}
+\src{backend/services/admin-contact-service/src/ticket-repository.ts}
+\src{backend/services/admin-contact-service/prisma/schema.prisma}

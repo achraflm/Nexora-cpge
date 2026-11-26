@@ -1,0 +1,9 @@
+onnxruntime==1.23.2
+rapidocr-onnxruntime==1.4.4
+rapid-latex-ocr==0.0.9
+numpy==1.26.4
+opencv-python==4.11.0.86
+tokenizers==0.22.2
+pillow>=10.1,<14
+# RapidLaTeXOCR imports requests but its wheel does not declare it.
+requests>=2.32,<3

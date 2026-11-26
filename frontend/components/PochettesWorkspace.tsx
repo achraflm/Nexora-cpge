@@ -1,45 +1,38 @@
 'use client'
 
-import React, { useEffect, useState, type Dispatch, type SetStateAction } from 'react'
+import React, { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Folder,
   FolderOpen,
   FolderPlus,
   FileText,
-  FilePdf,
   Plus,
   DotsThree,
   ArrowLeft,
   MagnifyingGlass,
   CheckCircle,
   Clock,
-  Sparkle,
-  Paperclip,
   Trash,
   PencilSimple,
-  Star,
-  CaretRight,
-  CaretDown,
-  BookOpen,
   Calculator,
   Atom,
   Gear,
   Terminal,
   Trophy,
-  Copy,
   Check,
   Eye,
-  Lightning,
   Funnel,
   X,
   ShareNetwork,
 } from '@phosphor-icons/react'
-import { MathFormula } from '@/components/MathFormula'
 import { DepositedPochettes } from '@/components/DepositedPochettes'
+import { PochetteCard, pochetteGrid } from '@/components/PochetteCard'
 import { PochetteDocuments } from '@/components/PochetteDocuments'
 import { useSessionUser } from '@/components/SessionProvider'
 import { loadPochetteWorkspace, savePochetteWorkspace } from '@/lib/pochette-storage'
+import { groupPochettePages } from '@/lib/pochette-navigation'
+import type { SheetBlock } from '@/lib/pochette-flow'
 
 // --------------------------------------------------------------------------
 // TYPES & DATA STRUCTURES
@@ -64,14 +57,13 @@ export interface NotionPage {
   folderId: string
   subfolderId: string
   title: string
-  emoji: string
   subject: SubjectCategory
   subjectLabel: string
   status: PageStatus
-  difficulty: 1 | 2 | 3 | 4
   targetConcours: string[]
   updatedAt: string
   callout?: string
+  blocks?: SheetBlock[]
   contentMarkdown: string
   latexFormulas: string[]
   attachedPdfs: AttachedPdfDoc[]
@@ -219,11 +211,11 @@ const INITIAL_PAGES: NotionPage[] = [
     folderId: 'f-maths-reduc',
     subfolderId: 'sub-m1',
     title: 'Polynôme Minimal et Théorème de Cayley-Hamilton — Méthode CNC',
-    emoji: 'M',
+
     subject: 'maths',
     subjectLabel: 'Mathématiques',
     status: 'Validé CNC',
-    difficulty: 4,
+
     targetConcours: ['CNC MP/PSI', 'Mines-Ponts', 'Centrale'],
     updatedAt: '19 Octobre 2026',
     callout:
@@ -282,11 +274,11 @@ $$\\pi_u(X) = \\prod_{k=1}^r (X - \\lambda_k) \\quad \\text{avec } \\lambda_i \\
     folderId: 'f-maths-reduc',
     subfolderId: 'sub-m2',
     title: 'Décomposition de Dunford & Calcul des Puissances $A^k$',
-    emoji: 'P',
+
     subject: 'maths',
     subjectLabel: 'Mathématiques',
     status: 'En cours',
-    difficulty: 3,
+
     targetConcours: ['CNC MP', 'Centrale'],
     updatedAt: '17 Octobre 2026',
     callout:
@@ -317,11 +309,11 @@ $$A^k = (D + N)^k = \\sum_{j=0}^{p-1} \\binom{k}{j} D^{k-j} N^j$$`,
     folderId: 'f-phys-ondes',
     subfolderId: 'sub-p1',
     title: 'Équations de Maxwell & Propagation des Ondes Électromagnétiques (OEM)',
-    emoji: 'PC',
+
     subject: 'physique',
     subjectLabel: 'Physique & Chimie',
     status: 'Validé CNC',
-    difficulty: 4,
+
     targetConcours: ['CNC MP/PSI', 'Mines-Ponts'],
     updatedAt: '18 Octobre 2026',
     callout:
@@ -367,11 +359,11 @@ $$\\vec{\\Pi} = \\frac{\\vec{E} \\times \\vec{B}}{\\mu_0}, \\quad \\frac{\\parti
     folderId: 'f-info-graphes',
     subfolderId: 'sub-i1',
     title: 'Algorithme de Dijkstra et Complexité avec Tas Binaire (`heapq`)',
-    emoji: 'I',
+
     subject: 'info',
     subjectLabel: 'Informatique',
     status: 'Maîtrisé',
-    difficulty: 3,
+
     targetConcours: ['CNC MP/PSI/TSI'],
     updatedAt: '14 Octobre 2026',
     callout:
@@ -419,11 +411,11 @@ def dijkstra(graphe, depart):
     folderId: 'f-cnc-corriges',
     subfolderId: 'sub-c1',
     title: 'Synthèse des Rapports de Jury CNC 2022-2025 — Épreuves Écrites',
-    emoji: 'C',
+
     subject: 'concours',
     subjectLabel: 'Concours CNC',
     status: 'Validé CNC',
-    difficulty: 4,
+
     targetConcours: ['CNC Tous Groupes'],
     updatedAt: '15 Octobre 2026',
     callout:
@@ -458,6 +450,7 @@ export interface PochettesWorkspaceProps {
 }
 
 type WorkspaceData = { folders: PochetteFolder[]; pages: NotionPage[] }
+const retiredWelcome = '### Bienvenue dans votre nouvelle Pochette !\nCommencez à ajouter vos énoncés, synthèses et formules KaTeX.'
 
 function PochetteWorkspaceStorage({ folders, pages, setFolders, setPages }: WorkspaceData & {
   setFolders: Dispatch<SetStateAction<PochetteFolder[]>>
@@ -473,7 +466,13 @@ function PochetteWorkspaceStorage({ folders, pages, setFolders, setPages }: Work
       if (!mounted) return
       if (stored) {
         setFolders(current => current === INITIAL_POCHETTES ? stored.folders : current)
-        setPages(current => current === INITIAL_PAGES ? stored.pages : current)
+        setPages(current => current === INITIAL_PAGES
+          ? stored.pages.map(page => {
+            const { difficulty: _retired, emoji: _badge, ...sheet } = page as NotionPage & { difficulty?: unknown; emoji?: unknown }
+            return sheet.contentMarkdown?.replaceAll('\r\n', '\n').trim() === retiredWelcome
+              ? { ...sheet, contentMarkdown: '' } : sheet
+          })
+          : current)
       }
       setReady(true)
     }).catch(() => { if (mounted) setFailed(true) })
@@ -502,6 +501,9 @@ export function PochettesWorkspace({ onBackToDashboard }: PochettesWorkspaceProp
   const [activeView, setActiveView] = useState<'folders' | 'workspace'>('folders')
   const [selectedFolderId, setSelectedFolderId] = useState<string>('f-maths-reduc')
   const [selectedPageId, setSelectedPageId] = useState<string>('page-1')
+  const workspaceTitle = useRef<HTMLHeadingElement>(null)
+  const sheet = useRef<HTMLElement>(null)
+  const returnPosition = useRef<{ folderId: string; scrollY: number }>(null)
 
   // Data states
   const [folders, setFolders] = useState<PochetteFolder[]>(INITIAL_POCHETTES)
@@ -513,9 +515,7 @@ export function PochettesWorkspace({ onBackToDashboard }: PochettesWorkspaceProp
 
   // Modals & Panels
   const [showNewFolderModal, setShowNewFolderModal] = useState(false)
-  const [showNewPageModal, setShowNewPageModal] = useState(false)
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true)
-  const [isEditingContent, setIsEditingContent] = useState(false)
+  const [editingFolderId, setEditingFolderId] = useState<string>()
 
   // New folder form state
   const [newFolderTitle, setNewFolderTitle] = useState('')
@@ -523,9 +523,44 @@ export function PochettesWorkspace({ onBackToDashboard }: PochettesWorkspaceProp
   const [newFolderSubject, setNewFolderSubject] = useState<SubjectCategory>('maths')
   const [newFolderColor, setNewFolderColor] = useState('#6366f1')
 
+  const openFolderForm = (folder?: PochetteFolder) => {
+    setEditingFolderId(folder?.id)
+    setNewFolderTitle(folder?.title ?? '')
+    setNewFolderSubtitle(folder?.subtitle ?? '')
+    setNewFolderSubject(folder?.subject ?? 'maths')
+    setNewFolderColor(folder?.accentColor ?? '#6366f1')
+    setShowNewFolderModal(true)
+  }
+
+  const removeFolder = (folder: PochetteFolder) => {
+    if (!window.confirm(`Supprimer la pochette « ${folder.title} » et ses fiches de cet espace ?`)) return
+    setFolders(previous => previous.filter(item => item.id !== folder.id))
+    setPages(previous => previous.filter(page => page.folderId !== folder.id))
+    if (selectedFolderId === folder.id) {
+      setActiveView('folders')
+      setSelectedFolderId('')
+      setSelectedPageId('')
+    }
+  }
+
   // Active items
-  const activeFolder = folders.find((f) => f.id === selectedFolderId) || folders[0]
-  const activePage = pages.find((p) => p.id === selectedPageId) || pages[0]
+  const activeFolder = folders.find(folder => folder.id === selectedFolderId)
+  const showWorkspace = activeView === 'workspace' && Boolean(activeFolder)
+  const pageGroups = activeFolder ? groupPochettePages(activeFolder.id, activeFolder.subfolders, pages) : []
+  const folderPages = pageGroups.flatMap(group => group.pages)
+  const activePage = folderPages.find(page => page.id === selectedPageId) ?? folderPages[0]
+
+  useEffect(() => {
+    if (showWorkspace) {
+      workspaceTitle.current?.focus({ preventScroll: true })
+      window.scrollTo(0, 0)
+    } else if (returnPosition.current) {
+      const { folderId, scrollY } = returnPosition.current
+      document.getElementById('pochette-open-' + folderId)?.focus({ preventScroll: true })
+      window.scrollTo(0, scrollY)
+      returnPosition.current = null
+    }
+  }, [showWorkspace])
 
   // Filtered folders
   const filteredFolders = folders.filter((f) => {
@@ -537,34 +572,22 @@ export function PochettesWorkspace({ onBackToDashboard }: PochettesWorkspaceProp
     return matchesSubject && matchesSearch
   })
 
-  // Open Notion workspace for a given folder
-  const handleOpenFolder = (folderId: string) => {
-    setSelectedFolderId(folderId)
-    // Find first page of that folder, or default
-    const firstPage = pages.find((p) => p.folderId === folderId)
-    if (firstPage) {
-      setSelectedPageId(firstPage.id)
-    } else {
-      // create a default page if empty
-      const newP: NotionPage = {
-        id: `page-${Date.now()}`,
-        folderId,
-        subfolderId: 'sub-def',
-        title: 'Nouvelle Fiche de Synthèse',
-        emoji: 'F',
-        subject: 'maths',
-        subjectLabel: 'Mathématiques',
-        status: 'En cours',
-        difficulty: 2,
-        targetConcours: ['CNC MP'],
-        updatedAt: 'Aujourd’hui',
-        contentMarkdown: `### Introduction & Objectifs de la séance\nRédigez ici vos synthèses, démonstrations clés et théorèmes au format Markdown et LaTeX.`,
-        latexFormulas: ['\\forall x \\in \\mathbb{R}, \\quad e^x \\ge 1 + x'],
-        attachedPdfs: [],
-      }
-      setPages((prev) => [...prev, newP])
-      setSelectedPageId(newP.id)
+  const selectPage = (pageId: string) => {
+    setSelectedPageId(pageId)
+  }
+
+  const openSheet = (pageId: string) => {
+    if (pageId === activePage?.id) return
+    selectPage(pageId)
+    if (sheet.current && sheet.current.getBoundingClientRect().top < 96) {
+      sheet.current.scrollIntoView({ block: 'start' })
     }
+  }
+
+  const handleOpenFolder = (folderId: string) => {
+    returnPosition.current = { folderId, scrollY: window.scrollY }
+    setSelectedFolderId(folderId)
+    selectPage(pages.find(page => page.folderId === folderId)?.id ?? '')
     setActiveView('workspace')
   }
 
@@ -607,6 +630,23 @@ export function PochettesWorkspace({ onBackToDashboard }: PochettesWorkspaceProp
     }
 
     const conf = subjectLabels[newFolderSubject]
+    if (editingFolderId) {
+      setFolders(previous => previous.map(folder => folder.id === editingFolderId ? {
+        ...folder,
+        title: newFolderTitle.trim(),
+        subtitle: newFolderSubtitle.trim(),
+        subject: newFolderSubject,
+        subjectLabel: conf.label,
+        accentColor: newFolderColor,
+        gradient: conf.gradient,
+        meshOrbs: conf.orbs,
+        tag: conf.tag,
+      } : folder))
+      setPages(previous => previous.map(page => page.folderId === editingFolderId
+        ? { ...page, subject: newFolderSubject, subjectLabel: conf.label } : page))
+      setShowNewFolderModal(false)
+      return
+    }
     const newF: PochetteFolder = {
       id: `f-custom-${Date.now()}`,
       title: newFolderTitle.trim(),
@@ -630,14 +670,14 @@ export function PochettesWorkspace({ onBackToDashboard }: PochettesWorkspaceProp
       folderId: newF.id,
       subfolderId: newF.subfolders[0].id,
       title: `Page Initiale — ${newFolderTitle.trim()}`,
-      emoji: 'D',
+
       subject: newFolderSubject,
       subjectLabel: conf.label,
       status: 'En cours',
-      difficulty: 2,
+
       targetConcours: ['CNC MP/PSI'],
       updatedAt: 'À l’instant',
-      contentMarkdown: `### Bienvenue dans votre nouvelle Pochette !\nCommencez à ajouter vos énoncés, synthèses et formules KaTeX.`,
+      contentMarkdown: '',
       latexFormulas: [],
       attachedPdfs: [],
     }
@@ -651,28 +691,30 @@ export function PochettesWorkspace({ onBackToDashboard }: PochettesWorkspaceProp
 
   // Handle Add New Page in current folder
   const handleAddNewPage = () => {
+    if (!activeFolder) return
     const newPage: NotionPage = {
       id: `page-${Date.now()}`,
       folderId: activeFolder.id,
-      subfolderId: activeFolder.subfolders[0]?.id || 'sub-gen',
-      title: 'Nouvelle Note de Synthèse',
-      emoji: 'F',
+      subfolderId: activePage?.subfolderId ?? activeFolder.subfolders[0]?.id ?? 'sub-gen',
+      title: 'Nouvelle fiche',
+
       subject: activeFolder.subject,
       subjectLabel: activeFolder.subjectLabel,
       status: 'À réviser',
-      difficulty: 3,
+
       targetConcours: ['CNC MP/PSI'],
       updatedAt: 'À l’instant',
-      contentMarkdown: `### Nouvelle fiche de synthèse\nNotez vos démonstrations clés et définitions ici.`,
+      contentMarkdown: '',
       latexFormulas: [],
       attachedPdfs: [],
     }
     setPages((prev) => [newPage, ...prev])
-    setSelectedPageId(newPage.id)
+    selectPage(newPage.id)
   }
 
   // Update Page Field
   const updateActivePage = (fields: Partial<NotionPage>) => {
+    if (!activePage) return
     setPages((prev) =>
       prev.map((p) => (p.id === activePage.id ? { ...p, ...fields, updatedAt: 'À l’instant' } : p))
     )
@@ -696,7 +738,7 @@ export function PochettesWorkspace({ onBackToDashboard }: PochettesWorkspaceProp
       {/* ==================================================================== */}
       {/* VIEW A: 3D GLASS FOLDERS GRID                                        */}
       {/* ==================================================================== */}
-      {activeView === 'folders' && (
+      {!showWorkspace && (
         <div className="flex-1 flex flex-col">
           {/* Sub-Header / Action Bar */}
           <div className="border-b border-slate-200/80 bg-white/80 dark:border-white/10 dark:bg-[#0a0f1d]/80 px-6 py-8 backdrop-blur-xl">
@@ -724,7 +766,7 @@ export function PochettesWorkspace({ onBackToDashboard }: PochettesWorkspaceProp
                 <div className="flex flex-wrap items-center gap-3">
                   <button
                     type="button"
-                    onClick={() => setShowNewFolderModal(true)}
+                    onClick={() => openFolderForm()}
                     className="flex items-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-500 to-[#3978F6] px-5 py-2.5 text-xs font-bold text-white shadow-lg shadow-indigo-500/25 hover:brightness-110 transition cursor-pointer"
                   >
                     <Plus size={16} weight="bold" />
@@ -802,7 +844,7 @@ export function PochettesWorkspace({ onBackToDashboard }: PochettesWorkspaceProp
                 <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Essayez un autre mot-clé ou créez une nouvelle pochette.</p>
                 <button
                   type="button"
-                  onClick={() => setShowNewFolderModal(true)}
+                  onClick={() => openFolderForm()}
                   className="mt-4 flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-500"
                 >
                   <Plus size={14} weight="bold" />
@@ -810,131 +852,38 @@ export function PochettesWorkspace({ onBackToDashboard }: PochettesWorkspaceProp
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3">
-                {filteredFolders.map((folder) => {
-                  return (
-                    <motion.div
-                      key={folder.id}
-                      whileHover={{ y: -6, scale: 1.01 }}
-                      transition={{ duration: 0.25 }}
-                      onClick={() => handleOpenFolder(folder.id)}
-                      className="group relative h-[380px] w-full cursor-pointer select-none rounded-3xl focus:outline-none"
-                    >
-                      {/* =================================================== */}
-                      {/* LAYER 1: BACK FOLDER PLATE WITH SVG TAB CUTOUT      */}
-                      {/* =================================================== */}
-                      <div
-                        className="absolute inset-0 z-0 overflow-hidden rounded-3xl shadow-xl transition-all duration-300 group-hover:shadow-[0_20px_40px_rgba(0,0,0,0.18)] dark:group-hover:shadow-[0_20px_40px_rgba(0,0,0,0.6)]"
-                        style={{
-                          clipPath: 'url(#folder-tab-back)',
-                          WebkitClipPath: 'url(#folder-tab-back)',
-                          background: folder.gradient,
-                        }}
-                      >
-                        {/* Mesh Glowing Orbs inside folder back */}
-                        <div
-                          className="absolute -top-12 -right-8 h-44 w-44 rounded-full opacity-60 blur-3xl pointer-events-none"
-                          style={{ backgroundColor: folder.meshOrbs[0] }}
-                        />
-                        <div
-                          className="absolute top-16 -left-10 h-48 w-48 rounded-full opacity-45 blur-2xl pointer-events-none"
-                          style={{ backgroundColor: folder.meshOrbs[1] }}
-                        />
-
-                        {/* Top Tab Label */}
-                        <div className="absolute top-1 right-5 flex items-center gap-1.5 font-mono text-xs font-bold text-white/90">
-                          <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                          <span>{folder.tag}</span>
-                        </div>
-                      </div>
-
-                      {/* =================================================== */}
-                      {/* LAYER 2: STACKED DOCUMENT SHEETS WITH TILT EFFECT   */}
-                      {/* =================================================== */}
-                      <div className="pointer-events-none absolute inset-x-0 top-6 bottom-0 z-10 px-4">
-                        {/* Back Document Sheet (Tilted Left) */}
-                        <div
-                          className="absolute top-4 left-6 right-8 h-[170px] rounded-xl bg-white/95 dark:bg-slate-800/90 border border-slate-200/90 dark:border-white/10 p-3 shadow-md transition-transform duration-300 group-hover:-translate-y-4 group-hover:-rotate-3 group-hover:scale-102"
-                          style={{ transform: 'rotate(-1.5deg)' }}
-                        >
-                          <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-white/10 pb-1.5 text-xs font-mono text-slate-500 dark:text-slate-400">
-                            <span className="truncate max-w-[140px] font-bold text-slate-800 dark:text-slate-300">
-                              {folder.subfolders[0]?.name || 'Énoncé & Fiches'}
-                            </span>
-                            <span className="text-amber-600 dark:text-amber-400 font-bold">CNC 2025</span>
-                          </div>
-                          <div className="mt-2 space-y-1.5 opacity-50 dark:opacity-40">
-                            <div className="h-1.5 w-full rounded-full bg-slate-300 dark:bg-slate-600" />
-                            <div className="h-1.5 w-4/5 rounded-full bg-slate-300 dark:bg-slate-600" />
-                            <div className="h-1.5 w-3/5 rounded-full bg-slate-200 dark:bg-slate-700" />
-                          </div>
-                        </div>
-
-                        {/* Front Document Sheet (Tilted Right) */}
-                        <div
-                          className="absolute top-8 left-9 right-5 h-[175px] rounded-xl bg-white dark:bg-slate-900/95 border border-slate-200 dark:border-white/15 p-3.5 shadow-xl transition-transform duration-300 group-hover:-translate-y-7 group-hover:rotate-2 group-hover:scale-103"
-                          style={{ transform: 'rotate(1.5deg)' }}
-                        >
-                          <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-white/10 pb-1.5 text-xs font-mono">
-                            <span className="font-bold text-indigo-600 dark:text-indigo-400 truncate max-w-[160px]">
-                              {folder.subtitle}
-                            </span>
-                            <FilePdf size={14} className="text-rose-500 dark:text-rose-400 shrink-0" weight="fill" />
-                          </div>
-                          <p className="mt-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-2">
-                            Synthèse rédigée avec formules KaTeX, méthode du jury et corrigés officiels.
-                          </p>
-                          <div className="mt-3 flex items-center justify-between text-xs font-mono text-slate-500 dark:text-slate-400 border-t border-slate-200/80 dark:border-white/5 pt-1.5">
-                            <span>Formules KaTeX</span>
-                            <span>{folder.subjectLabel}</span>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* =================================================== */}
-                      {/* LAYER 3: 3D FROSTED GLASS FRONT POCKET              */}
-                      {/* =================================================== */}
-                      <div
-                        className="absolute inset-x-0 bottom-0 top-[110px] z-20 flex flex-col justify-between p-6 shadow-2xl backdrop-blur-xl bg-white/40 border border-white/60 dark:bg-white/10 dark:border-white/20 rounded-b-3xl transition-all duration-300 group-hover:border-white/80 group-hover:bg-white/55 dark:group-hover:border-white/35 dark:group-hover:bg-white/15"
-                        style={{
-                          clipPath: 'url(#folder-front-pocket)',
-                          WebkitClipPath: 'url(#folder-front-pocket)',
-                        }}
-                      >
-                        {/* Top decorative glass edge inside pocket */}
-                        <div className="pt-3 flex items-center justify-between">
-                          <span className="rounded-full bg-white/70 dark:bg-white/10 px-2.5 py-0.5 font-mono text-xs font-bold text-slate-900 dark:text-white border border-white/80 dark:border-white/15 shadow-xs">
-                            {folder.subjectLabel}
-                          </span>
-                          <span className="font-mono text-xs text-slate-700 dark:text-slate-300 font-medium">
-                            {folder.createdAt}
-                          </span>
-                        </div>
-
-                        {/* Bottom Row: Title + Count (Left) & Squircle Action (Right) */}
-                        <div className="flex items-end justify-between gap-3 pt-4">
-                          <div className="min-w-0">
-                            <h3 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight line-clamp-1 group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors">
-                              {folder.title}
-                            </h3>
-                            <div className="mt-1 flex items-center gap-1.5 text-xs font-mono text-slate-700 dark:text-slate-300 font-semibold">
-                              <FileText size={13} className="text-indigo-600 dark:text-indigo-400 shrink-0" weight="bold" />
-                              <span>{folder.fileCountText}</span>
-                            </div>
-                          </div>
-
-                          {/* Floating Squircle Action Button (Bottom Right) */}
-                          <div
-                            className="flex size-11 shrink-0 items-center justify-center rounded-2xl border border-white/80 bg-white/70 text-slate-800 shadow-lg backdrop-blur-md transition-all duration-200 group-hover:scale-110 group-hover:bg-indigo-600 group-hover:border-indigo-400 group-hover:text-white dark:border-white/30 dark:bg-white/15 dark:text-white"
-                            title="Ouvrir dans l'espace Notion"
-                          >
-                            <Sparkle size={18} weight="fill" className="text-amber-500 dark:text-amber-300 group-hover:text-white" />
-                          </div>
-                        </div>
-                      </div>
-                    </motion.div>
-                  )
-                })}
+              <div className={pochetteGrid}>
+                {filteredFolders.map(folder => (
+                  <PochetteCard
+                    key={folder.id}
+                    title={folder.title}
+                    subtitle={folder.subtitle}
+                    subjectLabel={folder.subjectLabel}
+                    tag={folder.tag}
+                    date={folder.createdAt}
+                    gradient={folder.gradient}
+                    meshOrbs={folder.meshOrbs}
+                    coverTitle={folder.subfolders[0]?.name || 'Énoncé & Fiches'}
+                    coverBadge="CNC 2025"
+                    description="Synthèse rédigée avec formules KaTeX, méthode du jury et corrigés officiels."
+                    formatLabel="Formules KaTeX"
+                    detail={folder.fileCountText}
+                    openId={'pochette-open-' + folder.id}
+                    onOpen={() => handleOpenFolder(folder.id)}
+                    actions={<>
+                      <button type="button" aria-label={'Modifier ' + folder.title}
+                        className="rounded-lg bg-white p-2 text-slate-800 shadow hover:bg-indigo-50 dark:bg-slate-800 dark:text-white"
+                        onClick={event => { event.stopPropagation(); openFolderForm(folder) }}>
+                        <PencilSimple size={17} />
+                      </button>
+                      <button type="button" aria-label={'Supprimer ' + folder.title}
+                        className="rounded-lg bg-white p-2 text-red-700 shadow hover:bg-red-50 dark:bg-slate-800 dark:text-red-300"
+                        onClick={event => { event.stopPropagation(); removeFolder(folder) }}>
+                        <Trash size={17} />
+                      </button>
+                    </>}
+                  />
+                ))}
               </div>
             )}
           </div>
@@ -944,381 +893,77 @@ export function PochettesWorkspace({ onBackToDashboard }: PochettesWorkspaceProp
       {/* ==================================================================== */}
       {/* VIEW B: NOTION-LIKE WORKSPACE                                         */}
       {/* ==================================================================== */}
-      {activeView === 'workspace' && (
-        <div className="flex-1 flex flex-col h-[calc(100vh-62px)] overflow-hidden bg-[#f8fafc] dark:bg-[#090d16]">
-          {/* Notion Header / Breadcrumbs Bar */}
-          <div className="h-14 shrink-0 border-b border-slate-200/80 bg-white/90 dark:border-white/10 dark:bg-[#0c1220] px-6 flex items-center justify-between backdrop-blur-xl">
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => setActiveView('folders')}
-                className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white transition cursor-pointer"
-              >
-                <ArrowLeft size={14} weight="bold" />
-                <span>Pochettes 3D</span>
+      {showWorkspace && activeFolder && (
+        <section aria-label={activeFolder.title} className="flex-1 bg-slate-50 dark:bg-slate-950">
+          <header className="border-b border-slate-200 bg-white dark:border-white/10 dark:bg-slate-900">
+            <div className="mx-auto max-w-7xl space-y-4 px-4 py-5 sm:px-8 sm:py-7">
+              <button type="button" className="ui-button-secondary" onClick={() => setActiveView('folders')}>
+                <ArrowLeft size={16} aria-hidden="true" /> Mes pochettes
               </button>
-
-              <span className="text-slate-400 dark:text-slate-500">/</span>
-
-              {/* Breadcrumb Path */}
-              <div className="flex items-center gap-2 text-xs">
-                <span className="font-bold text-indigo-600 dark:text-indigo-400">{activeFolder.title}</span>
-                <span className="text-slate-400 dark:text-slate-500">/</span>
-                <span className="font-semibold text-slate-800 dark:text-white truncate max-w-xs">{activePage.title}</span>
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-indigo-700 dark:text-indigo-300">{activeFolder.subjectLabel}</p>
+                  <h1 ref={workspaceTitle} tabIndex={-1} className="mt-1 break-words text-2xl font-bold tracking-tight sm:text-3xl">{activeFolder.title}</h1>
+                  {activeFolder.subtitle && <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{activeFolder.subtitle}</p>}
+                </div>
+                <button type="button" className="ui-button-primary" onClick={handleAddNewPage}>
+                  <Plus size={16} weight="bold" aria-hidden="true" /> Nouvelle fiche
+                </button>
               </div>
             </div>
+          </header>
 
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-                className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-100 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white transition cursor-pointer"
-                title="Basculer l'arborescence latérale"
-              >
-                <BookOpen size={14} weight="bold" />
-                <span>{isSidebarOpen ? 'Masquer Arborescence' : 'Afficher Arborescence'}</span>
-              </button>
+          <div className="mx-auto grid w-full max-w-7xl gap-4 px-4 py-4 sm:px-8 sm:py-6 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-6">
+            {activePage && <>
+              <label className="grid gap-1.5 text-sm font-semibold lg:hidden">
+                Fiche ouverte
+                <select className="block min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2.5 font-normal dark:border-white/20 dark:bg-slate-900"
+                  value={activePage.id} onChange={event => openSheet(event.target.value)}>
+                  {pageGroups.map(group => <optgroup key={group.id} label={group.name}>
+                    {group.pages.map(page => <option key={page.id} value={page.id}>{page.title || 'Fiche sans titre'}</option>)}
+                  </optgroup>)}
+                </select>
+              </label>
+              <nav aria-label="Fiches de la pochette" className="hidden min-w-0 self-start rounded-xl border border-slate-200 bg-white p-3 dark:border-white/10 dark:bg-slate-900 lg:sticky lg:top-24 lg:block lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto">
+                <h2 className="px-2 py-1 text-sm font-bold">Fiches <span className="ml-1 font-normal text-slate-500 dark:text-slate-400">{folderPages.length}</span></h2>
+                {pageGroups.map(group => <div key={group.id} className="mt-3 border-t border-slate-200 pt-3 dark:border-white/10">
+                  <h3 className="flex items-center gap-2 px-2 pb-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                    <Folder size={15} className="shrink-0" aria-hidden="true" /> {group.name}
+                  </h3>
+                  <ul className="space-y-0.5">
+                    {group.pages.map(page => <li key={page.id}>
+                      <button type="button" aria-current={page.id === activePage.id ? 'true' : undefined} onClick={() => openSheet(page.id)}
+                        className="flex w-full cursor-pointer items-start gap-2 rounded-lg px-2 py-2 text-left text-sm hover:bg-slate-100 aria-[current=true]:bg-indigo-50 aria-[current=true]:font-semibold aria-[current=true]:text-indigo-800 dark:hover:bg-white/5 dark:aria-[current=true]:bg-indigo-400/15 dark:aria-[current=true]:text-indigo-200">
+                        <FileText size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+                        <span className="min-w-0 break-words">{page.title || 'Fiche sans titre'}</span>
+                      </button>
+                    </li>)}
+                  </ul>
+                </div>)}
+              </nav>
+            </>}
 
-              <button
-                type="button"
-                onClick={() => setIsEditingContent(!isEditingContent)}
-                className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
-                  isEditingContent
-                    ? 'bg-emerald-600 text-white shadow-sm'
-                    : 'bg-indigo-600 text-white hover:bg-indigo-500'
-                }`}
-              >
-                <PencilSimple size={14} weight="bold" />
-                <span>{isEditingContent ? 'Mode Lecture & Aperçu' : 'Éditer en Markdown'}</span>
-              </button>
-            </div>
+            {activePage ? <article ref={sheet} aria-label={activePage.title || 'Fiche sans titre'} className="pochette-sheet min-w-0 scroll-mt-24">
+              <PochetteDocuments key={activePage.id} page={activePage} folderTitle={activeFolder.title}
+                onTitle={title => updateActivePage({ title })}
+                onBlocks={(blocks, resourceId) => updateActivePage({ blocks,
+                  ...(resourceId ? { attachedPdfs: activePage.attachedPdfs.filter(resource => resource.id !== resourceId) } : {}) })}>
+                <div className="sheet-meta">
+                  <span>{activePage.subjectLabel}</span>
+                  <select aria-label="Statut de révision" value={activePage.status}
+                    onChange={event => updateActivePage({ status: event.target.value as PageStatus })}>
+                    <option>À réviser</option><option>En cours</option><option>Maîtrisé</option><option>Validé CNC</option>
+                  </select>
+                  {activePage.targetConcours.length > 0 && <span>{activePage.targetConcours.join(' · ')}</span>}
+                </div>
+                {activePage.callout && <p className="sheet-callout">{activePage.callout}</p>}
+              </PochetteDocuments>
+            </article> : <div className="rounded-xl border border-dashed border-slate-300 bg-white p-6 dark:border-white/20 dark:bg-slate-900 lg:col-span-2">
+              <h2 className="text-lg font-semibold">Aucune fiche dans cette pochette</h2>
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">Créez une fiche pour prendre des notes ou ajouter des documents.</p>
+            </div>}
           </div>
-
-          {/* Main Notion Split-Pane */}
-          <div className="flex-1 flex overflow-hidden">
-            {/* Notion Sidebar (Arborescence) */}
-            {isSidebarOpen && (
-              <div className="w-72 shrink-0 border-r border-slate-200/80 bg-white dark:border-white/10 dark:bg-[#090d16] flex flex-col justify-between overflow-hidden">
-                <div className="p-4 flex-1 overflow-y-auto scrollbar-thin">
-                  {/* Folder Title */}
-                  <div className="flex items-center justify-between pb-3 border-b border-slate-200/80 dark:border-white/10">
-                    <div className="flex items-center gap-2">
-                      <div
-                        className="size-7 rounded-lg flex items-center justify-center text-white text-xs font-bold shadow-xs"
-                        style={{ backgroundColor: activeFolder.accentColor }}
-                      >
-                        {activeFolder.tag.slice(0, 2)}
-                      </div>
-                      <span className="font-bold text-xs text-slate-900 dark:text-white truncate max-w-[150px]">
-                        {activeFolder.title}
-                      </span>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={handleAddNewPage}
-                      className="p-1 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-white/10 transition"
-                      title="Ajouter une page"
-                    >
-                      <Plus size={15} weight="bold" />
-                    </button>
-                  </div>
-
-                  {/* Arborescence des matières & sous-dossiers */}
-                  <div className="mt-4 space-y-4 text-xs">
-                    <div>
-                      <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 px-2 block mb-1">
-                        Sous-Dossiers Thématiques
-                      </span>
-                      <div className="space-y-0.5">
-                        {activeFolder.subfolders.map((sub) => (
-                          <div
-                            key={sub.id}
-                            className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-white/5 cursor-pointer font-medium"
-                          >
-                            <Folder size={14} weight="fill" className="text-amber-500 dark:text-amber-400/80" />
-                            <span className="truncate">{sub.name}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div>
-                      <div className="flex items-center justify-between px-2 mb-1.5">
-                        <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                          Fiches & Corrigés ({pages.filter((p) => p.folderId === activeFolder.id).length})
-                        </span>
-                        <button
-                          type="button"
-                          onClick={handleAddNewPage}
-                          className="text-xs text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-0.5 font-bold"
-                        >
-                          <Plus size={11} />
-                          <span>Page</span>
-                        </button>
-                      </div>
-
-                      <div className="space-y-1">
-                        {pages
-                          .filter((p) => p.folderId === activeFolder.id)
-                          .map((p) => {
-                            const isSelected = p.id === activePage.id
-                            return (
-                              <button
-                                key={p.id}
-                                type="button"
-                                onClick={() => setSelectedPageId(p.id)}
-                                className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left transition cursor-pointer ${
-                                  isSelected
-                                    ? 'bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold dark:bg-indigo-600/20 dark:text-white dark:border-indigo-500/30'
-                                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-white/5'
-                                }`}
-                              >
-                                <div className="flex items-center gap-2 min-w-0">
-                                  <span>{p.emoji}</span>
-                                  <span className="truncate text-xs">{p.title}</span>
-                                </div>
-                                <span
-                                  className={`size-2 rounded-full shrink-0 ${
-                                    p.status === 'Validé CNC'
-                                      ? 'bg-emerald-500'
-                                      : p.status === 'Maîtrisé'
-                                      ? 'bg-indigo-500'
-                                      : p.status === 'En cours'
-                                      ? 'bg-blue-500'
-                                      : 'bg-amber-500'
-                                  }`}
-                                />
-                              </button>
-                            )
-                          })}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Sidebar Footer */}
-                <div className="p-3 border-t border-slate-200/80 bg-slate-50 dark:border-white/10 dark:bg-black/20 text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between">
-                  <span>Nexora Notion CPGE</span>
-                  <span className="font-mono text-emerald-600 dark:text-emerald-400 font-bold">v2.4 Pro</span>
-                </div>
-              </div>
-            )}
-
-            {/* Central Notion Canvas */}
-            <div className="flex-1 overflow-y-auto p-8 lg:p-12 scrollbar-thin bg-white dark:bg-[#090d16]">
-              <div className="mx-auto max-w-4xl space-y-8">
-                {/* Cover & Icon Selector */}
-                <div className="flex items-center gap-4">
-                  <div className="flex size-14 items-center justify-center rounded-2xl bg-slate-100 border border-slate-200 text-3xl shadow-sm dark:bg-white/10 dark:border-white/20 backdrop-blur-md">
-                    {activePage.emoji}
-                  </div>
-                  <div className="flex-1">
-                    <input
-                      type="text"
-                      value={activePage.title}
-                      onChange={(e) => updateActivePage({ title: e.target.value })}
-                      className="w-full bg-transparent text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white focus:outline-none border-b border-transparent hover:border-slate-300 dark:hover:border-white/20 focus:border-indigo-500 transition pb-1"
-                      placeholder="Titre de la fiche ou du corrigé..."
-                    />
-                  </div>
-                </div>
-
-                {/* Notion Properties Database Box */}
-                <div className="rounded-2xl border border-slate-200 bg-slate-50/70 dark:border-white/10 dark:bg-white/[0.02] p-5 space-y-3.5 backdrop-blur-sm shadow-xs">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
-                    {/* Matière Property */}
-                    <div className="space-y-1">
-                      <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
-                        Matière
-                      </span>
-                      <div className="flex items-center gap-1.5">
-                        <span className="rounded-lg bg-indigo-500/10 border border-indigo-500/30 px-2.5 py-1 font-bold text-indigo-700 dark:text-indigo-300">
-                          {activePage.subjectLabel}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Statut Property */}
-                    <div className="space-y-1">
-                      <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
-                        Statut Révision
-                      </span>
-                      <select
-                        value={activePage.status}
-                        onChange={(e) => updateActivePage({ status: e.target.value as PageStatus })}
-                        className="rounded-lg border border-slate-200 bg-white dark:border-white/10 dark:bg-black/40 px-2.5 py-1 text-xs font-semibold text-slate-800 dark:text-white focus:border-indigo-500 focus:outline-none"
-                      >
-                        <option value="À réviser">À réviser</option>
-                        <option value="En cours">En cours</option>
-                        <option value="Maîtrisé">Maîtrisé</option>
-                        <option value="Validé CNC">Validé CNC</option>
-                      </select>
-                    </div>
-
-                    {/* Difficulté Property */}
-                    <div className="space-y-1">
-                      <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
-                        Niveau Difficulté
-                      </span>
-                      <div className="flex items-center gap-1">
-                        {[1, 2, 3, 4].map((star) => (
-                          <button
-                            key={star}
-                            type="button"
-                            onClick={() => updateActivePage({ difficulty: star as 1 | 2 | 3 | 4 })}
-                            className="cursor-pointer"
-                          >
-                            <Star
-                              size={15}
-                              weight={star <= activePage.difficulty ? 'fill' : 'regular'}
-                              className={star <= activePage.difficulty ? 'text-amber-500' : 'text-slate-300 dark:text-slate-600'}
-                            />
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Concours Cible */}
-                    <div className="space-y-1">
-                      <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
-                        Concours Cible
-                      </span>
-                      <span className="font-mono text-slate-700 dark:text-slate-300 font-bold block pt-1">
-                        {activePage.targetConcours.join(' • ')}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Callout Box (Jury CNC / Tips) */}
-                {activePage.callout && (
-                  <div className="rounded-2xl border border-amber-300 bg-amber-50/80 text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200 p-5 text-xs sm:text-sm leading-relaxed shadow-sm">
-                    {activePage.callout}
-                  </div>
-                )}
-
-                <PochetteDocuments key={activePage.id} pageId={activePage.id} folderTitle={activeFolder.title} />
-
-                {/* Notion Document Content: Either Markdown Editor or Live Render */}
-                {isEditingContent ? (
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                      <span>Édition Markdown &amp; Formules LaTeX ($...$ ou $$...$$)</span>
-                      <span className="font-mono text-indigo-600 dark:text-indigo-400 font-bold">Support KaTeX Direct</span>
-                    </div>
-                    <textarea
-                      rows={14}
-                      value={activePage.contentMarkdown}
-                      onChange={(e) => updateActivePage({ contentMarkdown: e.target.value })}
-                      className="w-full rounded-2xl border border-slate-200 bg-slate-50/60 p-5 font-mono text-xs text-slate-800 placeholder-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none leading-relaxed dark:border-white/10 dark:bg-black/40 dark:text-slate-100 dark:placeholder-slate-500"
-                    />
-                  </div>
-                ) : (
-                  <div className="space-y-6 text-sm text-slate-800 dark:text-slate-200 leading-relaxed font-sans">
-                    {/* Rendered content */}
-                    <div className="prose max-w-none space-y-4 dark:prose-invert">
-                      {activePage.contentMarkdown.split('\n\n').map((block, idx) => {
-                        if (block.startsWith('### ')) {
-                          return (
-                            <h3 key={idx} className="text-lg font-bold text-slate-900 border-b border-slate-200 dark:text-white dark:border-white/10 pb-2 mt-6">
-                              {block.replace('### ', '')}
-                            </h3>
-                          )
-                        }
-                        if (block.startsWith('```')) {
-                          return (
-                            <pre key={idx} className="rounded-2xl border border-slate-200 bg-slate-900 p-4 font-mono text-xs text-emerald-400 dark:border-white/10 dark:bg-black/60 dark:text-emerald-300 overflow-x-auto">
-                              <code>{block.replace(/```python|```/g, '').trim()}</code>
-                            </pre>
-                          )
-                        }
-                        return (
-                          <p key={idx} className="whitespace-pre-wrap leading-relaxed text-slate-700 dark:text-slate-300">
-                            {block}
-                          </p>
-                        )
-                      })}
-                    </div>
-
-                    {/* KaTeX Math Blocks */}
-                    {activePage.latexFormulas.length > 0 && (
-                      <div className="space-y-3 pt-4 border-t border-slate-200 dark:border-white/10">
-                        <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                          <Lightning size={14} weight="fill" className="text-amber-500 dark:text-amber-400" />
-                          <span>Formules &amp; Démonstrations Clés (KaTeX)</span>
-                        </span>
-
-                        <div className="space-y-2.5">
-                          {activePage.latexFormulas.map((formula, fIdx) => (
-                            <div
-                              key={fIdx}
-                              className="rounded-2xl border border-slate-200 bg-slate-50 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-inner dark:border-white/10 dark:bg-black/40 text-slate-900 dark:text-white"
-                            >
-                              <div className="overflow-x-auto py-1">
-                                <MathFormula math={formula} block />
-                              </div>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  navigator.clipboard.writeText(formula)
-                                  alert('Formule LaTeX copiée !')
-                                }}
-                                className="flex items-center gap-1.5 shrink-0 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white transition cursor-pointer self-end sm:self-auto"
-                                title="Copier le code LaTeX"
-                              >
-                                <Copy size={13} />
-                                <span>Copier LaTeX</span>
-                              </button>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {/* Attached CNC PDFs & Documents Section */}
-                {activePage.attachedPdfs.length > 0 && <div className="pt-8 border-t border-slate-200 dark:border-white/10 space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                        <FilePdf size={18} weight="fill" className="text-rose-500 dark:text-rose-400" />
-                        <span>Sujets &amp; Corrigés CNC Rattachés ({activePage.attachedPdfs.length})</span>
-                      </h4>
-                    </div>
-                  </div>
-
-                  {/* PDFs Grid */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {activePage.attachedPdfs.map((pdf) => (
-                      <div
-                        key={pdf.id}
-                        className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3.5 transition hover:border-indigo-400 dark:border-white/10 dark:bg-black/30 dark:hover:border-white/20"
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-500 dark:text-rose-400">
-                            <FilePdf size={22} weight="fill" />
-                          </div>
-                          <div className="truncate">
-                            <span className="font-bold text-xs text-slate-900 dark:text-white truncate block">
-                              {pdf.name}
-                            </span>
-                            <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">
-                              {pdf.size} • {pdf.type.toUpperCase()} • {pdf.year}
-                            </span>
-                          </div>
-                        </div>
-
-                        {pdf.url && <a href={pdf.url} download className="text-xs font-semibold underline">Télécharger</a>}
-                      </div>
-                    ))}
-                  </div>
-                </div>}
-              </div>
-            </div>
-          </div>
-        </div>
+        </section>
       )}
 
       {/* ==================================================================== */}
@@ -1339,7 +984,7 @@ export function PochettesWorkspace({ onBackToDashboard }: PochettesWorkspaceProp
                     <FolderPlus size={20} weight="fill" />
                   </div>
                   <div>
-                    <h3 className="font-bold text-slate-900 dark:text-white text-base">Créer une Nouvelle Pochette 3D</h3>
+                    <h3 className="font-bold text-slate-900 dark:text-white text-base">{editingFolderId ? 'Modifier la pochette' : 'Créer une pochette'}</h3>
                     <p className="text-xs text-slate-500 dark:text-slate-400">Ajoutez un dossier thématique avec fiches et documents.</p>
                   </div>
                 </div>
@@ -1430,7 +1075,7 @@ export function PochettesWorkspace({ onBackToDashboard }: PochettesWorkspaceProp
                     type="submit"
                     className="rounded-xl bg-gradient-to-r from-indigo-500 to-[#3978F6] px-5 py-2.5 text-xs font-bold text-white shadow-md hover:brightness-110"
                   >
-                    Créer la Pochette
+                    {editingFolderId ? 'Enregistrer' : 'Créer la pochette'}
                   </button>
                 </div>
               </form>

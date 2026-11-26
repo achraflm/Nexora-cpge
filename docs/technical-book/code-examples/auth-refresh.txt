@@ -1,0 +1,7 @@
+    const consumed = await tx.refreshToken.updateMany({
+      where: { id: stored.id, revokedAt: null, expiresAt: { gt: new Date() } },
+      data: { revokedAt: new Date() },
+    })
+    if (consumed.count !== 1) throw new HttpError(401, 'Session deja renouvelee', 'INVALID_REFRESH_TOKEN')
+    return issueTokens(stored.user, tx)
+  })

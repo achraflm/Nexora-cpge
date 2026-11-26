@@ -16,7 +16,7 @@ Le lecteur réutilise PDF.js : navigation page par page, rotation et télécharg
 
 ## Catalogue et import
 
-`frontend/lib/catalog-sample.json` contient les métadonnées et la disponibilité des fichiers. `frontend/lib/pdf-course-chapters.ts` associe cours et TD.
+`shared/academic/catalog-sample.json` contient les métadonnées et la disponibilité des fichiers. `frontend/lib/pdf-course-chapters.ts` associe cours et TD.
 
 Depuis `frontend`, l’importeur optionnel se lance avec :
 
@@ -34,7 +34,7 @@ Lorsque PostgreSQL sera disponible, depuis `backend` :
 
 ```powershell
 npm run db:generate --workspace=catalog-course-service
-npm run db:push --workspace=catalog-course-service
+npm run db:migrate --workspace=catalog-course-service
 npm run db:seed --workspace=catalog-course-service
 ```
 

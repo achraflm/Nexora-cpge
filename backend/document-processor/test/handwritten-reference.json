@@ -1,0 +1,23 @@
+{
+  "crops": {
+    "26_em_81": "-2x+\\sin(2x+2)-2",
+    "27_em_114": "\\int\\sin 2\\theta d\\theta",
+    "27_em_120": "\\sqrt{15}",
+    "27_em_121": "1-z+z^{2}-z^{3}+z^{4}-z^{5}+\\ldots",
+    "28_em_130": "\\log x+\\log y=\\log xy",
+    "28_em_142": "\\frac{44467}{38973}",
+    "31_em_175": "\\lim_{x\\to c}f(x)=f(c)",
+    "31_em_188": "\\tan a=\\frac{\\sin a}{\\cos a}"
+  },
+  "rimesLine": "Par la présente je vous fais part de ma",
+  "pages": {
+    "page-crohme-1": {
+      "crops": ["27_em_120", "31_em_188", "28_em_130"],
+      "columns": 2,
+      "figurePixels": { "x": 906, "y": 902, "w": 298, "h": 238 },
+      "table": [["x", "y", "z"], ["1", "2", "3"], ["4", "5", "6"]]
+    },
+    "page-crohme-2": { "crops": ["26_em_81", "27_em_121"], "columns": 1 },
+    "page-multi-model": { "crops": ["27_em_114", "28_em_142", "31_em_175"], "columns": 1 }
+  }
+}

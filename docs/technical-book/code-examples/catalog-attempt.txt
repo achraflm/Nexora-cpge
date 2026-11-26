@@ -1,0 +1,11 @@
+    const result = await tx.exerciseAttempt.createMany({
+      data: { ...key, ...attempt, timeSpentSec: 0, attemptedAt: new Date() }, skipDuplicates: true,
+    })
+    const saved = await tx.exerciseAttempt.findUniqueOrThrow({ where: { userId_exerciseId_requestId: key } })
+    checkAttemptReplay(saved, attempt)
+    if (result.count && attempt.resolutionStatus !== 'TO_REVIEW') {
+      await recordCatalogActivity(tx, {
+        userId, type: 'EXERCISE_RESOLVED', resourceId: id,
+        subjectCode: exercise.lesson.chapter.subject.code, occurredAt: saved.attemptedAt,
+      })
+    }

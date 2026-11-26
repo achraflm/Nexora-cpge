@@ -1,0 +1,23 @@
+\chapter{Analytics Streak Service}
+\label{ch:analytics}
+\section{Responsabilités}
+Le port local est 4004. Le routeur de \code{index.ts} expose \code{POST /analytics/activities} pour les étudiants et les vues \code{/analytics/me/streak}, \code{/heatmap}, \code{/subjects}, \code{/summary} sous le même préfixe personnel. \code{activities.ts} reçoit les signaux de consultation. \code{streak.ts} traite le calendrier civil. \code{dashboard.ts} réunit les sources, \code{dashboard-summary.ts} projette la réponse.
+
+\section{Écriture d’engagement}
+Les seules entrées acceptées sont \code{document_opened} et \code{study_minute}, avec un UUID et une matière validés par Zod. La transaction prend un verrou transactionnel PostgreSQL par étudiant. Un reçu \code{ActivityReceipt} déduplique un type et un UUID. L’ouverture met à jour \code{RecentDocument}, et une lecture de cours est comptée au plus une fois par document et date civile. Un \code{DailyActivityLog} agrège utilisateur/date/matière. \code{UserStreak} conserve le record d’engagement.
+
+\section{Lecture de faits et calcul}
+\sample{analytics-read}
+Les deux GET internes partent en parallèle et la réponse est vérifiée par schéma. Le service charge aussi l’engagement sous \code{RepeatableRead}, une garantie limitée à son propre ensemble de lectures PostgreSQL. La synthèse dérive les totaux métier, les jours et leur streak, les documents récents et les compteurs par matière. Le fuseau \code{Africa/Casablanca} évite d’utiliser le jour civil UTC par erreur. \code{CHEM} est intégré dans la ventilation Physique-Chimie.
+
+\begin{lookup}
+Résolution & Nombre de premiers événements Catalogue par étudiant et exercice.\\
+Problème terminé & Première progression admissible par étudiant et problème de la bibliothèque.\\
+Copies et rédaction & Totaux par type, provenant d’Examen. Le nombre total de copies additionne TD, concours et problème.\\
+Panne d’une source & Réponse 503 \code{ACTIVITY_UNAVAILABLE}. Un compteur ancien ou zéro donnerait une autre signification à la réponse.\\
+\end{lookup}
+L’API exige l’identité propagée et ses lectures sont personnelles. Les tests ciblent le fuseau et les suites de dates, les formes d’événements et la synthèse. Si la charge de lecture dépasse la capacité des producteurs, mesurer la cardinalité et la latence avant d’étudier une projection persistée. Préserver alors la distinction entre déduplication et rafraîchissement.
+
+\src{backend/services/analytics-streak-service/src/activities.ts}
+\src{backend/services/analytics-streak-service/src/dashboard.ts}
+\src{backend/services/analytics-streak-service/prisma/schema.prisma}

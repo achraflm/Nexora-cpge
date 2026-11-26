@@ -1,0 +1,37 @@
+\chapter{API Gateway Express}
+\label{ch:gateway}
+\section{Fichiers et pipeline}
+\begin{lookup}
+\code{index.ts} & Lit la configuration, construit le store Redis puis démarre le serveur Gateway.\\
+\code{app.ts} & Assemble CORS, santé, identification du JWT, quotas, vérification de session, proxy et handlers d’erreurs. Le corps métier traverse le proxy jusqu’à son parseur cible.\\
+\code{routes.ts} & Définit les destinations Auth/User, Catalogue, Examen, Analytics, Contact et QCM. Le proxy retire le préfixe \code{/api}. Le worker a uniquement une entrée de santé.\\
+\code{authenticate.ts} & Vérifie HS256 et les claims, contrôle le compte à distance, enlève l’identité cliente et injecte le contexte validé.\\
+\code{health.ts} & Implémente les sondes, cache leur résultat et distingue liveness, readiness et détail.\\
+\code{rate-limit.ts} & Calcule le groupe et l’acteur puis traduit la décision Redis en 429 ou 503.\\
+\code{redis-quota-store.ts} & Encapsule le client, le délai et l’exécution atomique Lua.\\
+\end{lookup}
+\sample{gateway}
+L’ordre des appels \code{app.use} fait partie du contrat. Une sonde peut répondre même quand le limiteur est indisponible. Un token signé est identifié avant le premier quota. Le quota par utilisateur arrive après le contrôle d’état de session.
+
+\section{Quota distribué}
+Les clés sont séparées par namespace, politique et HMAC de l’acteur. Avant Auth, le Gateway utilise l’adresse normalisée, y compris le regroupement IPv6 de la bibliothèque. Après Auth, il utilise l’ID injecté par le Gateway. Les routes de santé sont hors de ce circuit. La confiance accordée aux proxies dépend d’une liste d’IP ou de CIDR configurés.
+\begin{lookup}
+Avant Auth, IP & Connexion et inscription 20/15 min. Routes de session 3\,000/min. Anonyme 120/min. Ingress avec JWT signé 3\,000/min.\\
+Après Auth, utilisateur & Général 600/15 min. Mot de passe 20/15 min. Upload 30/min. Calcul coûteux 20/min.\\
+Refus & 429 avec \code{Retry-After} issu du TTL. Redis hors service ou résultat invalide donne 503 avec \code{Retry-After: 1}.\\
+Réglages & \code{RATE_LIMIT_*_MAX}, \code{RATE_LIMIT_*_WINDOW_MS}, \code{RATE_LIMIT_REDIS_TIMEOUT_MS}, \code{RATE_LIMIT_NAMESPACE}, \code{GATEWAY_TRUSTED_PROXIES}.\\
+\end{lookup}
+\sample{redis}
+Le premier appel installe la fenêtre. Les incréments conservent son expiration. Une commande au résultat ambigu n’est pas réessayée par le store. Sans persistance Redis, un redémarrage de Redis lui-même peut remettre les compteurs à zéro.
+
+\section{Santé et erreurs}
+\begin{lookup}
+\code{GET /api/health/live} & 200 et \code{alive} lorsque le Gateway traite la sonde.\\
+\code{GET /api/health/ready} & Même contrat que \code{GET /api/health}. Redis et Auth/PostgreSQL doivent être sains. 200 \code{ready}, sinon 503 \code{not_ready}.\\
+\code{GET /api/health/details} & Appel avec secret interne. 200 \code{ok} ou \code{degraded}, 503 \code{unavailable} si une dépendance requise tombe. Détaille les services et l’état PostgreSQL quand la sonde a pu l’observer.\\
+\end{lookup}
+Le Gateway partage une sonde en vol et réutilise son résultat pendant cinq secondes par cible. La sonde HTTP dispose de 1\,500 ms. Chaque service relié à PostgreSQL fait un \code{SELECT 1} avec son client existant. La readiness du worker vérifie la base, tandis que les modèles et l’image de traitement constituent des prérequis métier distincts. Une erreur de transport du proxy avant envoi des en-têtes répond 503. La validation fine et l’enveloppe d’erreur relèvent du domaine et de \code{@cnc/common}.
+
+\src{backend/packages/common/src/readiness.ts}
+\src{docs/security/RATE_LIMITING.md}
+\src{docs/architecture/GATEWAY_HEALTH.md}

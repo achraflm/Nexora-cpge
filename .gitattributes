@@ -6,3 +6,4 @@
 *.zip binary
 
 backend/converter/*.sh text eol=lf
+backend/services/*/prisma/migrations/** text eol=lf

@@ -69,10 +69,6 @@ $$ X^3-27=(X-3)(X^2+3X+9). $$` },
         ],
       },
     ],
-    quiz: [
-      { question: latex`Quel est le module de $3-4i$ ?`, answers: ['5', '7', '25'], correct: 0, explanation: latex`Le module vaut $\sqrt{3^2+(-4)^2}=5$.` },
-      { question: latex`Combien de racines sixièmes distinctes possède $z\ne0$ ?`, answers: ['3', '6', '12'], correct: 1, explanation: 'Les six angles diffèrent d’un multiple du sixième de tour.' },
-    ],
   },
   {
     slug: 'reduction-endomorphismes', subject: 'MATH', level: 'SPE', title: 'Réduction des endomorphismes', domain: 'Algèbre linéaire',
@@ -122,10 +118,6 @@ $$ P=\begin{pmatrix}-2&1&0\\1&0&1\\0&1&-2\end{pmatrix},\qquad D=\operatorname{di
           { title: 'Conclusion', latex: latex`La seule valeur propre fournit une droite. Deux vecteurs propres ne peuvent donc constituer une base de dimension deux. La matrice est triangulaire mais non diagonalisable.` },
         ],
       },
-    ],
-    quiz: [
-      { question: latex`Une matrice $3\times3$ a trois valeurs propres distinctes dans le corps de base. Que conclure ?`, answers: ['Elle est diagonalisable', 'Elle est singulière', 'Elle est scalaire'], correct: 0, explanation: 'Les trois sous-espaces propres apportent chacun au moins un vecteur indépendant.' },
-      { question: latex`Si $\chi_A=(X-2)^2$ et $\dim E_2=1$, que conclure ?`, answers: ['Deux bases propres existent', 'La diagonalisation est impossible', 'Le déterminant est nul'], correct: 1, explanation: 'Une seule direction propre est disponible pour une dimension totale de deux.' },
     ],
   },
 ]

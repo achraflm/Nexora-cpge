@@ -1,17 +1,10 @@
-import type { CourseItem, CourseSection } from '@/components/CourseExerciseQcmDoubleMode'
+import type { CourseItem, CourseSection, PublishedSource } from './course-types'
 import type { CourseDocument } from './pdf-course-chapters'
 import { studySubjects } from './study-activity'
-import { programmeChapters, programmeSubjects } from './cpge-programme'
+import { programmeChapters, programmeSubjects } from '../../shared/academic/cpge-programme'
 import type { ChapterMaterial } from './chapter-materials'
 
-export interface PublishedSource {
-  book: string
-  author: string
-  url: string
-  license: string
-  licenseUrl: string
-  attributionUrl?: string
-}
+export type { PublishedSource } from './course-types'
 
 type ResolutionStatus = 'MASTERED' | 'WITH_HINT' | 'TO_REVIEW'
 const evaluationLabels = { MASTERED: 'mastered', WITH_HINT: 'with_help', TO_REVIEW: 'review' } as const
@@ -31,8 +24,7 @@ interface CatalogChapter {
     estimatedDurationMin: number
     contentLatex: string
     coursePdfUrl: string | null
-    editorial: { source: PublishedSource | null; summary: string; legacyId: string | null;
-      quiz: { question: string; answers: string[]; correct: number; explanation: string }[] }
+    editorial: { source: PublishedSource | null; summary: string; legacyId: string | null }
     exercises: {
       id: string
       ref: string
@@ -69,7 +61,7 @@ export async function getPublishedCourses(signal: AbortSignal): Promise<CourseIt
     byChapter.set(key, entries)
   }
   const courses: CourseItem[] = chapters.flatMap(chapter => chapter.lessons.map(lesson => {
-    const { source, summary, quiz, legacyId } = lesson.editorial
+    const { source, summary, legacyId } = lesson.editorial
     const fileName = lesson.coursePdfUrl?.split('/').at(-1) ?? ''
     const key = chapterKey(chapter.subject.code, chapter.studyLevel, lesson.title)
     const chapterMaterials = byChapter.get(key)
@@ -91,11 +83,6 @@ export async function getPublishedCourses(signal: AbortSignal): Promise<CourseIt
         evalStatus: exercise.attempts[0] ? evaluationLabels[exercise.attempts[0].resolutionStatus] : undefined,
         published: { sourceUrl: exercise.editorial.url, statementPdfUrl: exercise.statementPdfUrl, correctionPdfUrl: exercise.corrPdfUrl },
       })),
-      qcmQuestions: quiz.map((entry, index) => ({
-        id: `${lesson.id}-qcm-${index}`, questionText: entry.question, explanation: entry.explanation,
-        options: entry.answers.map((answer, option) => ({ id: String(option), label: 'ABC'[option], math: answer })),
-        correctOptionId: String(entry.correct), published: true,
-      })),
     }
   }))
   for (const entries of byChapter.values()) {
@@ -107,7 +94,7 @@ export async function getPublishedCourses(signal: AbortSignal): Promise<CourseIt
       level: level === 'SUP' ? 'sup' : 'spe', title: chapterTitle, chapterNumber, subTitle: '',
       stream: level === 'SUP' ? 'MPSI' : 'MP', durationEstimate: '', difficultyStars: 0, summary: '',
       pdfInfo: { fileName: '', officialTitle: chapterTitle, epreuve: '', session: '', duration: '', totalPages: 0 },
-      theorySections: [], exercises: [], qcmQuestions: [],
+      theorySections: [], exercises: [],
       published: { source: null, pdfUrl: null, legacyId: null }, chapterMaterials: entries,
     })
   }
@@ -118,10 +105,10 @@ function chapterKey(subject: string, level: string, title: string) {
   return [subject, level, title].join('/')
 }
 
-export async function saveExerciseRating(id: string, rating: Rating, hintUsed: boolean, usedPdf: boolean) {
+export async function saveExerciseRating(id: string, requestId: string, rating: Rating, hintUsed: boolean, usedPdf: boolean) {
   const response = await fetch(`/api/study?exercise=${encodeURIComponent(id)}`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ resolutionStatus: resolutionStatuses[rating], hintUsed, usedMode: usedPdf ? 'PDF' : 'BIBMATH' }),
+    body: JSON.stringify({ requestId, resolutionStatus: resolutionStatuses[rating], hintUsed, usedMode: usedPdf ? 'PDF' : 'BIBMATH' }),
   })
   if (!response.ok) throw new Error('Auto-évaluation non enregistrée. Réessayez.')
 }

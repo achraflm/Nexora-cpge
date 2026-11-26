@@ -1,0 +1,11 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[block] (ui) at (-5,0) {Étudiant\\Administration};
+\node[block] (b) at (0,0) {Nexora\\Next.js};
+\node[block] (g) at (5,0) {Gateway\\Express};
+\node[block] (m) at (5,-2) {Domaines\\métier};
+\node[block] (w) at (0,-2) {Documents\\Worker};
+\draw[flow] (ui) -- node[edge text,midway] {Pages et actions} (b);
+\draw[flow] (b) -- node[edge text,midway] {HTTP /api} (g);
+\draw[flow] (g) -- node[edge text,midway] {Routage} (m);
+\draw[flow] (m) -- node[edge text,midway] {File PostgreSQL} (w);
+\end{tikzpicture}

@@ -1,0 +1,1 @@
+Les fichiers TXT sont des extraits recopiés depuis le dépôt. Le manifeste JSON associe chaque fichier à sa plage de lignes d’origine et à l’empreinte SHA-256 en UTF-8 avec fins de ligne LF. Relancer `python build_inventory.py` après une mise à jour du code, puis relire l’explication et vérifier les limites de chaque extrait.

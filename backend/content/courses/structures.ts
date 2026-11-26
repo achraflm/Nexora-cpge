@@ -89,9 +89,4 @@ Une $\mathbb K$-algèbre possède à la fois une structure d’espace vectoriel 
       ],
     },
   ],
-  quiz: [
-    { question: latex`Quand la classe de $a$ est-elle inversible modulo $n$ ?`, answers: [latex`$n\mid a$`, latex`$\gcd(a,n)=1$`, latex`$a\ne0$ toujours`], correct: 1, explanation: 'Le critère suit directement de Bézout.' },
-    { question: 'Quel noyau caractérise un morphisme injectif ?', answers: ['Le seul neutre', 'Toute la source', 'Toute l’arrivée'], correct: 0, explanation: 'Une égalité d’images ramène le quotient des deux éléments au noyau.' },
-    { question: latex`Résoudre $6x\equiv9\pmod{12}$ est-il possible ?`, answers: ['Toujours', 'Non', 'Seulement pour les impairs'], correct: 1, explanation: latex`Le PGCD de $6$ et $12$ vaut $6$, qui ne divise pas $9$.` },
-  ],
 }

@@ -1,0 +1,3 @@
+output/*
+!output/CNC_Platform_Technical_Documentation.pdf
+__pycache__/

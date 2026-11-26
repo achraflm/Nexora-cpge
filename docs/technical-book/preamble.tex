@@ -1,0 +1,66 @@
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}[AutoFakeBold=1.3]
+\usepackage[a4paper,left=23mm,right=23mm,top=20mm,bottom=20mm,headheight=16pt]{geometry}
+\usepackage{xcolor,graphicx,booktabs,longtable,tabularx,array,enumitem,float}
+\usepackage{titlesec,fancyhdr,tcolorbox,listings,tikz}
+\usetikzlibrary{arrows.meta,positioning,fit}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=Accent,urlcolor=Accent,pdftitle={CNC Platform — Architecture et implémentation de Nexora},pdfauthor={Documentation du dépôt CNC Platform}]{hyperref}
+\usepackage{cleveref}
+\definecolor{Navy}{HTML}{142641}
+\definecolor{Accent}{HTML}{2058AA}
+\definecolor{Slate}{HTML}{42546A}
+\definecolor{Mist}{HTML}{EEF4FC}
+\color{Navy}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt}
+\setcounter{tocdepth}{1}
+\setlength{\emergencystretch}{4em}
+\raggedbottom
+\renewcommand{\contentsname}{Table des matières}
+\renewcommand{\listfigurename}{Liste des figures}
+\renewcommand{\figurename}{Figure}
+\renewcommand{\tablename}{Tableau}
+\renewcommand{\chaptername}{Chapitre}
+\renewcommand{\partname}{Partie}
+\renewcommand{\appendixname}{Annexe}
+\crefname{chapter}{chapitre}{chapitres}
+\crefname{figure}{figure}{figures}
+\titleformat{\chapter}[display]{\sffamily\bfseries\color{Navy}}{\large\color{Accent}\chaptertitlename\ \thechapter}{8pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{0pt}{14pt}
+\titleformat{\section}{\Large\sffamily\bfseries\color{Accent}}{\thesection}{.75em}{}
+\titlespacing*{\section}{0pt}{14pt plus 3pt minus 2pt}{6pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily NEXORA / CNC PLATFORM}
+\fancyhead[R]{\small\sffamily Guide d’ingénierie}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\src}[1]{\par{\footnotesize\color{Slate}Source \code{#1}}\par}
+\newcommand{\sample}[1]{\input{code-examples/#1.tex}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newenvironment{lookup}{\tabularx{\linewidth}{@{}L{.27\linewidth}Y@{}}\toprule\textbf{Élément}&\textbf{Rôle}\\\midrule}{\bottomrule\endtabularx}
+\tcbset{colback=Mist,colframe=Accent!42,boxrule=.5pt,arc=1.5mm}
+\lstdefinelanguage{CNC}{keywords={import,export,async,await,const,let,if,else,return,throw,function,try,catch,def,class,for,in,model,enum,SELECT,INSERT,UPDATE,WHERE,CHECK,ALTER,TABLE,local,then,end},sensitive=true,morecomment=[l]{//},morecomment=[l]{\#},morestring=[b]',morestring=[b]"}
+\lstset{language=CNC,basicstyle=\ttfamily\small,backgroundcolor=\color{Mist},keywordstyle=\color{Accent},commentstyle=\color{Slate},stringstyle=\color{teal!55!black},numbers=left,numberstyle=\tiny\color{Slate},xleftmargin=2em,numbersep=6pt,breaklines=true,breakatwhitespace=false,columns=fullflexible,keepspaces=true,showstringspaces=false,upquote=true,
+literate={é}{{é}}1 {è}{{è}}1 {ê}{{ê}}1 {à}{{à}}1 {â}{{â}}1 {î}{{î}}1 {ô}{{ô}}1 {ù}{{ù}}1 {û}{{û}}1 {ç}{{ç}}1 {É}{{É}}1 {’}{{'}}1 {→}{{$\rightarrow$}}1 {–}{{--}}1 {…}{{...}}1}
+\tikzset{block/.style={draw=Accent!65,fill=Mist,rounded corners=2pt,align=center,font=\small\sffamily,minimum height=10mm,minimum width=29mm,inner sep=4pt},flow/.style={-{Latex[length=2mm]},thick,draw=Accent},edge text/.style={font=\scriptsize\sffamily,fill=white,inner sep=2pt}}
+\newcommand{\diagram}[3]{\begin{figure}[H]\centering\input{diagrams/#1}\caption{#2}\label{fig:#3}\end{figure}}
+\newcommand{\foundation}[6]{\chapter{Fondation NestJS — #1}\label{ch:nest-#2}
+\section{Entrée et contrat courant}
+\src{microservices/services/#2/src/main.ts}
+\src{microservices/services/#2/src/app.module.ts}
+Le processus #1 écoute par défaut sur le port #3 dans Compose. Son point d’entrée appelle le bootstrap partagé. Le module enregistre un contrôleur de santé.
+\sample{nest-#2}
+Le décorateur \code{@Controller} donne le préfixe, tandis que \code{@Get} lie le verbe et le chemin à une méthode. Le client de contrôle reçoit une réponse JSON avec le nom du service. Aucun accès aux données ne conditionne ce résultat.
+\section{Frontière et statut}
+#4
+
+\section{Données, configuration et sécurité}
+Le script d’initialisation provisionne une base \code{#5} et un rôle de connexion dédié. Le schéma Prisma de cette application ne déclare aucun modèle métier. Le runtime valide les variables d’infrastructure et l’URL PostgreSQL. Le contrôleur de santé ne demande ni cookie ni rôle et le module ne fournit aucune route métier.
+\section{Vérification et étape suivante}
+\code{microservices/scripts/check.mjs} sonde le HTTP. #6
+}

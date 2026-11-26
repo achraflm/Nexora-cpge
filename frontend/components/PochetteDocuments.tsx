@@ -1,212 +1,288 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
-import { FilePdf, UploadSimple } from '@phosphor-icons/react'
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
+import Link from 'next/link'
+import { ArrowDown, ArrowUp, Download, ExternalLink, FileText, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useSessionUser } from './SessionProvider'
+import { NoteInline, NoteMarkdownContent, NoteMarkdownEditor } from './NoteMarkdownEditor'
 import { StudyWorkRender } from './StudyWorkRender'
 import { ImageSourcePicker } from './ImageSourcePicker'
-import { readImageToLatex, visionIsConfigured } from '@/lib/read-image-to-latex'
-import { imageToLatexLimits } from '@/lib/image-to-latex'
+import { PochetteScan } from './PochetteScan'
 import { compileStudyWork, isCompleteStudyWork } from '@/lib/study-work-latex'
-import { loadPochetteAttachments, savePochetteAttachment, type PochetteAttachment } from '@/lib/pochette-storage'
+import { loadPochetteAttachments, removePochetteScan, savePochetteAttachment, type PochetteAttachment, type PochetteScan as Scan } from '@/lib/pochette-storage'
+import { discardPochetteScan, documentPath, uploadPochetteScan, uploadSources, workspaceGet, workspaceWrite, type Detail, type DigitalDocument } from '@/lib/digital-workspace'
+import { initialSheetBlocks, insertSheetBlock, moveSheetBlock, type MarkdownBlock, type SheetBlock } from '@/lib/pochette-flow'
+import { downloadPochettePdf } from '@/lib/pochette-pdf'
+import { sheetMarkdown } from '../../backend/document-processor/pochette-markdown.mjs'
+import './pochette-sheet.css'
 
-function Attachment({ document, reading, disabled, visionReady, onRead, onSave }: {
-  document: PochetteAttachment
-  reading: boolean
-  disabled: boolean
-  visionReady: boolean
-  onRead: (document: PochetteAttachment) => void
-  onSave: (document: PochetteAttachment, latex: string) => Promise<boolean>
+type Resource = { id: string; name: string; url?: string }
+type Sheet = { id: string; title: string; blocks?: SheetBlock[]; contentMarkdown?: string; latexFormulas?: string[]; attachedPdfs: Resource[] }
+type AttachmentRecord = PochetteAttachment | Scan
+const end = 'end-of-sheet'
+const resourceKey = (id: string) => 'resource-' + id
+
+function Note({ block, editing, edit, cancel, save, tools }: {
+  block: MarkdownBlock; editing: boolean; edit: () => void; cancel: () => void; save: (value: string) => void; tools: ReactNode
 }) {
-  const [url, setUrl] = useState('')
-  const [draft, setDraft] = useState<string | null>(null)
-  const { file, kind, transcription } = document
-  const rendering = useMemo(() => transcription ? compileStudyWork(transcription.latex) : undefined, [transcription])
-  const complete = Boolean(transcription && rendering && isCompleteStudyWork(transcription.latex, transcription.status, rendering))
-  const draftRendering = useMemo(() => draft?.trim() ? compileStudyWork(draft) : undefined, [draft])
-  const draftValid = Boolean(draft && draftRendering && isCompleteStudyWork(draft, 'ok', draftRendering))
-  useEffect(() => {
-    if (complete) return
-    const objectUrl = URL.createObjectURL(file)
-    setUrl(objectUrl)
-    return () => URL.revokeObjectURL(objectUrl)
-  }, [file, complete])
-
-  if (kind === 'pdf') return <div id={'document-' + document.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-slate-200 p-3 text-sm dark:border-white/15">
-    <FilePdf size={19} className="text-rose-500" aria-hidden="true" />
-    <span className="min-w-0 flex-1 break-all font-semibold">{file.name}</span>
-    {url && <a href={url} target="_blank" rel="noopener" className="font-semibold underline">Ouvrir le PDF</a>}
-    {url && <a href={url} download={file.name} className="font-semibold underline">Télécharger</a>}
-  </div>
-
-  return <details id={'document-' + document.id} open className="space-y-3 rounded-xl border border-slate-200 p-3 text-sm dark:border-white/15">
-    <summary className="cursor-pointer break-words font-semibold">{file.name}</summary>
-    <div className={'grid items-start gap-4' + (complete ? '' : ' md:grid-cols-2')}>
-      {/* The image URL points to the file imported into this browser. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      {!complete && url && <img src={url} alt={`Image importée · ${file.name}`} className="max-h-72 max-w-full rounded-lg object-contain print:hidden" />}
-      <div className="min-w-0 space-y-3">
-        {reading && <p role="status">Lecture de l’image en cours…</p>}
-        {transcription && rendering && draft === null && <>
-          <p className="font-semibold">Transcription mise en page</p>
-          {!complete && <p className="text-xs text-amber-800 dark:text-amber-200">
-            {rendering.valid ? 'Certains passages sont à vérifier.' : 'Certaines formules n’ont pas pu être mises en page.'}
-          </p>}
-          <StudyWorkRender rendering={rendering} />
-          <details className="print:hidden">
-            <summary className="cursor-pointer">Code LaTeX</summary>
-            <pre className="mt-2 whitespace-pre-wrap break-all rounded-lg bg-slate-100 p-2 dark:bg-white/5">{transcription.latex}</pre>
-          </details>
-        </>}
-        {!complete && !reading && draft === null && <div className="flex flex-wrap gap-2">
-          {visionReady && <button type="button" className="ui-button-secondary" disabled={disabled} onClick={() => onRead(document)}>
-            {transcription ? 'Relancer la lecture' : 'Lire l’image'}
-          </button>}
-          <button type="button" className="ui-button-secondary" disabled={disabled} onClick={() => setDraft(transcription?.latex ?? '')}>
-            {transcription ? 'Corriger le LaTeX' : 'Saisir le LaTeX'}
-          </button>
-        </div>}
-        {draft !== null && <form className="space-y-3" onSubmit={async event => {
-          event.preventDefault()
-          if (draftValid && await onSave(document, draft.trim())) setDraft(null)
-        }}>
-          <label className="block font-semibold">Code LaTeX
-            <textarea value={draft} onChange={event => setDraft(event.target.value)} disabled={disabled}
-              maxLength={imageToLatexLimits.latexChars} rows={6} spellCheck={false}
-              className="mt-2 block w-full rounded-lg border border-slate-200 bg-slate-50 p-2 font-mono dark:border-white/15 dark:bg-slate-900" />
-          </label>
-          {draftRendering && <StudyWorkRender rendering={draftRendering} />}
-          {draftRendering && !draftValid && <p role="status" className="text-xs text-amber-800 dark:text-amber-200">Vérifiez les passages illisibles et les formules dans l’aperçu.</p>}
-          <div className="flex flex-wrap gap-2">
-            <button type="submit" className="ui-button-primary" disabled={disabled || !draftValid}>Enregistrer la transcription</button>
-            <button type="button" className="ui-button-secondary" disabled={disabled} onClick={() => setDraft(null)}>Annuler</button>
-          </div>
-        </form>}
+  const lines = sheetMarkdown(block.markdown)
+  const title = lines[0]?.kind === 'heading' ? lines.shift()?.value : undefined
+  return <article className="sheet-card">
+    <header className="sheet-card-header">
+      <h3 className="sheet-block-title">{title ? <NoteInline value={title} /> : 'Note'}</h3>
+      <div className="sheet-tools">
+        {!editing && <button type="button" className="sheet-icon" aria-label="Modifier la note" title="Modifier la note" onClick={edit}><Pencil size={16} /></button>}
+        {tools}
       </div>
-    </div>
-  </details>
+    </header>
+    {editing ? <NoteMarkdownEditor initialValue={block.markdown} save={save} cancel={cancel} /> : <div className="sheet-prose" onClick={event => {
+      if (!(event.target as HTMLElement).closest('button') && window.getSelection()?.isCollapsed) edit()
+    }}>
+      {!block.markdown.trim() && <button type="button" className="sheet-button" onClick={edit}>Écrire une note</button>}
+      <NoteMarkdownContent lines={lines} />
+    </div>}
+  </article>
 }
 
-export function PochetteDocuments({ pageId, folderTitle }: { pageId: string; folderTitle: string }) {
+function OriginalAttachment({ record, busy, read, save, tools }: {
+  record: PochetteAttachment; busy: boolean; read: () => void; save: (latex: string) => Promise<boolean>; tools: ReactNode
+}) {
+  const [url, setUrl] = useState('')
+  const [expanded, setExpanded] = useState(false)
+  const [draft, setDraft] = useState<string | null>(null)
+  const rendering = draft !== null ? compileStudyWork(draft) : undefined
+  useEffect(() => {
+    const object = URL.createObjectURL(record.file)
+    setUrl(object)
+    return () => URL.revokeObjectURL(object)
+  }, [record.file])
+  return <article className="sheet-card">
+    <header className="sheet-card-header"><h3 className="sheet-block-title">{record.file.name}</h3>
+      <div className="sheet-tools">
+        {record.kind === 'image' && draft === null && <button type="button" className="sheet-icon" disabled={busy}
+          aria-label="Modifier le LaTeX" title="Modifier le LaTeX" onClick={() => setDraft(record.transcription?.latex ?? '')}><Pencil size={16} /></button>}
+        {url && <a className="sheet-icon" href={url} download={record.file.name} title="Télécharger l’original" aria-label="Télécharger l’original"><Download size={16} /></a>}
+        {url && record.kind === 'pdf' && <a className="sheet-icon" href={url} target="_blank" rel="noopener" title="Ouvrir le PDF original" aria-label="Ouvrir le PDF original"><ExternalLink size={16} /></a>}
+        {tools}
+      </div>
+    </header>
+    {draft === null && record.transcription && <StudyWorkRender rendering={compileStudyWork(record.transcription.latex)} />}
+    {draft !== null && rendering && <form className="sheet-editor" onSubmit={async event => {
+      event.preventDefault()
+      if (isCompleteStudyWork(draft, 'ok', rendering) && await save(draft.trim())) setDraft(null)
+    }}>
+      <textarea aria-label="Code LaTeX" autoFocus rows={6} spellCheck={false} maxLength={32000}
+        value={draft} onChange={event => setDraft(event.target.value)} />
+      <StudyWorkRender rendering={rendering} />
+      <div className="sheet-tools">
+        <button className="sheet-button sheet-primary" disabled={!isCompleteStudyWork(draft, 'ok', rendering)}>Enregistrer la transcription</button>
+        <button className="sheet-button" type="button" onClick={() => setDraft(null)}>Annuler</button>
+      </div>
+    </form>}
+    <div className="sheet-tools">
+      <button className="sheet-button" type="button" disabled={busy} onClick={read}>{busy ? 'Préparation…' : 'Numériser'}</button>
+      {record.kind === 'image' && <button type="button" className="sheet-button" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}>Voir l’image</button>}
+    </div>
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    {expanded && url && <img src={url} alt="Image originale" className="max-h-72 max-w-full object-contain" />}
+  </article>
+}
+
+export function PochetteDocuments({ page, folderTitle, onTitle, onBlocks, children }: {
+  page: Sheet; folderTitle: string; onTitle: (title: string) => void; onBlocks: (blocks: SheetBlock[], resourceId?: string) => void; children: ReactNode
+}) {
   const { id: userId } = useSessionUser()
-  const pdfInput = useRef<HTMLInputElement>(null)
-  const active = useRef<AbortController | null>(null)
-  const [documents, setDocuments] = useState<PochetteAttachment[]>([])
-  const [pending, setPending] = useState<PochetteAttachment | null>(null)
-  const [latest, setLatest] = useState<string | null>(null)
-  const [readingId, setReadingId] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [cameraActive, setCameraActive] = useState(false)
+  const [records, setRecords] = useState<AttachmentRecord[]>([])
   const [ready, setReady] = useState(false)
-  const [visionReady, setVisionReady] = useState(false)
   const [error, setError] = useState('')
+  const [editing, setEditing] = useState<string>()
+  const [importAt, setImportAt] = useState<string>()
+  const [busy, setBusy] = useState<string>()
+  const pdfPicker = useRef<HTMLInputElement>(null)
+  const operation = useRef(false)
+  const cancel = useRef(new AbortController())
+  const legacy = new Map(page.attachedPdfs.map(resource => [resourceKey(resource.id), resource]))
+  const byId = new Map(records.map(record => [record.id, record]))
+  const blocks = initialSheetBlocks(page, [...byId.keys(), ...legacy.keys()])
+  const latest = useRef(blocks)
+  latest.current = blocks
 
   useEffect(() => {
-    let mounted = true
-    const request = new AbortController()
-    Promise.all([loadPochetteAttachments(userId, pageId), visionIsConfigured(request.signal).catch(() => false)]).then(([files, configured]) => {
-      if (!mounted) return
-      setDocuments(files)
-      setVisionReady(configured)
-      setReady(true)
-    }).catch(() => {
-      if (mounted) setError('Le stockage des pièces jointes est indisponible dans ce navigateur.')
-    })
-    return () => {
-      mounted = false
-      request.abort()
-      active.current?.abort()
-    }
-  }, [pageId, userId])
-
-  async function handleDocument(document: PochetteAttachment, isNew: boolean) {
-    if (active.current || busy) return
     const controller = new AbortController()
-    active.current = controller
-    setBusy(true)
-    setError('')
+    cancel.current = controller
+    loadPochetteAttachments(userId, page.id).then(items => {
+      if (!controller.signal.aborted) { setRecords(items); setReady(true) }
+    }).catch(() => { if (!controller.signal.aborted) setError('Le stockage de cette fiche est indisponible.') })
+    return () => controller.abort()
+  }, [userId, page.id])
+
+  function write(blocks: SheetBlock[], resourceId?: string) {
+    latest.current = blocks
+    onBlocks(blocks, resourceId)
+  }
+
+  function addNote(after?: string) {
+    const id = crypto.randomUUID()
+    write(insertSheetBlock(latest.current, { id, kind: 'markdown', markdown: '' }, after))
+    setEditing(id)
+    setImportAt(undefined)
+  }
+
+  async function importFile(file: File, kind: 'pdf' | 'scan') {
+    if (operation.current) return
+    operation.current = true
+    const id = crypto.randomUUID()
+    const after = importAt === end ? undefined : importAt
+    setBusy(id); setError('')
     try {
-      if (isNew) {
-        await savePochetteAttachment(document)
-        if (controller.signal.aborted) return
-        setDocuments(current => [...current, document])
-        setPending(null)
-        setLatest(document.id)
+      if (kind === 'pdf' && (file.size > 16 * 1024 * 1024 || !(await file.slice(0, 8).text()).startsWith('%PDF-'))) {
+        throw new Error('Choisissez un PDF valide de 16 Mo maximum.')
       }
-      if (document.kind === 'image' && visionReady) {
-        setReadingId(document.id)
-        const transcription = await readImageToLatex(document.file, controller.signal)
-        controller.signal.throwIfAborted()
-        const updated = { ...document, transcription }
-        await savePochetteAttachment(updated)
-        if (!controller.signal.aborted) setDocuments(current => current.map(item => item.id === document.id ? updated : item))
-      }
-    } catch (reason) {
-      if (!controller.signal.aborted) setError(reason instanceof Error && reason.name === 'Error' ? reason.message : 'Impossible d’enregistrer le document dans cette pochette.')
+      const attachment: AttachmentRecord = kind === 'pdf'
+        ? { id, userId, pageId: page.id, file: new File([file], file.name, { type: 'application/pdf' }), kind }
+        : { id, userId, pageId: page.id, name: file.name, kind }
+      await savePochetteAttachment(attachment)
+      if (cancel.current.signal.aborted) return
+      write(insertSheetBlock(latest.current, { id, kind: 'document' }, after))
+      setRecords(current => [...current, attachment])
+      setImportAt(undefined)
+      if (kind === 'scan') await uploadPochetteScan(id, file)
+    } catch (failure) {
+      if (!cancel.current.signal.aborted) setError((failure as Error).message)
     } finally {
-      if (active.current === controller) {
-        active.current = null
-        if (!controller.signal.aborted) {
-          setBusy(false)
-          setReadingId('')
-        }
-      }
+      operation.current = false
+      if (!cancel.current.signal.aborted) setBusy(undefined)
     }
   }
 
-  async function saveTranscription(document: PochetteAttachment, latex: string) {
-    if (busy) return false
-    setBusy(true)
-    setError('')
+  async function updateRecord(attachment: AttachmentRecord) {
+    await savePochetteAttachment(attachment)
+    if (!cancel.current.signal.aborted) setRecords(current => current.map(item => item.id === attachment.id ? attachment : item))
+  }
+
+  async function digitize(attachment: PochetteAttachment) {
+    if (operation.current) return
+    operation.current = true
+    const signal = cancel.current.signal
+    setBusy(attachment.id); setError('')
     try {
-      const updated = { ...document, transcription: { latex, status: 'ok' as const } }
-      await savePochetteAttachment(updated)
-      setDocuments(current => current.map(item => item.id === document.id ? updated : item))
-      return true
-    } catch {
-      setError('Impossible d’enregistrer la transcription dans cette pochette.')
-      return false
+      let id = attachment.workspaceDocumentId
+      if (!id) {
+        const doc = await workspaceWrite<DigitalDocument>('/documents', 'POST', {
+          kind: 'COURSE', title: attachment.file.name.trim().slice(0, 240) || 'Document de pochette',
+          description: ('Importé depuis « ' + folderTitle + ' ».').slice(0, 2000),
+        }, signal)
+        id = doc.id
+        await updateRecord({ ...attachment, workspaceDocumentId: id, workspaceSourcePending: true })
+      }
+      const path = documentPath(id)
+      const detail = await workspaceGet<Detail>(path, signal)
+      if (!detail.originals.length) await uploadSources(id, [attachment.file], () => {}, signal)
+      if (!detail.latest && !detail.jobs.some(job => job.kind === 'PROCESS' && ['QUEUED', 'RUNNING'].includes(job.state))) {
+        await workspaceWrite(path + '/processing', 'POST', { action: 'start', provider: 'cv' }, signal)
+      }
+      await updateRecord({ ...attachment, workspaceDocumentId: id, workspaceSourcePending: false })
+    } catch (failure) {
+      if (!signal.aborted) setError((failure as Error).message)
     } finally {
-      setBusy(false)
+      operation.current = false
+      if (!signal.aborted) setBusy(undefined)
     }
   }
 
-  function stageFile(file: File, kind: PochetteAttachment['kind']) {
-    setError('')
-    setPending({ id: crypto.randomUUID(), userId, pageId, kind, file })
+  async function remove(block: SheetBlock, discard = false) {
+    if (operation.current && !discard) return
+    try {
+      const record = byId.get(block.id)
+      if (record?.kind === 'scan' && !record.confirmed && !discard) await discardPochetteScan(record.id)
+      if (record) await removePochetteScan(record.id)
+      write(latest.current.filter(item => item.id !== block.id), legacy.get(block.id)?.id)
+      if (record) setRecords(current => current.filter(item => item.id !== record.id))
+      if (editing === block.id) setEditing(undefined)
+    } catch (failure) {
+      setError((failure as Error).message || 'Le bloc n’a pas pu être retiré.')
+    }
   }
 
-  async function importPdf(event: ChangeEvent<HTMLInputElement>) {
-    let file = event.target.files?.[0]
-    event.target.value = ''
-    if (!file) return
-    const header = await file.slice(0, 1024).text().catch(() => '')
-    if (!header.includes('%PDF-')) { setError('Choisissez un fichier PDF valide.'); return }
-    if (file.type !== 'application/pdf') file = new File([file], file.name, { type: 'application/pdf' })
-    stageFile(file, 'pdf')
+  async function exportPdf() {
+    if (operation.current || !blocks.length) return
+    operation.current = true
+    setBusy('pdf'); setError('')
+    try { await downloadPochettePdf(page.title, blocks, byId, legacy, cancel.current.signal) }
+    catch (failure) { if (!cancel.current.signal.aborted) setError((failure as Error).message) }
+    finally { operation.current = false; if (!cancel.current.signal.aborted) setBusy(undefined) }
   }
 
-  return <section aria-label="Documents de la fiche" className="space-y-3 rounded-2xl border border-slate-200 p-4 dark:border-white/10">
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <h2 className="text-sm font-bold">Documents de la fiche</h2>
-      <ImageSourcePicker disabled={!ready || busy} onSelect={file => stageFile(file, 'image')} onError={setError} onCameraChange={setCameraActive}>
-        <input ref={pdfInput} type="file" accept=".pdf,application/pdf" hidden onChange={event => void importPdf(event)} />
-        <button type="button" className="ui-button-secondary disabled:opacity-50" disabled={!ready || busy || cameraActive} onClick={() => pdfInput.current?.click()}>
-          <UploadSimple size={16} weight="bold" aria-hidden="true" /> Importer un PDF
-        </button>
-      </ImageSourcePicker>
+  function insertion(after?: string, bottom = false) {
+    const key = after ?? end
+    return <div className={'sheet-insertion' + (bottom ? ' sheet-insertion-end' : '') + (importAt === key ? ' sheet-insertion-open' : '')}>
+      <div className="sheet-insertion-actions">
+        <button type="button" className="sheet-button" disabled={!ready || Boolean(busy)} onClick={() => addNote(after)}><Plus size={15} /> Ajouter une note</button>
+        <button type="button" className="sheet-button" disabled={!ready || Boolean(busy)} aria-expanded={importAt === key}
+          onClick={() => setImportAt(value => value === key ? undefined : key)}><Plus size={15} /> Importer un document</button>
+      </div>
+      {importAt === key && <div className="sheet-import">
+        <ImageSourcePicker disabled={Boolean(busy)} onSelect={file => void importFile(file, 'scan')} onError={setError}>
+          <input ref={pdfPicker} type="file" accept=".pdf,application/pdf" hidden onChange={event => {
+            const file = event.target.files?.[0]
+            event.target.value = ''
+            if (file) void importFile(file, 'pdf')
+          }} />
+          <button type="button" className="ui-button-secondary" disabled={Boolean(busy)} onClick={() => pdfPicker.current?.click()}>Choisir un PDF</button>
+        </ImageSourcePicker>
+      </div>}
     </div>
-    {pending && <div className="flex flex-wrap items-center gap-2 rounded-lg bg-slate-100 p-2 dark:bg-white/5">
-      <span className="min-w-0 flex-1 break-all text-sm">{pending.file.name}</span>
-      <button type="button" className="ui-button-primary" disabled={busy || cameraActive} onClick={() => void handleDocument(pending, true)}>{busy ? 'Enregistrement…' : 'Enregistrer'}</button>
-      <button type="button" className="ui-button-secondary" disabled={busy} onClick={() => setPending(null)}>Annuler</button>
+  }
+
+  return <>
+    <header className="sheet-header">
+      <textarea className="sheet-title" rows={1} aria-label="Titre de la fiche" placeholder="Titre de la fiche"
+        value={page.title} onChange={event => onTitle(event.target.value.replace(/[\r\n]+/g, ' '))}
+        onKeyDown={event => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.blur() } }} />
+      <button type="button" className="sheet-button sheet-primary" disabled={!ready || !blocks.length || Boolean(busy) || Boolean(editing)} onClick={() => void exportPdf()}>
+        <Download size={17} />{busy === 'pdf' ? 'Préparation du PDF…' : 'Télécharger le PDF'}
+      </button>
+    </header>
+    {children}
+    {error && <p role="alert" className="sheet-error">{error}</p>}
+    {!ready && !error && <p role="status">Chargement de la fiche…</p>}
+    {ready && <div id="pochette-documents" className="sheet-flow" aria-label="Contenu de la fiche">
+      {blocks.map((block, index) => {
+        const tools = <>
+          <button type="button" className="sheet-icon" aria-label="Monter le bloc" title="Monter le bloc" disabled={index === 0 || Boolean(busy)} onClick={() => write(moveSheetBlock(latest.current, block.id, -1))}><ArrowUp size={16} /></button>
+          <button type="button" className="sheet-icon" aria-label="Descendre le bloc" title="Descendre le bloc" disabled={index === blocks.length - 1 || Boolean(busy)} onClick={() => write(moveSheetBlock(latest.current, block.id, 1))}><ArrowDown size={16} /></button>
+          <button type="button" className="sheet-icon sheet-delete" aria-label="Supprimer le bloc" title="Supprimer le bloc" disabled={Boolean(busy)} onClick={() => {
+            if (window.confirm('Retirer ce bloc de la fiche ?')) void remove(block)
+          }}><Trash2 size={16} /></button>
+        </>
+        const record = byId.get(block.id), resource = legacy.get(block.id)
+        const workspace = record && record.kind !== 'scan' && !record.workspaceSourcePending ? record.workspaceDocumentId : undefined
+        return <Fragment key={block.id}>
+          {block.kind === 'markdown'
+            ? <Note key={block.id + (editing === block.id ? '-editing' : '')} block={block} tools={tools} editing={editing === block.id}
+              edit={() => setEditing(block.id)} cancel={() => setEditing(undefined)}
+              save={markdown => { write(latest.current.map(item => item.id === block.id ? { ...block, markdown } : item)); setEditing(undefined) }} />
+            : record?.kind === 'scan'
+              ? <PochetteScan scan={record} compact headerActions={tools} uploading={busy === record.id}
+                onConfirmed={item => updateRecord({ ...item, confirmed: true })} onDiscarded={() => remove(block, true)} />
+              : workspace && record
+                ? <PochetteScan scan={{ id: workspace, name: record.file.name }} compact workspace headerActions={tools} />
+                : record
+                  ? <OriginalAttachment record={record} busy={busy === record.id} tools={tools} read={() => void digitize(record)} save={async latex => {
+                    try { await updateRecord({ ...record, transcription: { latex, status: 'ok' } }); return true }
+                    catch { setError('Impossible d’enregistrer la transcription dans cette fiche.'); return false }
+                  }} />
+                  : <article className="sheet-card"><header className="sheet-card-header">
+                    <h3 className="sheet-block-title"><FileText size={16} /> {resource?.name ?? 'Document indisponible'}</h3>
+                    <div className="sheet-tools">
+                      {resource?.url && <Link href={resource.url} className="sheet-icon" aria-label="Ouvrir la ressource" title="Ouvrir la ressource"><ExternalLink size={16} /></Link>}
+                      {tools}
+                    </div>
+                  </header></article>}
+          {index < blocks.length - 1 && insertion(block.id)}
+        </Fragment>
+      })}
+      {insertion(undefined, true)}
     </div>}
-    {latest && <div className="flex flex-wrap gap-x-2 text-sm">
-      <p role="status">Document enregistré dans « {folderTitle} ».</p>
-      <a href={'#document-' + latest} className="font-semibold underline">Consulter la pochette</a>
-    </div>}
-    {error && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{error}</p>}
-    {documents.map(document => <Attachment key={document.id} document={document} reading={document.id === readingId}
-      disabled={busy} visionReady={visionReady} onRead={item => void handleDocument(item, false)} onSave={saveTranscription} />)}
-  </section>
+  </>
 }

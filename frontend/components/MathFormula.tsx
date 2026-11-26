@@ -1,30 +1,30 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import katex from 'katex'
+import { useMemo, type ReactNode } from 'react'
+import { renderMathPreview } from '@/lib/katex-preview'
 
 interface MathFormulaProps {
   math: string
   block?: boolean
   className?: string
+  fallbackToText?: boolean
+  invalidFallback?: ReactNode
 }
 
-export function MathFormula({ math, block = false, className = '' }: MathFormulaProps) {
-  const [rendered, setRendered] = useState<string>('')
-
-  useEffect(() => {
+export function MathFormula({ math, block = false, className = '', fallbackToText = false, invalidFallback }: MathFormulaProps) {
+  const checked = fallbackToText || invalidFallback !== undefined
+  const rendered = useMemo(() => {
+    if (!math.trim()) return ''
     try {
-      const html = katex.renderToString(math, {
-        throwOnError: false,
-        displayMode: block,
-      })
-      setRendered(html)
+      const { html, invalid } = renderMathPreview(math, block)
+      return checked && invalid ? '' : html
     } catch {
-      setRendered('')
+      return ''
     }
-  }, [math, block])
+  }, [math, block, checked])
 
   if (!rendered) {
+    if (invalidFallback !== undefined) return <>{invalidFallback}</>
     return <span className={`inline-block font-mono text-xs opacity-70 ${className}`}>{math}</span>
   }
 

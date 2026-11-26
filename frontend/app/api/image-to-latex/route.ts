@@ -1,6 +1,6 @@
 import { getSession } from '@/lib/server-auth'
 import { imageToLatexLimits, type LatexTranscription } from '@/lib/image-to-latex'
-import { getVisionProvider } from '@/lib/vision-provider'
+import { photoOcrConfigured, readPhotoOcr } from '@/lib/photo-ocr'
 
 export const runtime = 'nodejs'
 export const maxDuration = 210
@@ -8,8 +8,10 @@ export const maxDuration = 210
 const headers = { 'Cache-Control': 'private, no-store' }
 const response = (message: string, status: number, code?: string) => Response.json({ message, code }, { status, headers })
 
-export function GET() {
-  return Response.json({ configured: Boolean(getVisionProvider()) }, { headers })
+export async function GET() {
+  const session = await getSession().catch(() => null)
+  const configured = session ? await photoOcrConfigured(session.accessToken).catch(() => false) : false
+  return Response.json({ configured }, { headers })
 }
 
 function jpegDimensions(image: Buffer) {
@@ -57,8 +59,6 @@ export async function POST(request: Request) {
   const session = await getSession().catch(() => undefined)
   if (session === undefined) return response('Le service de connexion est indisponible.', 503)
   if (!session) return response('Connectez-vous pour transcrire une image.', 401)
-  const provider = getVisionProvider()
-  if (!provider) return response('La lecture automatique n’est pas encore configurée.', 503, 'VISION_NOT_CONFIGURED')
   if (request.headers.get('content-type') !== 'image/jpeg') return response('Format de l’image non reconnu.', 415)
   if (Number(request.headers.get('content-length')) > imageToLatexLimits.uploadBytes) return response('Image trop volumineuse.', 413)
 
@@ -71,7 +71,7 @@ export async function POST(request: Request) {
   const timeout = AbortSignal.timeout(180_000)
   try {
     const signal = AbortSignal.any([timeout, request.signal])
-    const draft = await provider({ image, mimeType: 'image/jpeg', ...dimensions, signal })
+    const draft = await readPhotoOcr(session.accessToken, image, signal)
     if (draft?.status === 'unreadable') return response('Le modèle n’a pas pu lire l’image. Essayez une photo plus nette.', 422, 'IMAGE_UNREADABLE')
     if (typeof draft?.latex === 'string' && draft.latex.length > 32_000) {
       return response('Cette zone nécessite plusieurs passes de transcription.', 422, 'TRANSCRIPTION_TOO_LONG')
@@ -84,6 +84,6 @@ export async function POST(request: Request) {
     return Response.json({ latex, status } satisfies LatexTranscription, { headers })
   } catch {
     if (timeout.aborted) return response('La transcription a pris trop de temps. Essayez avec une image recadrée.', 504)
-    return response('Le service de vision est momentanément indisponible.', 503)
+    return response('La numérisation locale est momentanément indisponible.', 503)
   }
 }

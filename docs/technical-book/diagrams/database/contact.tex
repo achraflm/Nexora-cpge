@@ -1,0 +1,7 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[block] (t) at (0,0) {ContactTicket};
+\node[block] (m) at (-4.7,-1.8) {ContactMessage};
+\node[block] (n) at (4.7,-1.8) {Notification};
+\draw[flow] (t) -- node[edge text,midway] {1 : N} (m);
+\draw[flow] (t) -- node[edge text,midway] {1 : N} (n);
+\end{tikzpicture}

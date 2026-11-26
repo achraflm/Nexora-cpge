@@ -1,0 +1,22 @@
+\chapter{Concepts d’ingénierie par le code}
+\section{Middleware, REST et DTO}
+Un middleware est une étape d’une chaîne HTTP. \code{createGatewayApp} permet de lire cette chaîne dans l’ordre réel, de CORS jusqu’au proxy (extrait au chapitre Gateway). REST organise le contrat autour d’une ressource, d’un verbe et d’un statut. Le PUT de \code{StudyWork} exprime le remplacement d’un emplacement stable. Le POST de notation représente plutôt la création d’un essai intentionnel. Le DTO Zod de l’essai convertit la frontière JSON en valeurs que le métier peut accepter. Un DTO partagé TypeScript renseigne l’IDE, tandis que la vérification runtime décide des entrées externes.
+
+\section{Service layer, repository et injection}
+\code{ticket-service.ts} sait que le ticket résolu n’accepte plus de réponse. Le repository prépare les prédicats et écritures Prisma. Le routeur décide du rôle, traduit les paramètres et choisit le statut. L’extrait Contact montre le même contexte de transaction transmis jusqu’aux requêtes. Le Gateway reçoit un store et une table de sondes, ce qui permet une implémentation simulée en test. NestJS utilise la composition d’un module déclarant ses contrôleurs, et ses chapitres montrent les décorateurs au niveau de l’application. Ajouter une couche qui ne change ni contrat ni responsabilité rend un appel plus difficile à tracer.
+
+\section{ORM, transaction et concurrence}
+Une transaction associe plusieurs changements en une unité de commit. Prisma fournit le contexte \code{tx}, PostgreSQL arbitre l’atomicité et les conflits. Le dépôt de copie et son fait sont un exemple. Un booléen JS en mémoire ne peut pas protéger une écriture entre deux processus. Utiliser une clé unique, une mise à jour conditionnelle ou un verrou en base selon l’invariant. Les compteurs de volume et les événements historiques peuvent exiger des clés différentes, comme dans l’essai étudiant.
+
+\section{I/O asynchrone, timeouts et erreurs}
+\code{await} suspend une fonction en attendant une promesse, pendant que le runtime poursuit d’autres opérations. \code{Promise.all} lance deux lectures producteur que le dashboard doit toutes deux recevoir. Express 5 remet les exceptions async au handler. Une erreur réseau n’a pas la même signification qu’une validation refusée. Une promesse bornée par un timeout client peut échouer alors que le serveur a déjà écrit. Un retry doit donc conserver la même identité de demande lorsqu’il répète la même opération.
+
+\section{Cache, rate limiting et jobs}
+La santé réutilise brièvement une promesse de sonde. Ce cache évite un effet d’amplification mais rend les transitions visibles avec un délai. Un quota répond à une autre question, le nombre d’opérations permises à un acteur dans une fenêtre. L’extrait Lua montre la mutation atomique et le TTL. Un job, lui, survit dans PostgreSQL à son processus producteur. Le jeton et le bail du worker contraignent qui peut écrire le résultat. Reprendre un job peut répéter le calcul. Le fencing applicatif limite la publication à la possession courante.
+
+\section{Conteneurisation, confiance et données binaires}
+Le lancement Docker du processeur fixe un environnement avec ses outils, et la frontière stdin/stdout limite l’échange avec l’hôte. Les limites de temps, mémoire et fichiers servent à contenir le traitement. Passer un fichier à un conteneur ne dispense pas d’en vérifier le type, la taille et le résultat côté service. Un export HTML, KaTeX ou TeX est une nouvelle frontière de rendu. L’échappement et la sélection des commandes s’appliquent en fonction du format cible.
+
+\src{backend/services/exam-submission-service/src/workspace/processor.ts}
+\src{backend/document-processor/equation.mjs}
+\src{backend/services/analytics-streak-service/src/activity-sources.ts}

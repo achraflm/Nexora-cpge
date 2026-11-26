@@ -1,0 +1,12 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[block] (app) at (-4,1) {Hôte\\Next.js :3000};
+\node[block] (exp) at (3,1) {Hôte\\Express :4000–4007};
+\node[block] (db) at (3,-1.2) {Compose backend\\Postgres / Redis};
+\node[block] (dock) at (-4,-1.2) {Images à la demande\\PDF / conversion};
+\node[block] (nest) at (-4,-3.3) {Compose fondation\\Apps :5100–5106};
+\node[block] (infra) at (3,-3.3) {Infra fondation\\PG, Redis, RabbitMQ, MinIO};
+\draw[flow] (app) -- node[edge text,midway] {HTTP} (exp);
+\draw[flow] (exp) -- node[edge text,midway] {Ports locaux} (db);
+\draw[flow] (exp) -- node[edge text,midway] {Docker CLI} (dock);
+\draw[flow] (nest) -- node[edge text,midway] {Réseau Compose} (infra);
+\end{tikzpicture}

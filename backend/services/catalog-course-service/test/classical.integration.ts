@@ -53,6 +53,14 @@ try {
   assert.equal((await request(`/?subject=CHEM&level=SPE&track=MP&difficulty=ADVANCED&type=CLASSICAL_PROBLEM&chapter=Test%20isolation&personal=favorite&q=${encodeURIComponent(input.title)}`,'GET',undefined,'STUDENT',student)).total,1)
   assert.equal((await request(`/?personal=favorite&q=${encodeURIComponent(input.title)}`,'GET',undefined,'STUDENT',other)).total,0)
   assert.equal((await request(`/?correction=available&q=${encodeURIComponent(input.title)}`,'GET',undefined,'STUDENT',student)).total,0)
+  const completion = { userId: student, type: 'PROBLEM_COMPLETED' as const, resourceId: row.id }
+  assert.equal(await prisma.studentActivityEvent.count({ where: completion }), 0)
+  await Promise.all([
+    request(`/${row.id}/progress`, 'PUT', { status: 'STATEMENT_COMPLETED' }, 'STUDENT', student),
+    request(`/${row.id}/progress`, 'PUT', { status: 'MASTERED' }, 'STUDENT', student),
+  ])
+  await request(`/${row.id}/progress`, 'PUT', { status: 'STATEMENT_COMPLETED' }, 'STUDENT', student)
+  assert.equal(await prisma.studentActivityEvent.count({ where: completion }), 1)
   await request(`/${row.id}`,'PATCH',{revision:0,problem:input},'ADMIN',admin,409)
   row=await request(`/${row.id}`,'PATCH',{revision:row.revision,problem:{...input,correctionStatus:'TEACHER_PUBLISHED'}})
   assert.equal(row.state,'DISCOVERED')
@@ -74,6 +82,7 @@ try {
   await request(`/${row.id}/document/statement`,'GET',undefined,'STUDENT',student,404)
   console.log('PASS : droits, étapes, filtrage combiné, corrigés masqués, progression privée persistante, concurrence et retrait.')
 } finally {
+  await prisma.studentActivityEvent.deleteMany({ where: { userId: student, resourceId: { in: ids } } })
   await prisma.$transaction([prisma.classicProgress.deleteMany({where:{problemId:{in:ids}}}),prisma.classicReview.deleteMany({where:{problemId:{in:ids}}}),prisma.classicProblem.deleteMany({where:{id:{in:ids}}})])
   if(resourceCreated)await prisma.educationalResource.delete({where:{id:resourceId}})
   if(fileCreated)await unlink(file)

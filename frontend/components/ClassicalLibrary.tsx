@@ -7,6 +7,7 @@ import { CLASSIC_SUBJECTS, CORRECTION_LABELS, DIFFICULTIES, PROBLEM_TYPES, PROGR
 import { DocumentStudio } from './document-studio'
 import { MathFormula } from './MathFormula'
 import { StudyWorkDeposit } from './StudyWorkDeposit'
+import { studyCorrectionLink } from '@/lib/study-work'
 import type { DocumentReference } from '@/lib/study-activity'
 
 const control='rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-white/15 dark:bg-slate-900'
@@ -19,6 +20,8 @@ function ProblemDetail({problem,onBack,onReport,initialPart='statement'}:{proble
   const [mode,setMode]=useState(initialPart),[page,setPage]=useState(1),[bookmarkNote,setBookmarkNote]=useState(''),[pageRequest,setPageRequest]=useState({ page: 1 })
   useEffect(()=>{window.scrollTo({top:0,behavior:'instant'})},[problem.id])
   const source=mode==='statement'?problem.metadata.statement:problem.metadata.correction
+  const correction=problem.correctionAvailable ? problem.metadata.correction : null
+  const correctionUrl=correction?.access==='LOCAL' ? `/api/classical-problems/${problem.id}/document/correction` : correction?.documentUrl || correction?.sourceUrl
   const viewerUrl=source?.access==='LOCAL'?`/api/classical-problems/${problem.id}/document/${mode}`:null
   async function save(patch:Partial<ClassicProgress>) {
     setBusy(true);setError('');setMessage('')
@@ -27,7 +30,8 @@ function ProblemDetail({problem,onBack,onReport,initialPart='statement'}:{proble
   return <section className="mx-auto max-w-7xl space-y-5 p-4 sm:p-8">
     <div className="flex flex-wrap gap-3">
       <button className="ui-button-secondary" onClick={onBack}><ArrowLeft size={16}/> Bibliothèque</button>
-      <StudyWorkDeposit key={problem.id} kind="probleme" resourceId={problem.id} title={problem.title} />
+      <StudyWorkDeposit key={problem.id} kind="probleme" resourceId={problem.id} title={problem.title}
+        correction={{ links: studyCorrectionLink('Ouvrir le corrigé du problème', correctionUrl) }} />
     </div>
     <div className="glowing-card space-y-4 rounded-2xl p-4 sm:p-6"><p className="text-sm text-blue-500">{CLASSIC_SUBJECTS[problem.subject.code]} · {problem.level==='SUP'?'Sup':'Spé'} · {problem.chapterLabel}</p><h1 className="text-2xl font-bold">{problem.title}</h1><details><summary className="cursor-pointer text-sm">À propos de ce problème</summary><p className="mt-3">{problem.metadata.description}</p><p className="text-sm">{PROBLEM_TYPES[problem.problemType]} · {DIFFICULTIES[problem.difficulty]} · environ {problem.metadata.estimatedMinutes} min</p><p className="text-sm">Prérequis : {problem.metadata.prerequisites.join(', ') || 'Non renseignés'}</p></details>
 

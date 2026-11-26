@@ -1,0 +1,40 @@
+\chapter{Architecture frontend}
+\section{Arbre App Router}
+\code{app/layout.tsx} fournit structure, métadonnées et styles. \code{app/page.tsx} exige une session puis rend le shell client. Les pages \code{/login} et \code{/signup} sont les entrées publiques. \code{/admin} vérifie ADMIN. Les pages \code{/documents} et \code{/documents/[id]} servent l’espace documentaire et sa navigation. \code{/pochettes}, \code{/pochettes/copie} et \code{/parametres} fournissent des vues associées au travail et au compte. Les route handlers \code{app/api} s’exécutent côté serveur. Une page peut rendre un composant client pour les interactions sans publier ses outils de session.
+
+\begin{lookup}
+Shell & \code{DashboardShell} organise les vues sous \code{/?tab=...}. \code{Navbar} et \code{HomeDashboard} présentent la navigation, l’identité et les statistiques.\\
+Étude & Les modules \code{components/study} gèrent lecture du catalogue, requêtes de notation et cartes d’exercice. \code{CourseLatex} et \code{MathFormula} rendent texte mathématique et formules.\\
+Documents & \code{WorkspaceDashboard}, \code{UploadSources}, \code{DocumentWorkspace}, \code{ReviewEditor} et \code{DocumentReader} séparent navigation, envoi, coordination, révision et lecture.\\
+Fichiers et annales & Les manifestes et lecteurs PDF donnent accès à des ressources intégrées. \code{ConcoursPdfExamViewer} maintient son scénario de rédaction côté interface.\\
+Administration & \code{AdminBackOffice} coordonne les vues de gestion. Les services typés de comptes, ressources et tickets passent par les routes du BFF.\\
+\end{lookup}
+
+\section{Une action client et son contrat}
+\sample{frontend}
+La fonction POST de Next valide origine, paramètre et type de média, lit le vrai flux sous limite, puis transmet le corps à Catalogue en utilisant la session. Le BFF retourne une erreur pertinente pour le flux. Catalogue reste propriétaire de l’admissibilité de l’exercice et de sa transaction. \code{study-hooks.ts} maintient un identifiant de demande pour une réémission de la même notation et met à jour l’état après le succès. \code{ExercisePracticeCard.tsx} rend actions, états et erreurs. Il délègue les opérations réseau.
+
+\section{Où vit chaque état}
+Les hooks React gèrent chargement, navigation locale, sélection de page, zoom, erreurs et changements non sauvegardés. Le cookie tient la session navigateur. Les copies et versions confirmées vivent dans PostgreSQL. \code{pochette-storage.ts} traite également des données locales du navigateur. Dans le workspace, le polling suit une tâche persistée et \code{AbortSignal} annule des lectures en cours lors des changements d’interface. Les formulaires combinent contraintes de champs, état de soumission, validation BFF et validation métier.
+
+Les routes \code{/api/study}, \code{/api/analytics} et \code{/api/study-work} pointent vers des services différents. Le proxy \code{/api/digital-workspace} limite les segments, impose le rôle étudiant et adapte les types de corps, la taille et le délai. \code{/api/image-to-latex} vérifie la photo et transmet une demande de reconnaissance à Examen. Les corps d’erreur BFF et domaine ne sont pas tous identiques. Un client doit lire le contrat de sa route.
+
+\section{Correspondances entre routes Next et domaines}
+\begin{lookup}
+\code{/api/auth/[action]} & POST login, register, refresh et logout. Session persistée via cookie. Le JSON navigateur contient le profil ou le résultat de déconnexion.\\
+\code{/api/users/...} & Profil courant et opérations de compte. Destination \code{/api/users} côté Gateway.\\
+\code{/api/study} & GET chapitres. POST avec paramètre \code{exercise} pour enregistrer un essai.\\
+\code{/api/analytics} & GET synthèse, POST événement d’engagement. Le service Analytics ne dépend pas des événements du navigateur pour ses compteurs métier.\\
+\code{/api/classical-problems/...} & Lectures, documents, progression et administration de la bibliothèque via Catalogue.\\
+\code{/api/resources/...} & Route vers les collections de ressources Catalogue et leurs fichiers. Peut relayer Range et des requêtes multipart.\\
+\code{/api/contact/...} & Tickets, messages, notifications, listes admin. L’adaptateur enrichit certaines vues avec les comptes.\\
+\code{/api/study-work} & Accès aux copies et photos. PUT transmet la cible par query et le contenu à Examen.\\
+\code{/api/digital-workspace/...} & Gestion des dossiers et documents, sources, jobs, versions et artefacts. Réponses privées, pas de cache.\\
+\code{/api/image-to-latex} & Prévisualisation d’un JPEG, avec appel métier borné à 180 s côté Next. Le JSON renvoie \code{latex} et \code{status} pour un brouillon lisible.\\
+\end{lookup}
+
+\src{frontend/app/page.tsx}
+\src{frontend/app/api/digital-workspace/[[...path]]/route.ts}
+\src{frontend/lib/api-request.ts}
+\src{frontend/lib/digital-workspace.ts}
+\src{shared/academic/cpge-programme.ts}

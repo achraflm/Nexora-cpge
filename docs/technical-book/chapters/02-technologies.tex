@@ -1,0 +1,28 @@
+\chapter{Technologies et compromis}
+\section{Interface et API}
+\begin{lookup}
+Next.js 16, React 19 & App Router pour les pages serveur, les route handlers et la gestion des cookies. React gère les interactions de l’espace étudiant. Les appels serveur ajoutent des sauts HTTP, dont la résolution de session.\\
+TypeScript, Node.js, tsx & Langage des Frontend et workspaces Express. Le typage relie composants, DTO et client Prisma. Le runtime reçoit tout de même des JSON non typés, d’où les validations Zod. \code{tsx} exécute les sources en développement.\\
+Tailwind CSS 4, KaTeX, PDF.js & Tailwind compose le rendu de l’interface. KaTeX affiche les équations, PDF.js rend les PDF et permet de travailler avec les pages. Une équation qui se rend est une équation syntaxiquement exploitable, sans garantie sur son contenu.\\
+Express 5, Zod 4 & Express expose les routeurs métier et regroupe les erreurs des handlers asynchrones. Zod vérifie les paramètres et les corps selon le domaine. La discipline de découpage demeure explicite dans chaque service.\\
+Proxy HTTP, JWT, bcrypt & Le Gateway relaie des flux HTTP. \code{jsonwebtoken} signe et vérifie les accès HS256. bcrypt rend chaque tentative de vérification de mot de passe coûteuse.\\
+\end{lookup}
+
+\section{Données et exécution}
+\begin{lookup}
+Prisma 6, PostgreSQL 16 & Un client généré par service, SQL relationnel pour l’intégrité et les transactions. Les migrations versionnées conservent aussi les particularités PostgreSQL, comme un CHECK éditorial. Les IDs interservices restent logiques.\\
+Redis 7 & Store commun des quotas Gateway. Le script Lua atomise création, TTL et incrément. Redis est sur le chemin critique du Gateway et sa disponibilité influence readiness.\\
+Docker et Compose & Compose configure l’infrastructure locale. Les moteurs de conversion s’exécutent dans des conteneurs isolés par opération, pilotés depuis Node. Le chemin de conversion suppose un moteur Docker accessible à ces processus.\\
+Python et vision & Pillow/OpenCV et ONNX Runtime traitent photos, lignes et formules. L’inférence locale limite le recours au réseau. La qualité dépend du cadrage, du domaine des modèles et de leurs poids réellement installés.\\
+Pandoc, LibreOffice, XeLaTeX & Le convertisseur catalogue couvre les formats éditoriaux gérés par son image. Le processeur documentaire compile le rendu TeX filtré et produit également ZIP et HTML. Les dépendances et les ressources autorisées doivent être disponibles dans l’image.\\
+NestJS 11, Prisma 7 & La fondation autonome expérimente modules, contrôleurs et bootstrap commun avec un autre cycle de build. Son Compose définit RabbitMQ et MinIO. À ce stade, la présence des conteneurs indique une capacité d’infrastructure.\\
+\end{lookup}
+
+Les rôles décrits résultent des dépendances déclarées et de leurs usages. Les avantages expliquent les effets du choix technique observé, sans attribuer de motivation historique aux auteurs.
+
+\src{frontend/package.json}
+\src{backend/package.json}
+\src{backend/gateway/package.json}
+\src{backend/document-processor/requirements-cv.txt}
+\src{backend/converter/Dockerfile}
+\src{microservices/package.json}

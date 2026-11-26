@@ -1,0 +1,179 @@
+{
+  "schema_version": 1,
+  "pages": [
+    {
+      "document_id": "page-ailettes",
+      "writer_id": "cpge-student-thermodynamics-ailettes",
+      "split": "test",
+      "page": 1,
+      "document_type": "TD_SUBMISSION",
+      "source": "Handwritten CPGE heat-transfer TD submission (TD : Ailettes, Exercice 1) with single-column and two-column mathematical derivations.",
+      "rights": "Internal Nexora regression test benchmark sample.",
+      "image": "page-ailettes.png",
+      "width": 859,
+      "height": 1223,
+      "regions": [
+        {
+          "id": "ailettes-title",
+          "kind": "TITLE",
+          "bbox": [313, 23, 215, 44],
+          "text": "TD : Ailettes.",
+          "handwritten": true,
+          "reading_order": 1
+        },
+        {
+          "id": "ailettes-ex1",
+          "kind": "QUESTION",
+          "bbox": [38, 109, 185, 41],
+          "text": "Exercice 1",
+          "handwritten": true,
+          "reading_order": 2
+        },
+        {
+          "id": "ailettes-eq-qtot",
+          "kind": "EQUATION",
+          "bbox": [31, 189, 323, 80],
+          "latex": "q_{Tot} = q_{NA} + N q_{A}",
+          "handwritten": true,
+          "reading_order": 3
+        },
+        {
+          "id": "ailettes-avec-1",
+          "kind": "TEXT",
+          "bbox": [25, 314, 104, 37],
+          "text": "avec :",
+          "handwritten": true,
+          "reading_order": 4
+        },
+        {
+          "id": "ailettes-eq-qna-1",
+          "kind": "EQUATION",
+          "bbox": [52, 353, 278, 74],
+          "latex": "q_{NA} = h S_{NA} \\theta_{b}",
+          "handwritten": true,
+          "reading_order": 5
+        },
+        {
+          "id": "ailettes-eq-qna-2",
+          "kind": "EQUATION",
+          "bbox": [140, 434, 365, 64],
+          "latex": "= h (H L - N e H) \\theta_{b}",
+          "handwritten": true,
+          "reading_order": 6
+        },
+        {
+          "id": "ailettes-eq-qna-3",
+          "kind": "EQUATION",
+          "bbox": [134, 521, 141, 47],
+          "latex": "= 5 \\mathrm{W}.",
+          "handwritten": true,
+          "reading_order": 7
+        },
+        {
+          "id": "ailettes-col1-qa",
+          "kind": "EQUATION",
+          "bbox": [6, 587, 343, 81],
+          "latex": "q_{A} = \\sqrt{h P \\lambda S} \\theta_{b} \\operatorname{th}(m L)",
+          "handwritten": true,
+          "reading_order": 8
+        },
+        {
+          "id": "ailettes-col1-avec",
+          "kind": "TEXT",
+          "bbox": [4, 693, 94, 56],
+          "text": "avec",
+          "handwritten": true,
+          "reading_order": 9
+        },
+        {
+          "id": "ailettes-col1-s",
+          "kind": "EQUATION",
+          "bbox": [98, 693, 134, 56],
+          "latex": "S = H \\cdot e",
+          "handwritten": true,
+          "reading_order": 10
+        },
+        {
+          "id": "ailettes-col1-et",
+          "kind": "TEXT",
+          "bbox": [36, 745, 72, 60],
+          "text": "et",
+          "handwritten": true,
+          "reading_order": 11
+        },
+        {
+          "id": "ailettes-col1-p",
+          "kind": "EQUATION",
+          "bbox": [108, 745, 182, 60],
+          "latex": "P = 2(H + e)",
+          "handwritten": true,
+          "reading_order": 12
+        },
+        {
+          "id": "ailettes-col2-qa",
+          "kind": "EQUATION",
+          "bbox": [447, 558, 271, 86],
+          "latex": "q_{A} = \\eta h S_{A} \\theta_{b}",
+          "handwritten": true,
+          "reading_order": 13
+        },
+        {
+          "id": "ailettes-col2-avec",
+          "kind": "TEXT",
+          "bbox": [439, 681, 96, 71],
+          "text": "avec",
+          "handwritten": true,
+          "reading_order": 14
+        },
+        {
+          "id": "ailettes-col2-eta",
+          "kind": "EQUATION",
+          "bbox": [535, 681, 242, 71],
+          "latex": "\\eta = \\frac{\\operatorname{th}(m L)}{m L}",
+          "handwritten": true,
+          "reading_order": 15
+        },
+        {
+          "id": "ailettes-col2-et",
+          "kind": "TEXT",
+          "bbox": [443, 780, 37, 58],
+          "text": "et",
+          "handwritten": true,
+          "reading_order": 16
+        },
+        {
+          "id": "ailettes-col2-sa",
+          "kind": "EQUATION",
+          "bbox": [480, 780, 266, 58],
+          "latex": "S_{A} = 2(H L + e L)",
+          "handwritten": true,
+          "reading_order": 17
+        },
+        {
+          "id": "ailettes-same",
+          "kind": "TEXT",
+          "bbox": [398, 876, 82, 45],
+          "text": "SAME",
+          "handwritten": true,
+          "reading_order": 18
+        },
+        {
+          "id": "ailettes-eq-m",
+          "kind": "EQUATION",
+          "bbox": [20, 955, 331, 112],
+          "latex": "m = \\sqrt{\\frac{h P}{\\lambda S}} = 0,226",
+          "handwritten": true,
+          "reading_order": 19
+        },
+        {
+          "id": "ailettes-eq-final",
+          "kind": "EQUATION",
+          "bbox": [27, 1075, 623, 74],
+          "latex": "\\Rightarrow q_{A} = 9,69 \\mathrm{W} \\Rightarrow q_{T} = 489,67 \\mathrm{W}.",
+          "handwritten": true,
+          "reading_order": 20
+        }
+      ]
+    }
+  ]
+}

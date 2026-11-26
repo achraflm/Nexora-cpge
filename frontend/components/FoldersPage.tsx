@@ -43,7 +43,7 @@ export default function PochettesPage() {
 
       {/* Main Workspace */}
       <main className="flex-1 flex flex-col">
-        <PochettesWorkspace />
+        <PochettesWorkspace key={sessionUser.id} />
       </main>
     </div>
   )

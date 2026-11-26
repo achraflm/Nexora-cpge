@@ -1,0 +1,4 @@
+**
+!backend/
+!backend/document-processor/
+!backend/document-processor/*.mjs

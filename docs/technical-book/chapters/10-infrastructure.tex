@@ -1,0 +1,34 @@
+\chapter{Infrastructure et déploiement}
+\section{Développement local}
+Les commandes suivantes supposent une base de développement vide, un moteur Docker opérationnel et des fichiers d’environnement locaux préparés à partir des exemples. Les migrations peuvent modifier la base pointée par les variables. Vérifier la destination avant l’exécution.
+
+\begin{lstlisting}[numbers=none]
+cd backend
+npm ci
+docker compose up -d postgres redis
+npm run db:migrate
+npm run db:check
+npm run db:generate
+npm run db:seed:demo
+npm run courses:import
+npm run dev
+\end{lstlisting}
+Dans un autre terminal, depuis \code{frontend/}, configurer \code{API_GATEWAY_URL} et \code{APP_ORIGIN}, installer via \code{npm ci} puis \code{npm run dev}. Le frontend local écoute normalement sur 3000 et le Gateway sur 4000. Ouvrir \code{/login}. Pour vérifier le démarrage, demander \code{GET /api/health/live} puis \code{GET /api/health/ready}. Pour les services optionnels, la sonde détaillée et le parcours concerné complètent ce contrôle.
+
+\begin{lookup}
+Infrastructure Express & Compose lie PostgreSQL à 5434 et Redis à 6379 sur loopback et offre MinIO sur 9000/9001. Les volumes conservés concernent PostgreSQL et MinIO. Le fichier ne conteneurise ni Next, ni le Gateway, ni les services Express.\\
+Stockage & Les ressources Catalogue utilisent une racine de fichiers; les originaux et artefacts workspace utilisent des champs binaires en base. MinIO est provisionnable, sans être le chemin d’écriture de ces parcours.\\
+Images à construire & \code{backend/converter/Dockerfile} pour les formats éditoriaux et \code{backend/document-processor/Dockerfile} pour le document isolé. Lancer les builds avec le contexte attendu par ces Dockerfiles.\\
+OCR local & Préparer Python, les dépendances CV et les poids des modèles. Renseigner \code{DOCUMENT_CV_PYTHON}, \code{DOCUMENT_CV_MODELS_DIR} et les réglages du moteur. Les poids ne sont pas indispensables à la liveness.\\
+NestJS & Projet Compose séparé, services 5100–5106, ports hôte distincts pour l’infrastructure. Le script SQL crée les six bases et rôles au premier démarrage du volume.\\
+\end{lookup}
+
+\section{Configuration, journaux et production}
+Les secrets JWT, interne et les URLs de bases restent dans l’environnement serveur. Les destinations \code{AUTH_URL}, \code{CATALOG_URL}, \code{EXAM_URL} et leurs homologues acceptent des adresses internes lors d’un déploiement séparé. Définir le même namespace et les mêmes politiques Redis pour toutes les répliques Gateway. N’accepter les en-têtes d’IP que des proxies configurés. Utiliser TLS au bord et isoler les ports des services.
+
+Les logs de démarrage et d’erreur utilisent les sorties de processus. Le worker émet des états de traitement et le Gateway réduit la fréquence des avertissements de Redis. Les guides de déploiement proposent des pratiques, sans fournir dans ce checkout une topologie de production observée. Sur une cible réelle, tester sauvegarde/restauration, migration, persistance Redis selon la politique choisie, disponibilité des fichiers pour toutes les répliques et isolation des traitements. Le moteur Docker a un accès important au poste hôte et doit être réservé aux processus qui le requièrent.
+
+\src{backend/compose.yaml}
+\src{microservices/compose.yaml}
+\src{docs/development/installation.md}
+\src{docs/deployment/production-deployment.md}

@@ -46,13 +46,12 @@ Depuis `backend`, après configuration de `.env` :
 npm install
 npm run infra:up
 npm run db:generate -w catalog-course-service
-npm run db:push -w catalog-course-service
-npx dotenv -e .env -- prisma db execute --schema services/catalog-course-service/prisma/schema.prisma --file services/catalog-course-service/prisma/resource-constraints.sql
+npm run db:migrate -w catalog-course-service
 docker build -t nexora-converter:local converter
 npm run dev
 ```
 
-Sous Windows, arrêter temporairement le service catalogue avant `prisma generate` si sa bibliothèque Prisma est verrouillée. Dans `frontend`, lancer `npm run dev` après installation des dépendances. Le serveur de catalogue doit avoir accès au moteur Docker ; aucun socket Docker n’est monté dans les conteneurs de conversion.
+Sur une base antérieure aux migrations, suivre le [guide d’adoption](database/DATABASE_BASELINE.md#adopter-une-base-existante). Sous Windows, arrêter temporairement le service catalogue avant `prisma generate` si sa bibliothèque Prisma est verrouillée. Dans `frontend`, lancer `npm run dev` après installation des dépendances. Le serveur de catalogue doit avoir accès au moteur Docker ; aucun socket Docker n’est monté dans les conteneurs de conversion.
 
 ## API
 

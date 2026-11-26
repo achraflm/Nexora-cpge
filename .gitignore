@@ -4,6 +4,7 @@
 /backend/.test-tools/
 /backend/.test-fixtures/
 /.nexora-vision/
+/backend/.nexora-vision/
 /tmp/
 
 # Dependencies
@@ -25,6 +26,7 @@ build/
 # Python
 __pycache__/
 *.pyc
+/pip-*/
 
 # LaTeX build artefacts
 *.aux

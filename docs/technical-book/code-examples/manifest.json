@@ -1,0 +1,134 @@
+{
+  "gateway": {
+    "path": "backend/gateway/src/app.ts",
+    "first": 30,
+    "last": 38,
+    "sha256": "f2951d9e684b5febeaeb1a3e8e6d12aaec8b97f5c9d5cde2d907b21067087eb6"
+  },
+  "redis": {
+    "path": "backend/gateway/src/redis-quota-store.ts",
+    "first": 14,
+    "last": 23,
+    "sha256": "04994cb1c7c9b060aa17469d2e0e833e67916379d6b163b9f341b0249c0181be"
+  },
+  "auth-register": {
+    "path": "backend/services/auth-user-service/src/auth.service.ts",
+    "first": 24,
+    "last": 29,
+    "sha256": "aecfce26d5827e0b4eacd09fabf51e2fe12715e0361b4c0e48ee9d7fdccfddc1"
+  },
+  "auth-refresh": {
+    "path": "backend/services/auth-user-service/src/auth.service.ts",
+    "first": 65,
+    "last": 71,
+    "sha256": "201579658114d26b8e98d94adb29a2a28d14e8a39899662984cb6d0989368cb9"
+  },
+  "jwt": {
+    "path": "backend/services/auth-user-service/src/tokens.ts",
+    "first": 13,
+    "last": 20,
+    "sha256": "d4fbd71e8efd8e53d58ec107c1092d45ba8c4a6e85db02bfec4b1d695e7a8ee4"
+  },
+  "catalog-attempt": {
+    "path": "backend/services/catalog-course-service/src/published-courses.ts",
+    "first": 94,
+    "last": 104,
+    "sha256": "950c7eba68a2b6a2c2341f4f0b4e8b50cea3b1e3e76fc1514e276ebaaf2a59d0"
+  },
+  "exam-submit": {
+    "path": "backend/services/exam-submission-service/src/study-work.service.ts",
+    "first": 50,
+    "last": 62,
+    "sha256": "7a880ac656f75dd423b6ab978778ebf0cbccc2ae041ae9b3a42642c5acac12d4"
+  },
+  "analytics-read": {
+    "path": "backend/services/analytics-streak-service/src/activity-sources.ts",
+    "first": 22,
+    "last": 25,
+    "sha256": "95a819a567ad3924bb1d07137c6cf46c103371ebb67f2562e66fc9cb700a5f60"
+  },
+  "contact-reply": {
+    "path": "backend/services/admin-contact-service/src/ticket-service.ts",
+    "first": 21,
+    "last": 30,
+    "sha256": "a9bb3c01c2b57cd1f0e4047359cc716279e3684825a41a6c752c4a7a8275694a"
+  },
+  "qcm": {
+    "path": "backend/services/adaptive-qcm-service/src/adaptive-engine.ts",
+    "first": 37,
+    "last": 45,
+    "sha256": "3bc7b0d31cbde22980974051836d3a6a24cd7df41df149184b27692ed53d79bf"
+  },
+  "worker": {
+    "path": "backend/services/exam-submission-service/src/workspace/domain.ts",
+    "first": 89,
+    "last": 91,
+    "sha256": "c7adc9c3b54085d16298c4d9253877e4a70c219165e2215ace97fb3ab256238a"
+  },
+  "frontend": {
+    "path": "frontend/app/api/study/route.ts",
+    "first": 10,
+    "last": 22,
+    "sha256": "e167d02b92fc2dfc58508315c6e2a01c2c0d9d52b25e84e9ba75df80df32ff39"
+  },
+  "health-test": {
+    "path": "backend/gateway/src/health.test.ts",
+    "first": 67,
+    "last": 74,
+    "sha256": "e5986f12e36b65424bc15cd5b4f19d561a39fd02bd1fc620dcd9ce888bde9f73"
+  },
+  "prisma": {
+    "path": "backend/services/exam-submission-service/prisma/schema.prisma",
+    "first": 251,
+    "last": 263,
+    "sha256": "b5ab739c9fa539d5bc1fd22ce257f40c36a234f4ba8bc4c9daac9b988dbc88ac"
+  },
+  "constraint": {
+    "path": "backend/services/catalog-course-service/prisma/migrations/0_baseline/migration.sql",
+    "first": 308,
+    "last": 310,
+    "sha256": "3dbb362f85a51caf81b616d5e4de81eae2764a9412ebfa3412803aeb63ab5aa0"
+  },
+  "nest-gateway": {
+    "path": "microservices/gateway/src/app.module.ts",
+    "first": 7,
+    "last": 19,
+    "sha256": "1b56a7706b57560241bbfa9e166a4bcc33b233dcc9c441aa7ff7133a1af52aac"
+  },
+  "nest-identity": {
+    "path": "microservices/services/identity/src/app.module.ts",
+    "first": 2,
+    "last": 7,
+    "sha256": "5267b1fe711e73c603a72e88d5e8e6df2bb40dfeafe1075e3f2f7bf29f6c7ccc"
+  },
+  "nest-academic-content": {
+    "path": "microservices/services/academic-content/src/app.module.ts",
+    "first": 2,
+    "last": 7,
+    "sha256": "cf2afef2dfd6794e330ce1fc566e2014aa8aec22d15104df6dc548019b3bc87e"
+  },
+  "nest-communication": {
+    "path": "microservices/services/communication/src/app.module.ts",
+    "first": 2,
+    "last": 7,
+    "sha256": "37fe532e69f03dc9f7b33af6b2627f7552129f0a296581d3d78b704357522847"
+  },
+  "nest-student-analytics": {
+    "path": "microservices/services/student-analytics/src/app.module.ts",
+    "first": 2,
+    "last": 7,
+    "sha256": "6d2cbf63fa674452dc9b5f2546ee335847852828f6a06f681ed16aab985cc3cd"
+  },
+  "nest-document-processing": {
+    "path": "microservices/services/document-processing/src/app.module.ts",
+    "first": 2,
+    "last": 7,
+    "sha256": "4d5c49a5fd9e41ed5f25a9949e229d272ab8439537d8fb15f5b880b5a5b3a09d"
+  },
+  "nest-adaptive-qcm": {
+    "path": "microservices/services/adaptive-qcm/src/app.module.ts",
+    "first": 2,
+    "last": 7,
+    "sha256": "eafcd6aaeca7a1fecfda23aad955bf28b37405314cb18e20bea25d431e5fdac9"
+  }
+}

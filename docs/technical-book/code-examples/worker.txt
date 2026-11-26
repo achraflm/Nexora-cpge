@@ -1,0 +1,3 @@
+export function matchesJob(id: string, token: string, now = new Date()) {
+  return { id, state: 'RUNNING' as const, token, leasedUntil: { gt: now } }
+}

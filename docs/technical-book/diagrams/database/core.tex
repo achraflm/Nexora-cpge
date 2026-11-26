@@ -1,0 +1,17 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[block] (u) at (-5,1) {User};
+\node[block] (chapter) at (0,1) {Chapter};
+\node[block] (doc) at (5,1) {DigitalDocument};
+\node[block] (r) at (-5,-0.5) {RefreshToken};
+\node[block] (lesson) at (0,-0.5) {Lesson};
+\node[block] (v) at (5,-0.5) {DigitalVersion};
+\node[block] (p) at (-5,-2) {Student / Admin};
+\node[block] (e) at (0,-2) {Exercise};
+\node[block] (j) at (5,-2) {DigitalJob};
+\draw[flow] (u) -- node[edge text,midway] {1 : N} (r);
+\draw[flow] (u.west) -- ++(-.6,0) |- (p.west);
+\draw[flow] (chapter) -- node[edge text,midway] {1 : N} (lesson);
+\draw[flow] (lesson) -- node[edge text,midway] {1 : N} (e);
+\draw[flow] (doc) -- node[edge text,midway] {1 : N} (v);
+\draw[flow] (doc.east) -- ++(.6,0) |- (j.east);
+\end{tikzpicture}

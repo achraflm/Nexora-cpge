@@ -1,0 +1,51 @@
+\chapter{Base de données et migrations}
+\label{ch:db}
+\section{Un serveur, six propriétaires logiques}
+\diagram{database/ownership}{Propriété des schémas PostgreSQL Express}{ownership}
+Chaque URL \code{*_DATABASE_URL} sélectionne un schéma. \code{db.ts} importe le client généré depuis le schéma Prisma du service. Les relations Prisma et les relations SQL restent locales. L’ID utilisateur est un identifiant logique dans les autres schémas. PostgreSQL garantit les FK internes et conserve les tables d’historique Prisma par schéma. La fondation NestJS provisionne des bases séparées à l’aide de son script d’initialisation et ne partage pas cet historique.
+
+\diagram{database/global}{Vue relationnelle des six schémas métier}{global-er}
+
+Chaque cadre regroupe un domaine. Les flèches de cette vue introductive vont des entités parentes vers les dépendants. Les événements Catalogue et Examen portent des identifiants de ressource. Le dictionnaire recense les relations et les contraintes précises, y compris celles des ressources et les références composites de documents.
+
+\diagram{database/core}{Relations représentatives dans trois domaines indépendants}{core}
+Auth relie un compte à chacun de ses profils facultatifs et à sa collection de refresh. Catalogue relie le chapitre aux leçons et exercices, puis les essais à l’exercice. Le document numérique a des collections de versions et jobs. Dans les diagrammes, \(1:N\) désigne une relation à plusieurs dont la collection peut être vide. Le dictionnaire de l’annexe inclut les champs exacts et permet de distinguer un champ relationnel Prisma d’une colonne physique.
+
+\section{Entités de travail et de conversation}
+\diagram{database/documents}{Relations locales du workspace Examen}{documents}
+La clé triplet de \code{StudyWork} sert à la lecture et à l’upsert d’une copie. Des FK composites limitent les associations de dossier et de copie à leur propriétaire. Versions et pages sont identifiées par document et numéro. L’original est identifié par document et ordre. Les suppressions dépendantes suivent les actions \code{onDelete} du schéma et les migrations. Les index \code{state, createdAt} et \code{state, leasedUntil} répondent aux choix de la file plutôt qu’aux consultations étudiant.
+\sample{prisma}
+\code{@@id} rend le couple unique et non nul en tant que clé de la version. La référence \code{documentId} est locale. La création d’une version et la modification de la référence validée sont coordonnées par le service. Les blocs édités utilisent JSON pour garder une structure riche partagée avec l’interface.
+
+\diagram{database/contact}{Entités de messagerie et notification rattachées à un ticket}{contact}
+Les notifications et les messages référencent le ticket. \code{readAt} est facultatif et distingue un élément lu d’un élément à lire. Les index utilisateur/statut ou utilisateur/date visent des listes différentes selon le modèle. Chez Analytics, une autre identité composite permet de dédupliquer les reçus. QCM utilise également des clés composées pour maîtrise et répétition.
+
+\section{Relier un modèle à sa projection HTTP}
+\begin{lookup}
+Éditorial & \code{Subject}, \code{Chapter}, \code{Lesson} et \code{Exercise} organisent le parcours. \code{ExerciseAttempt} appartient à un exercice; sa projection restitution n’affiche que le dernier statut lors de la lecture du chapitre.\\
+Documents Catalogue & \code{ExternalResource} représente un lien référencé. \code{EducationalResource} associe fichier, format, révision et état d’édition ou conversion. \code{ChapterMaterial} est un support de lecture ciblé par chapitre, niveau et matière. \code{ReferenceBook} appartient au schéma historique de bibliothèque.\\
+Classiques & \code{ClassicProblem} garde l’état de publication et ses éléments de preuve. \code{ClassicReview} retrace la revue. \code{ClassicProgress} contient l’état de travail de l’étudiant, les notes ou signets selon le contrat.\\
+Annales réservées & \code{CncExam} est la fiche liée à \code{ExamSession} et \code{WrittenSubmission}. Le modèle autorise une soumission par session lorsque le lien est présent. L’API générique demeure à 501.\\
+Workspace & \code{DigitalDocument} est l’unité de travail privée. \code{DigitalFolder} organise les documents, \code{DigitalOriginal} préserve les octets, \code{DigitalPage} rend la source lisible, \code{DigitalVersion} fige les blocs, et \code{DigitalJob} pilote leur traitement et export.\\
+Faits par domaine & \code{StudentActivityEvent} existe dans Catalogue et dans Examen. Les types et champs diffèrent. La clé composite protège la première occurrence admissible dans chaque domaine.\\
+Engagement & \code{DailyActivityLog} conserve l’activité agrégée. \code{RecentDocument} projette les dernières consultations, \code{ActivityReceipt} déduplique les écritures et \code{UserStreak} porte la série civile.\\
+\end{lookup}
+
+\section{Baseline et DDL complémentaire}
+Les migrations de chaque workspace sont l’ordre reproductible. Les six \code{0_baseline} créent les schémas métier. Contact applique ensuite son backfill historique. Catalogue et Examen appliquent chacun leur migration d’événements, incluant les règles de reprise contenues dans leur SQL.
+\begin{lookup}
+Catalogue & Le \code{CHECK} de \code{educational_resources_track_level_check} interdit les couples hors MPSI/SUP et MP/SPE. Le tableau \code{classic_problems.tracks} est NOT NULL en SQL.\\
+Auth & Les migrations incluent version de session et préférences. \code{users.targetConcours} est NOT NULL et dispose d’un défaut vide.\\
+Examen & Les anciens scripts workspace, scan et reconnaissance sont intégrés dans la baseline, dont le lien composite vers la copie.\\
+Contact & Les scripts historiques conservent le contexte de migration. Le backfill reprend des messages et réponses avec des identifiants stables.\\
+\end{lookup}
+\sample{constraint}
+Le prédicat joue au moment où PostgreSQL accepte une insertion ou une mise à jour. Une validation en entrée améliore le retour HTTP. L’invariant SQL protège aussi les imports et écritures administratives qui passent par un autre chemin.
+\code{uuid()} et \code{@updatedAt} peuvent dépendre du client Prisma. Les défauts SQL comme \code{now()} s’exécutent sur le serveur. Le SQL utilise des fonctions PostgreSQL natives, notamment pour les verrous, sans introduire une fonction métier utilisateur dans le DDL local étudié.
+
+\section{Provisionner puis comparer}
+Sur une base neuve isolée, exécuter \code{npm run db:migrate}, \code{npm run db:check} puis \code{npm run db:generate} depuis \code{backend/}. Le seed admin et le seed de démonstration sont séparés. Le catalogue a également ses outils d’import et de seed. Sur un volume existant, vérifier une restauration et comparer un clone à une base reconstruite, puis appliquer la procédure d’adoption versionnée. \code{schema-inventory.sql} interroge les catalogues PostgreSQL pour examiner CHECK, index, types, FK et défauts qui peuvent échapper au diff Prisma.
+
+\src{docs/database/DATABASE_BASELINE.md}
+\src{backend/scripts/schema-inventory.sql}
+\src{microservices/infrastructure/postgres/init.sql}

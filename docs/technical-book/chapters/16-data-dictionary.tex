@@ -1,0 +1,744 @@
+\chapter{Dictionnaire du modèle physique et logique}
+\code{?} désigne un champ facultatif, \code{[]} une liste et \code{@map} le nom physique. Les relations Prisma sans colonne propre figurent pour permettre la navigation dans le client. Les annotations de relation, index, défauts et noms sont transcrites depuis les déclarations Prisma. Le chapitre sur la base explique où chercher les contraintes SQL supplémentaires.\par
+\section{Schéma auth}
+\src{backend/services/auth-user-service/prisma/schema.prisma}
+\subsection*{Role}
+\code{STUDENT}, \code{ADMIN}.
+\subsection*{Filiere}
+\code{MP}, \code{PSI}, \code{TSI}.
+\subsection*{StudyYear}
+\code{SUP}, \code{SPE}.
+\subsection*{User}
+Déclaration à la ligne 32.
+\begin{longtable}{@{}L{.26\linewidth}L{.24\linewidth}L{.43\linewidth}@{}}
+\toprule Champ & Type & Contraintes ou relation \\\midrule\endhead
+\code{id} & \code{String} & \code{@id @default(uuid()) @db.Uuid} \\
+\code{firstName} & \code{String} &  \\
+\code{lastName} & \code{String} &  \\
+\code{email} & \code{String} & \code{@unique} \\
+\code{passwordHash} & \code{String} &  \\
+\code{role} & \code{Role} & \code{@default(STUDENT)} \\
+\code{username} & \code{String?} &  \\
+\code{bio} & \code{String} & \code{@default("")} \\
+\code{avatarUrl} & \code{String?} &  \\
+\code{badge} & \code{String?} &  \\
+\code{targetConcours} & \code{String[]} & \code{@default([])} \\
+\code{notifyAnswers} & \code{Boolean} & \code{@default(true)} \\
+\code{notifyAnnales} & \code{Boolean} & \code{@default(true)} \\
+\code{notifyReminders} & \code{Boolean} & \code{@default(false)} \\
+\code{deactivatedAt} & \code{DateTime?} &  \\
+\code{sessionVersion} & \code{Int} & \code{@default(0)} \\
+\code{createdAt} & \code{DateTime} & \code{@default(now())} \\
+\code{updatedAt} & \code{DateTime} & \code{@updatedAt} \\
+\code{student} & \code{Student?} &  \\
+\code{administrator} & \code{Administrator?} &  \\
+\code{refreshTokens} & \code{RefreshToken[]} &  \\
+\bottomrule\end{longtable}
+\code{@@map("users")}\par
+\subsection*{Student}
+Déclaration à la ligne 60.
+\begin{longtable}{@{}L{.26\linewidth}L{.24\linewidth}L{.43\linewidth}@{}}
+\toprule Champ & Type & Contraintes ou relation \\\midrule\endhead
+\code{userId} & \code{String} & \code{@id @db.Uuid} \\
+\code{filiere} & \code{Filiere} &  \\
+\code{enrolledYear} & \code{StudyYear} &  \\
+\code{cpgeCenter} & \code{String} &  \\
+\code{accessAllYears} & \code{Boolean} & \code{@default(true)} \\
+\code{user} & \code{User} & \code{@relation(fields: [userId], references: [id], onDelete: Cascade)} \\
+\bottomrule\end{longtable}
+\code{@@map("students")}\par
+\subsection*{Administrator}
+Déclaration à la ligne 72.
+\begin{longtable}{@{}L{.26\linewidth}L{.24\linewidth}L{.43\linewidth}@{}}
+\toprule Champ & Type & Contraintes ou relation \\\midrule\endhead
+\code{userId} & \code{String} & \code{@id @db.Uuid} \\
+\code{privilegeLevel} & \code{Int} & \code{@default(1)} \\
+\code{assignedSubjects} & \code{String[]} &  \\
+\code{department} & \code{String?} &  \\
+\code{user} & \code{User} & \code{@relation(fields: [userId], references: [id], onDelete: Cascade)} \\
+\bottomrule\end{longtable}
+\code{@@map("administrators")}\par
+\subsection*{RefreshToken}
+Déclaration à la ligne 83.
+\begin{longtable}{@{}L{.26\linewidth}L{.24\linewidth}L{.43\linewidth}@{}}
+\toprule Champ & Type & Contraintes ou relation \\\midrule\endhead
+\code{id} & \code{String} & \code{@id @default(uuid()) @db.Uuid} \\
+\code{userId} & \code{String} & \code{@db.Uuid} \\
+\code{tokenHash} & \code{String} & \code{@unique} \\
+\code{expiresAt} & \code{DateTime} &  \\
+\code{revokedAt} & \code{DateTime?} &  \\
+\code{sessionVersion} & \code{Int} & \code{@default(0)} \\
+\code{createdAt} & \code{DateTime} & \code{@default(now())} \\
+\code{user} & \code{User} & \code{@relation(fields: [userId], references: [id], onDelete: Cascade)} \\
+\bottomrule\end{longtable}
+\code{@@index([userId])} \\ \code{@@map("refresh_tokens")}\par
+\section{Schéma catalog}
+\src{backend/services/catalog-course-service/prisma/schema.prisma}
+\subsection*{SubjectCode}
+\code{MATH}, \code{PHYS}, \code{SI}, \code{INFO}, \code{CHEM}.
+\subsection*{StudyLevel}
+\code{SUP}, \code{SPE}.
+\subsection*{ExternalResourceType}
+\code{COURSE}, \code{TD}.
+\subsection*{ExternalResource}
+Déclaration à la ligne 34.
+\begin{longtable}{@{}L{.26\linewidth}L{.24\linewidth}L{.43\linewidth}@{}}
+\toprule Champ & Type & Contraintes ou relation \\\midrule\endhead
+\code{id} & \code{String} & \code{@id @default(uuid()) @db.Uuid} \\
+\code{subject} & \code{SubjectCode} &  \\
+\code{level} & \code{StudyLevel} &  \\
+\code{type} & \code{ExternalResourceType} &  \\
+\code{category} & \code{String} &  \\
+\code{title} & \code{String} &  \\
+\code{sourceUrl} & \code{String} & \code{@unique} \\
+\code{sourceName} & \code{String} &  \\
+\code{orderIndex} & \code{Int} &  \\
+\code{localPdfUrl} & \code{String?} &  \\
+\code{pdfSourceUrl} & \code{String?} &  \\
+\code{downloadStatus} & \code{String} & \code{@default("unavailable")} \\
+\bottomrule\end{longtable}
+\code{@@index([subject, level, type])} \\ \code{@@map("external_resources")}\par
+\subsection*{BookLevel}
+\code{SUP}, \code{SPE}, \code{BOTH}.
+\subsection*{ExerciseMode}
+\code{PDF}, \code{BIBMATH}.
+\subsection*{ResolutionStatus}
+\code{MASTERED}, \code{WITH_HINT}, \code{TO_REVIEW}.
+\subsection*{Subject}
+Déclaration à la ligne 70.
+\begin{longtable}{@{}L{.26\linewidth}L{.24\linewidth}L{.43\linewidth}@{}}
+\toprule Champ & Type & Contraintes ou relation \\\midrule\endhead
+\code{id} & \code{Int} & \code{@id @default(autoincrement())} \\
+\code{code} & \code{SubjectCode} & \code{@unique} \\
+\code{name} & \code{String} &  \\
+\code{coeffMP} & \code{Float} &  \\
+\code{coeffPSI} & \code{Float} &  \\
+\code{coeffTSI} & \code{Float} &  \\
+\code{chapters} & \code{Chapter[]} &  \\
+\code{books} & \code{ReferenceBook[]} &  \\
+\code{resources} & \code{EducationalResource[]} &  \\
+\code{classicProblems} & \code{ClassicProblem[]} &  \\
+\bottomrule\end{longtable}
+\code{@@map("subjects")}\par
+\subsection*{ResourceTrack}
+\code{MPSI}, \code{MP}.
+\subsection*{PublicationStatus}
+\code{DRAFT}, \code{PUBLISHED}.
+\subsection*{ConversionStatus}
+\code{PENDING}, \code{PROCESSING}, \code{READY}, \code{FAILED}.
+\subsection*{EducationalResource}
+Déclaration à la ligne 103.
+\begin{longtable}{@{}L{.26\linewidth}L{.24\linewidth}L{.43\linewidth}@{}}
+\toprule Champ & Type & Contraintes ou relation \\\midrule\endhead
+\code{id} & \code{String} & \code{@id @default(uuid()) @db.Uuid} \\
+\code{title} & \code{String} & \code{@db.VarChar(200)} \\
+\code{description} & \code{String} & \code{@default("") @db.VarChar(4000)} \\
+\code{track} & \code{ResourceTrack} &  \\
+\code{level} & \code{StudyLevel} &  \\
+\code{subjectId} & \code{Int} &  \\
+\code{subject} & \code{Subject} & \code{@relation(fields: [subjectId], references: [id])} \\
+\code{type} & \code{ExternalResourceType} &  \\
+\code{status} & \code{PublicationStatus} & \code{@default(DRAFT)} \\
+\code{allowDownload} & \code{Boolean} & \code{@default(true)} \\
+\code{importedBy} & \code{String} & \code{@db.Uuid} \\
+\code{createdAt} & \code{DateTime} & \code{@default(now())} \\
+\code{updatedAt} & \code{DateTime} & \code{@updatedAt} \\
+\code{originalName} & \code{String} &  \\
+\code{format} & \code{String} &  \\
+\code{mime} & \code{String} &  \\
+\code{bytes} & \code{Int} &  \\
+\code{storageKey} & \code{String} & \code{@unique} \\
+\code{companions} & \code{Json} & \code{@default("[]")} \\
+\code{sourceHash} & \code{String} &  \\
+\code{revision} & \code{Int} & \code{@default(1)} \\
+\code{conversion} & \code{ConversionStatus} & \code{@default(PENDING)} \\
+\code{conversionError} & \code{String?} &  \\
+\code{convertedAt} & \code{DateTime?} &  \\
+\code{outputKey} & \code{String?} &  \\
+\bottomrule\end{longtable}
+\code{@@index([status, track, subjectId, type, createdAt])} \\ \code{@@map("educational_resources")}\par
+\subsection*{ChapterMaterialFormat}
+\code{LATEX}, \code{PDF}.
+\subsection*{ChapterMaterial}
+Déclaration à la ligne 139.
+\begin{longtable}{@{}L{.26\linewidth}L{.24\linewidth}L{.43\linewidth}@{}}
+\toprule Champ & Type & Contraintes ou relation \\\midrule\endhead
+\code{id} & \code{String} & \code{@id @default(uuid()) @db.Uuid} \\
+\code{subject} & \code{SubjectCode} &  \\
+\code{level} & \code{StudyLevel} &  \\
+\code{chapterTitle} & \code{String} &  \\
+\code{type} & \code{ExternalResourceType} &  \\
+\code{title} & \code{String} & \code{@db.VarChar(200)} \\
+\code{format} & \code{ChapterMaterialFormat} &  \\
+\code{status} & \code{PublicationStatus} & \code{@default(DRAFT)} \\
+\code{latex} & \code{String?} &  \\
+\code{pdf} & \code{Bytes?} &  \\
+\code{fileName} & \code{String?} & \code{@db.VarChar(200)} \\
+\code{revision} & \code{Int} & \code{@default(1)} \\
+\code{createdAt} & \code{DateTime} & \code{@default(now())} \\
+\code{updatedAt} & \code{DateTime} & \code{@updatedAt} \\
+\bottomrule\end{longtable}
+\code{@@index([status, subject, level, chapterTitle])} \\ \code{@@map("chapter_materials")}\par
+\subsection*{Chapter}
+Déclaration à la ligne 160.
+\begin{longtable}{@{}L{.26\linewidth}L{.24\linewidth}L{.43\linewidth}@{}}
+\toprule Champ & Type & Contraintes ou relation \\\midrule\endhead
+\code{id} & \code{String} & \code{@id @default(uuid()) @db.Uuid} \\
+\code{subjectId} & \code{Int} &  \\
+\code{studyLevel} & \code{StudyLevel} &  \\
+\code{domainName} & \code{String} &  \\
+\code{title} & \code{String} &  \\
+\code{targetFilieres} & \code{String[]} &  \\
+\code{orderIndex} & \code{Int} &  \\
+\code{subject} & \code{Subject} & \code{@relation(fields: [subjectId], references: [id])} \\
+\code{lessons} & \code{Lesson[]} &  \\
+\code{classicProblems} & \code{ClassicProblem[]} &  \\
+\bottomrule\end{longtable}
+\code{@@index([subjectId, studyLevel])} \\ \code{@@map("chapters")}\par
+\subsection*{ClassicProblem}
+Déclaration à la ligne 177.
+\begin{longtable}{@{}L{.26\linewidth}L{.24\linewidth}L{.43\linewidth}@{}}
+\toprule Champ & Type & Contraintes ou relation \\\midrule\endhead
+\code{id} & \code{String} & \code{@id @default(uuid()) @db.Uuid} \\
+\code{title} & \code{String} & \code{@db.VarChar(200)} \\
+\code{subjectId} & \code{Int} &  \\
+\code{subject} & \code{Subject} & \code{@relation(fields: [subjectId], references: [id])} \\
+\code{chapterId} & \code{String?} & \code{@db.Uuid} \\
+\code{chapter} & \code{Chapter?} & \code{@relation(fields: [chapterId], references: [id])} \\
+\code{level} & \code{StudyLevel} &  \\
+\code{tracks} & \code{String[]} &  \\
+\code{chapterLabel} & \code{String} &  \\
+\code{difficulty} & \code{String} &  \\
+\code{problemType} & \code{String} &  \\
+\code{correctionStatus} & \code{String} & \code{@default("PENDING_VERIFICATION")} \\
+\code{state} & \code{String} & \code{@default("DISCOVERED")} \\
+\code{metadata} & \code{Json} &  \\
+\code{revision} & \code{Int} & \code{@default(1)} \\
+\code{createdAt} & \code{DateTime} & \code{@default(now())} \\
+\code{updatedAt} & \code{DateTime} & \code{@updatedAt} \\
+\code{progress} & \code{ClassicProgress[]} &  \\
+\code{reviews} & \code{ClassicReview[]} &  \\
+\bottomrule\end{longtable}
+\code{@@index([state, subjectId, level])} \\ \code{@@map("classic_problems")}\par
+\subsection*{ClassicProgress}
+Déclaration à la ligne 202.
+\begin{longtable}{@{}L{.26\linewidth}L{.24\linewidth}L{.43\linewidth}@{}}
+\toprule Champ & Type & Contraintes ou relation \\\midrule\endhead
+\code{problemId} & \code{String} & \code{@db.Uuid} \\
+\code{userId} & \code{String} & \code{@db.Uuid} \\
+\code{status} & \code{String} & \code{@default("NOT_STARTED")} \\
+\code{favorite} & \code{Boolean} & \code{@default(false)} \\
+\code{saved} & \code{Boolean} & \code{@default(false)} \\
+\code{notes} & \code{String} & \code{@default("")} \\
+\code{bookmarks} & \code{Json} & \code{@default("[]")} \\
+\code{lastAttemptedAt} & \code{DateTime?} &  \\
+\code{completedAt} & \code{DateTime?} &  \\
+\code{masteredAt} & \code{DateTime?} &  \\
+\code{updatedAt} & \code{DateTime} & \code{@updatedAt} \\
+\code{problem} & \code{ClassicProblem} & \code{@relation(fields: [problemId], references: [id])} \\
+\bottomrule\end{longtable}
+\code{@@id([problemId, userId])} \\ \code{@@index([userId, updatedAt])} \\ \code{@@map("classic_progress")}\par
+\subsection*{ClassicReview}
+Déclaration à la ligne 220.
+\begin{longtable}{@{}L{.26\linewidth}L{.24\linewidth}L{.43\linewidth}@{}}
+\toprule Champ & Type & Contraintes ou relation \\\midrule\endhead
+\code{id} & \code{String} & \code{@id @default(uuid()) @db.Uuid} \\
+\code{problemId} & \code{String} & \code{@db.Uuid} \\
+\code{actorId} & \code{String} & \code{@db.Uuid} \\
+\code{fromState} & \code{String} &  \\
+\code{toState} & \code{String} &  \\
+\code{note} & \code{String} &  \\
+\code{createdAt} & \code{DateTime} & \code{@default(now())} \\
+\code{problem} & \code{ClassicProblem} & \code{@relation(fields: [problemId], references: [id])} \\
+\bottomrule\end{longtable}
+\code{@@index([problemId, createdAt])} \\ \code{@@map("classic_reviews")}\par
+\subsection*{Lesson}
+Déclaration à la ligne 233.
+\begin{longtable}{@{}L{.26\linewidth}L{.24\linewidth}L{.43\linewidth}@{}}
+\toprule Champ & Type & Contraintes ou relation \\\midrule\endhead
+\code{id} & \code{String} & \code{@id @default(uuid()) @db.Uuid} \\
+\code{chapterId} & \code{String} & \code{@db.Uuid} \\
+\code{title} & \code{String} &  \\
+\code{contentLatex} & \code{String} &  \\
+\code{coursePdfUrl} & \code{String?} &  \\
+\code{summarySheetUrl} & \code{String?} &  \\
+\code{estimatedDurationMin} & \code{Int} &  \\
+\code{orderIndex} & \code{Int} &  \\
+\code{editorial} & \code{Json?} &  \\
+\code{chapter} & \code{Chapter} & \code{@relation(fields: [chapterId], references: [id], onDelete: Cascade)} \\
+\code{exercises} & \code{Exercise[]} &  \\
+\bottomrule\end{longtable}
+\code{@@map("lessons")}\par
+\subsection*{Exercise}
+Déclaration à la ligne 250.
+\begin{longtable}{@{}L{.26\linewidth}L{.24\linewidth}L{.43\linewidth}@{}}
+\toprule Champ & Type & Contraintes ou relation \\\midrule\endhead
+\code{id} & \code{String} & \code{@id @default(uuid()) @db.Uuid} \\
+\code{ref} & \code{String} & \code{@unique} \\
+\code{lessonId} & \code{String} & \code{@db.Uuid} \\
+\code{annaleSource} & \code{String?} &  \\
+\code{difficulty} & \code{Int} &  \\
+\code{statementLatex} & \code{String} &  \\
+\code{hintsLatex} & \code{String[]} &  \\
+\code{solutionLatex} & \code{String} &  \\
+\code{statementPdfUrl} & \code{String?} &  \\
+\code{corrPdfUrl} & \code{String?} &  \\
+\code{editorial} & \code{Json?} &  \\
+\code{lesson} & \code{Lesson} & \code{@relation(fields: [lessonId], references: [id], onDelete: Cascade)} \\
+\code{attempts} & \code{ExerciseAttempt[]} &  \\
+\bottomrule\end{longtable}
+\code{@@map("exercises")}\par
+\subsection*{ExerciseAttempt}
+Déclaration à la ligne 268.
+\begin{longtable}{@{}L{.26\linewidth}L{.24\linewidth}L{.43\linewidth}@{}}
+\toprule Champ & Type & Contraintes ou relation \\\midrule\endhead
+\code{id} & \code{String} & \code{@id @default(uuid()) @db.Uuid} \\
+\code{exerciseId} & \code{String} & \code{@db.Uuid} \\
+\code{userId} & \code{String} & \code{@db.Uuid} \\
+\code{usedMode} & \code{ExerciseMode} &  \\
+\code{hintUsed} & \code{Boolean} & \code{@default(false)} \\
+\code{resolutionStatus} & \code{ResolutionStatus} &  \\
+\code{timeSpentSec} & \code{Int} &  \\
+\code{attemptedAt} & \code{DateTime} & \code{@default(now())} \\
+\code{requestId} & \code{String?} & \code{@db.Uuid} \\
+\code{exercise} & \code{Exercise} & \code{@relation(fields: [exerciseId], references: [id], onDelete: Cascade)} \\
+\bottomrule\end{longtable}
+\code{@@index([userId])} \\ \code{@@unique([userId, exerciseId, requestId])} \\ \code{@@map("exercise_attempts")}\par
+\subsection*{StudentActivityType}
+\code{EXERCISE_RESOLVED}, \code{PROBLEM_COMPLETED}.
+\subsection*{StudentActivityEvent}
+Déclaration à la ligne 290.
+\begin{longtable}{@{}L{.26\linewidth}L{.24\linewidth}L{.43\linewidth}@{}}
+\toprule Champ & Type & Contraintes ou relation \\\midrule\endhead
+\code{userId} & \code{String} & \code{@db.Uuid} \\
+\code{type} & \code{StudentActivityType} &  \\
+\code{resourceId} & \code{String} & \code{@db.Uuid} \\
+\code{subjectCode} & \code{SubjectCode} &  \\
+\code{occurredAt} & \code{DateTime} &  \\
+\bottomrule\end{longtable}
+\code{@@id([userId, type, resourceId])} \\ \code{@@map("student_activity_events")}\par
+\subsection*{ReferenceBook}
+Déclaration à la ligne 302.
+\begin{longtable}{@{}L{.26\linewidth}L{.24\linewidth}L{.43\linewidth}@{}}
+\toprule Champ & Type & Contraintes ou relation \\\midrule\endhead
+\code{id} & \code{String} & \code{@id @default(uuid()) @db.Uuid} \\
+\code{subjectId} & \code{Int} &  \\
+\code{title} & \code{String} &  \\
+\code{authors} & \code{String} &  \\
+\code{edition} & \code{String?} &  \\
+\code{targetFilieres} & \code{String[]} &  \\
+\code{studyLevel} & \code{BookLevel} &  \\
+\code{summaryAndAdvice} & \code{String} &  \\
+\code{resourcePdfUrl} & \code{String?} &  \\
+\code{subject} & \code{Subject} & \code{@relation(fields: [subjectId], references: [id])} \\
+\bottomrule\end{longtable}
+\code{@@map("reference_books")}\par
+\section{Schéma exam}
+\src{backend/services/exam-submission-service/prisma/schema.prisma}
+\subsection*{ExamKind}
+\code{CNC_ANNALE}, \code{PROBLEM}.
+\subsection*{Filiere}
+\code{MP}, \code{PSI}, \code{TSI}.
+\subsection*{Epreuve}
+\code{MATH_1}, \code{MATH_2}, \code{PHYS_1}, \code{PHYS_2}, \code{SI}, \code{INFO}.
+\subsection*{CncExam}
+Déclaration à la ligne 36.
+\begin{longtable}{@{}L{.26\linewidth}L{.24\linewidth}L{.43\linewidth}@{}}
+\toprule Champ & Type & Contraintes ou relation \\\midrule\endhead
+\code{id} & \code{String} & \code{@id @default(uuid()) @db.Uuid} \\
+\code{kind} & \code{ExamKind} &  \\
+\code{year} & \code{Int?} &  \\
+\code{filiere} & \code{Filiere} &  \\
+\code{epreuve} & \code{Epreuve} &  \\
+\code{title} & \code{String} &  \\
+\code{durationMinutes} & \code{Int} &  \\
+\code{statementPdfUrl} & \code{String} &  \\
+\code{solutionPdfUrl} & \code{String?} &  \\
+\code{gradingSchemeUrl} & \code{String?} &  \\
+\code{juryReportUrl} & \code{String?} &  \\
+\code{sessions} & \code{ExamSession[]} &  \\
+\code{submissions} & \code{WrittenSubmission[]} &  \\
+\bottomrule\end{longtable}
+\code{@@index([year, filiere, epreuve])} \\ \code{@@map("cnc_exams")}\par
+\subsection*{ExamSession}
+Déclaration à la ligne 56.
+\begin{longtable}{@{}L{.26\linewidth}L{.24\linewidth}L{.43\linewidth}@{}}
+\toprule Champ & Type & Contraintes ou relation \\\midrule\endhead
+\code{id} & \code{String} & \code{@id @default(uuid()) @db.Uuid} \\
+\code{userId} & \code{String} & \code{@db.Uuid} \\
+\code{examId} & \code{String} & \code{@db.Uuid} \\
+\code{timed} & \code{Boolean} & \code{@default(true)} \\
+\code{startedAt} & \code{DateTime} & \code{@default(now())} \\
+\code{deadlineAt} & \code{DateTime?} &  \\
+\code{submittedAt} & \code{DateTime?} &  \\
+\code{exam} & \code{CncExam} & \code{@relation(fields: [examId], references: [id])} \\
+\code{submission} & \code{WrittenSubmission?} &  \\
+\bottomrule\end{longtable}
+\code{@@index([userId])} \\ \code{@@map("exam_sessions")}\par
+\subsection*{WrittenSubmission}
+Déclaration à la ligne 72.
+\begin{longtable}{@{}L{.26\linewidth}L{.24\linewidth}L{.43\linewidth}@{}}
+\toprule Champ & Type & Contraintes ou relation \\\midrule\endhead
+\code{id} & \code{String} & \code{@id @default(uuid()) @db.Uuid} \\
+\code{userId} & \code{String} & \code{@db.Uuid} \\
+\code{examId} & \code{String} & \code{@db.Uuid} \\
+\code{sessionId} & \code{String?} & \code{@unique @db.Uuid} \\
+\code{writtenContentLatex} & \code{String?} &  \\
+\code{uploadedScanUrl} & \code{String?} &  \\
+\code{selfGrade} & \code{Float?} &  \\
+\code{personalNotes} & \code{String?} &  \\
+\code{submittedAt} & \code{DateTime} & \code{@default(now())} \\
+\code{exam} & \code{CncExam} & \code{@relation(fields: [examId], references: [id])} \\
+\code{session} & \code{ExamSession?} & \code{@relation(fields: [sessionId], references: [id])} \\
+\bottomrule\end{longtable}
+\code{@@index([userId])} \\ \code{@@map("written_submissions")}\par
+\subsection*{StudyWorkKind}
+\code{td}, \code{concours}, \code{probleme}, \code{cours}.
+\subsection*{StudyWorkTranscriptionStatus}
+\code{ok}, \code{partial}, \code{limited}.
+\subsection*{StudyWork}
+Déclaration à la ligne 103.
+\begin{longtable}{@{}L{.26\linewidth}L{.24\linewidth}L{.43\linewidth}@{}}
+\toprule Champ & Type & Contraintes ou relation \\\midrule\endhead
+\code{userId} & \code{String} & \code{@db.Uuid} \\
+\code{kind} & \code{StudyWorkKind} &  \\
+\code{resourceId} & \code{String} & \code{@db.VarChar(500)} \\
+\code{title} & \code{String?} & \code{@db.VarChar(240)} \\
+\code{latex} & \code{String} & \code{@db.Text} \\
+\code{transcriptionStatus} & \code{StudyWorkTranscriptionStatus?} &  \\
+\code{photo} & \code{Bytes?} &  \\
+\code{photoType} & \code{String?} & \code{@db.VarChar(16)} \\
+\code{correction} & \code{Json?} &  \\
+\code{updatedAt} & \code{DateTime} & \code{@updatedAt} \\
+\code{scans} & \code{DigitalDocument[]} &  \\
+\bottomrule\end{longtable}
+\code{@@id([userId, kind, resourceId])} \\ \code{@@index([userId, updatedAt(sort: Desc)])} \\ \code{@@map("study_work")}\par
+\subsection*{StudentActivityType}
+\code{TD_SUBMITTED}, \code{CONCOURS_SUBMITTED}, \code{PROBLEM_SUBMITTED}.
+\subsection*{StudentActivityEvent}
+Déclaration à la ligne 127.
+\begin{longtable}{@{}L{.26\linewidth}L{.24\linewidth}L{.43\linewidth}@{}}
+\toprule Champ & Type & Contraintes ou relation \\\midrule\endhead
+\code{userId} & \code{String} & \code{@db.Uuid} \\
+\code{type} & \code{StudentActivityType} &  \\
+\code{resourceId} & \code{String} & \code{@db.VarChar(500)} \\
+\code{occurredAt} & \code{DateTime} &  \\
+\bottomrule\end{longtable}
+\code{@@id([userId, type, resourceId])} \\ \code{@@map("student_activity_events")}\par
+\subsection*{DigitalDocumentKind}
+\code{COURSE}, \code{TD_SUBMISSION}, \code{CONCOURS}, \code{PROBLEM}, \code{OTHER}.
+\subsection*{DigitalVersionKind}
+\code{DRAFT}, \code{CORRECTED}, \code{VALIDATED}.
+\subsection*{DigitalJobKind}
+\code{PROCESS}, \code{PDF}, \code{LATEX}, \code{HTML}.
+\subsection*{DigitalJobState}
+\code{QUEUED}, \code{RUNNING}, \code{SUCCEEDED}, \code{FAILED}, \code{CANCELLED}.
+\subsection*{DigitalFolder}
+Déclaration à la ligne 166.
+\begin{longtable}{@{}L{.26\linewidth}L{.24\linewidth}L{.43\linewidth}@{}}
+\toprule Champ & Type & Contraintes ou relation \\\midrule\endhead
+\code{id} & \code{String} & \code{@id @default(uuid()) @db.Uuid} \\
+\code{ownerId} & \code{String} & \code{@db.Uuid} \\
+\code{name} & \code{String} & \code{@db.VarChar(120)} \\
+\code{description} & \code{String} & \code{@db.VarChar(2000)} \\
+\code{archivedAt} & \code{DateTime?} &  \\
+\code{createdAt} & \code{DateTime} & \code{@default(now())} \\
+\code{updatedAt} & \code{DateTime} & \code{@updatedAt} \\
+\code{documents} & \code{DigitalDocument[]} &  \\
+\bottomrule\end{longtable}
+\code{@@unique([ownerId, id])} \\ \code{@@index([ownerId, archivedAt])} \\ \code{@@map("digital_folders")}\par
+\subsection*{DigitalDocument}
+Déclaration à la ligne 181.
+\begin{longtable}{@{}L{.26\linewidth}L{.24\linewidth}L{.43\linewidth}@{}}
+\toprule Champ & Type & Contraintes ou relation \\\midrule\endhead
+\code{id} & \code{String} & \code{@id @default(uuid()) @db.Uuid} \\
+\code{ownerId} & \code{String} & \code{@db.Uuid} \\
+\code{folderId} & \code{String?} & \code{@db.Uuid} \\
+\code{sourceId} & \code{String?} & \code{@db.Uuid} \\
+\code{sourceVersion} & \code{Int?} &  \\
+\code{sourceBlockId} & \code{String?} & \code{@db.Uuid} \\
+\code{kind} & \code{DigitalDocumentKind} &  \\
+\code{title} & \code{String} & \code{@db.VarChar(240)} \\
+\code{description} & \code{String} & \code{@db.VarChar(2000)} \\
+\code{subject} & \code{String?} & \code{@db.VarChar(8)} \\
+\code{level} & \code{String?} & \code{@db.VarChar(3)} \\
+\code{courseRef} & \code{String?} & \code{@db.VarChar(500)} \\
+\code{tdRef} & \code{String?} & \code{@db.VarChar(500)} \\
+\code{concoursRef} & \code{String?} & \code{@db.VarChar(500)} \\
+\code{problemRef} & \code{String?} & \code{@db.VarChar(500)} \\
+\code{studyWorkKind} & \code{StudyWorkKind?} &  \\
+\code{studyWorkResourceId} & \code{String?} & \code{@db.VarChar(500)} \\
+\code{latest} & \code{Int} & \code{@default(0)} \\
+\code{ephemeralSource} & \code{Boolean} & \code{@default(false)} \\
+\code{validated} & \code{Int?} &  \\
+\code{sourceBytes} & \code{Int} & \code{@default(0)} \\
+\code{pageBytes} & \code{Int} & \code{@default(0)} \\
+\code{exportBytes} & \code{Int} & \code{@default(0)} \\
+\code{createdAt} & \code{DateTime} & \code{@default(now())} \\
+\code{updatedAt} & \code{DateTime} & \code{@updatedAt} \\
+\code{folder} & \code{DigitalFolder?} & \code{@relation(fields: [ownerId, folderId], references: [ownerId, id], onDelete: Restrict)} \\
+\code{source} & \code{DigitalDocument?} & \code{@relation("DigitalSource", fields: [ownerId, sourceId], references: [ownerId, id], onDelete: Restrict)} \\
+\code{problems} & \code{DigitalDocument[]} & \code{@relation("DigitalSource")} \\
+\code{originals} & \code{DigitalOriginal[]} &  \\
+\code{pages} & \code{DigitalPage[]} &  \\
+\code{versions} & \code{DigitalVersion[]} &  \\
+\code{jobs} & \code{DigitalJob[]} &  \\
+\code{studyWork} & \code{StudyWork?} & \code{@relation(fields: [ownerId, studyWorkKind, studyWorkResourceId], references: [userId, kind, resourceId], onDelete: Restrict, map: "digital_documents_study_work_fkey")} \\
+\bottomrule\end{longtable}
+\code{@@unique([ownerId, id])} \\ \code{@@index([ownerId, studyWorkKind, studyWorkResourceId], map: "digital_documents_study_work_idx")} \\ \code{@@index([ownerId, updatedAt])} \\ \code{@@index([ownerId, folderId])} \\ \code{@@index([ownerId, sourceId])} \\ \code{@@map("digital_documents")}\par
+\subsection*{DigitalOriginal}
+Déclaration à la ligne 224.
+\begin{longtable}{@{}L{.26\linewidth}L{.24\linewidth}L{.43\linewidth}@{}}
+\toprule Champ & Type & Contraintes ou relation \\\midrule\endhead
+\code{documentId} & \code{String} & \code{@db.Uuid} \\
+\code{ordinal} & \code{Int} &  \\
+\code{name} & \code{String} & \code{@db.VarChar(160)} \\
+\code{mime} & \code{String} & \code{@db.VarChar(32)} \\
+\code{size} & \code{Int} &  \\
+\code{sha256} & \code{String} & \code{@db.Char(64)} \\
+\code{bytes} & \code{Bytes} &  \\
+\code{document} & \code{DigitalDocument} & \code{@relation(fields: [documentId], references: [id], onDelete: Cascade)} \\
+\bottomrule\end{longtable}
+\code{@@id([documentId, ordinal])} \\ \code{@@map("digital_originals")}\par
+\subsection*{DigitalPage}
+Déclaration à la ligne 238.
+\begin{longtable}{@{}L{.26\linewidth}L{.24\linewidth}L{.43\linewidth}@{}}
+\toprule Champ & Type & Contraintes ou relation \\\midrule\endhead
+\code{documentId} & \code{String} & \code{@db.Uuid} \\
+\code{number} & \code{Int} &  \\
+\code{width} & \code{Int} &  \\
+\code{height} & \code{Int} &  \\
+\code{preview} & \code{Bytes} &  \\
+\code{thumbnail} & \code{Bytes} &  \\
+\code{document} & \code{DigitalDocument} & \code{@relation(fields: [documentId], references: [id], onDelete: Cascade)} \\
+\bottomrule\end{longtable}
+\code{@@id([documentId, number])} \\ \code{@@map("digital_pages")}\par
+\subsection*{DigitalVersion}
+Déclaration à la ligne 251.
+\begin{longtable}{@{}L{.26\linewidth}L{.24\linewidth}L{.43\linewidth}@{}}
+\toprule Champ & Type & Contraintes ou relation \\\midrule\endhead
+\code{documentId} & \code{String} & \code{@db.Uuid} \\
+\code{number} & \code{Int} &  \\
+\code{kind} & \code{DigitalVersionKind} &  \\
+\code{blocks} & \code{Json} &  \\
+\code{warnings} & \code{Json?} &  \\
+\code{engine} & \code{String?} & \code{@db.VarChar(200)} \\
+\code{createdAt} & \code{DateTime} & \code{@default(now())} \\
+\code{document} & \code{DigitalDocument} & \code{@relation(fields: [documentId], references: [id], onDelete: Cascade)} \\
+\bottomrule\end{longtable}
+\code{@@id([documentId, number])} \\ \code{@@map("digital_versions")}\par
+\subsection*{DigitalJob}
+Déclaration à la ligne 265.
+\begin{longtable}{@{}L{.26\linewidth}L{.24\linewidth}L{.43\linewidth}@{}}
+\toprule Champ & Type & Contraintes ou relation \\\midrule\endhead
+\code{id} & \code{String} & \code{@id @default(uuid()) @db.Uuid} \\
+\code{documentId} & \code{String} & \code{@db.Uuid} \\
+\code{kind} & \code{DigitalJobKind} &  \\
+\code{state} & \code{DigitalJobState} & \code{@default(QUEUED)} \\
+\code{attempt} & \code{Int} & \code{@default(0)} \\
+\code{target} & \code{Int?} &  \\
+\code{targetTitle} & \code{String?} & \code{@db.VarChar(240)} \\
+\code{recognizer} & \code{String?} & \code{@db.VarChar(24)} \\
+\code{stage} & \code{String?} & \code{@db.VarChar(80)} \\
+\code{error} & \code{String?} & \code{@db.VarChar(240)} \\
+\code{token} & \code{String?} & \code{@db.Uuid} \\
+\code{leasedUntil} & \code{DateTime?} &  \\
+\code{artifact} & \code{Bytes?} &  \\
+\code{size} & \code{Int} & \code{@default(0)} \\
+\code{createdAt} & \code{DateTime} & \code{@default(now())} \\
+\code{updatedAt} & \code{DateTime} & \code{@updatedAt} \\
+\code{document} & \code{DigitalDocument} & \code{@relation(fields: [documentId], references: [id], onDelete: Cascade)} \\
+\bottomrule\end{longtable}
+\code{@@unique([documentId, kind])} \\ \code{@@index([state, createdAt])} \\ \code{@@index([state, leasedUntil])} \\ \code{@@map("digital_jobs")}\par
+\section{Schéma analytics}
+\src{backend/services/analytics-streak-service/prisma/schema.prisma}
+\subsection*{SubjectCode}
+\code{MATH}, \code{PHYS}, \code{SI}, \code{INFO}, \code{LANG}.
+\subsection*{DocumentSection}
+\code{cours}, \code{ressources}, \code{annales}, \code{problemes}.
+\subsection*{DocumentPart}
+\code{course}, \code{td}, \code{statement}, \code{correction}.
+\subsection*{UserStreak}
+Déclaration à la ligne 36.
+\begin{longtable}{@{}L{.26\linewidth}L{.24\linewidth}L{.43\linewidth}@{}}
+\toprule Champ & Type & Contraintes ou relation \\\midrule\endhead
+\code{userId} & \code{String} & \code{@id @db.Uuid} \\
+\code{currentStreak} & \code{Int} & \code{@default(0)} \\
+\code{longestStreak} & \code{Int} & \code{@default(0)} \\
+\code{lastActiveDate} & \code{DateTime?} & \code{@db.Date} \\
+\code{freezeTokens} & \code{Int} & \code{@default(0)} \\
+\bottomrule\end{longtable}
+\code{@@map("user_streaks")}\par
+\subsection*{DailyActivityLog}
+Déclaration à la ligne 47.
+\begin{longtable}{@{}L{.26\linewidth}L{.24\linewidth}L{.43\linewidth}@{}}
+\toprule Champ & Type & Contraintes ou relation \\\midrule\endhead
+\code{id} & \code{String} & \code{@id @default(uuid()) @db.Uuid} \\
+\code{userId} & \code{String} & \code{@db.Uuid} \\
+\code{activityDate} & \code{DateTime} & \code{@db.Date} \\
+\code{subjectCode} & \code{SubjectCode} &  \\
+\code{lessonsRead} & \code{Int} & \code{@default(0)} \\
+\code{exercisesSolved} & \code{Int} & \code{@default(0)} \\
+\code{problemsWritten} & \code{Int} & \code{@default(0)} \\
+\code{qcmCompleted} & \code{Int} & \code{@default(0)} \\
+\code{studyMinutes} & \code{Int} & \code{@default(0)} \\
+\bottomrule\end{longtable}
+\code{@@unique([userId, activityDate, subjectCode])} \\ \code{@@map("daily_activity_logs")}\par
+\subsection*{RecentDocument}
+Déclaration à la ligne 62.
+\begin{longtable}{@{}L{.26\linewidth}L{.24\linewidth}L{.43\linewidth}@{}}
+\toprule Champ & Type & Contraintes ou relation \\\midrule\endhead
+\code{userId} & \code{String} & \code{@db.Uuid} \\
+\code{section} & \code{DocumentSection} &  \\
+\code{documentId} & \code{String} &  \\
+\code{part} & \code{DocumentPart} &  \\
+\code{title} & \code{String} &  \\
+\code{subjectCode} & \code{SubjectCode} &  \\
+\code{openedAt} & \code{DateTime} &  \\
+\bottomrule\end{longtable}
+\code{@@id([userId, section, documentId, part])} \\ \code{@@index([userId, openedAt(sort: Desc)])} \\ \code{@@map("recent_documents")}\par
+\subsection*{ActivityReceipt}
+Déclaration à la ligne 76.
+\begin{longtable}{@{}L{.26\linewidth}L{.24\linewidth}L{.43\linewidth}@{}}
+\toprule Champ & Type & Contraintes ou relation \\\midrule\endhead
+\code{userId} & \code{String} & \code{@db.Uuid} \\
+\code{key} & \code{String} &  \\
+\bottomrule\end{longtable}
+\code{@@id([userId, key])} \\ \code{@@map("activity_receipts")}\par
+\section{Schéma contact}
+\src{backend/services/admin-contact-service/prisma/schema.prisma}
+\subsection*{TicketCategory}
+\code{ERRATUM}, \code{PEDAGOGICAL_QUESTION}, \code{TECHNICAL_ISSUE}, \code{BOOK_SUGGESTION}.
+\subsection*{TicketStatus}
+\code{OPEN}, \code{IN_PROGRESS}, \code{RESOLVED}.
+\subsection*{ContactTicket}
+Déclaration à la ligne 28.
+\begin{longtable}{@{}L{.26\linewidth}L{.24\linewidth}L{.43\linewidth}@{}}
+\toprule Champ & Type & Contraintes ou relation \\\midrule\endhead
+\code{id} & \code{String} & \code{@id @default(uuid()) @db.Uuid} \\
+\code{userId} & \code{String} & \code{@db.Uuid} \\
+\code{category} & \code{TicketCategory} &  \\
+\code{targetEntityRef} & \code{String?} &  \\
+\code{messageBody} & \code{String} &  \\
+\code{title} & \code{String} & \code{@default("Demande de contact")} \\
+\code{status} & \code{TicketStatus} & \code{@default(OPEN)} \\
+\code{adminReply} & \code{String?} &  \\
+\code{repliedBy} & \code{String?} & \code{@db.Uuid} \\
+\code{createdAt} & \code{DateTime} & \code{@default(now())} \\
+\code{updatedAt} & \code{DateTime} & \code{@updatedAt} \\
+\code{resolvedAt} & \code{DateTime?} &  \\
+\code{notifications} & \code{Notification[]} &  \\
+\code{messages} & \code{ContactMessage[]} &  \\
+\bottomrule\end{longtable}
+\code{@@index([userId])} \\ \code{@@index([status])} \\ \code{@@map("contact_messages")}\par
+\subsection*{ContactRole}
+\code{STUDENT}, \code{ADMIN}.
+\subsection*{ContactMessage}
+Déclaration à la ligne 54.
+\begin{longtable}{@{}L{.26\linewidth}L{.24\linewidth}L{.43\linewidth}@{}}
+\toprule Champ & Type & Contraintes ou relation \\\midrule\endhead
+\code{id} & \code{String} & \code{@id @default(uuid()) @db.Uuid} \\
+\code{ticketId} & \code{String} & \code{@db.Uuid} \\
+\code{senderId} & \code{String} & \code{@db.Uuid} \\
+\code{senderRole} & \code{ContactRole} &  \\
+\code{content} & \code{String} &  \\
+\code{createdAt} & \code{DateTime} & \code{@default(now())} \\
+\code{readAt} & \code{DateTime?} &  \\
+\code{ticket} & \code{ContactTicket} & \code{@relation(fields: [ticketId], references: [id], onDelete: Cascade)} \\
+\bottomrule\end{longtable}
+\code{@@index([ticketId, createdAt, id])} \\ \code{@@map("contact_thread_messages")}\par
+\subsection*{Notification}
+Déclaration à la ligne 68.
+\begin{longtable}{@{}L{.26\linewidth}L{.24\linewidth}L{.43\linewidth}@{}}
+\toprule Champ & Type & Contraintes ou relation \\\midrule\endhead
+\code{id} & \code{String} & \code{@id @default(uuid()) @db.Uuid} \\
+\code{userId} & \code{String} & \code{@db.Uuid} \\
+\code{ticketId} & \code{String} & \code{@db.Uuid} \\
+\code{message} & \code{String} &  \\
+\code{readAt} & \code{DateTime?} &  \\
+\code{createdAt} & \code{DateTime} & \code{@default(now())} \\
+\code{ticket} & \code{ContactTicket} & \code{@relation(fields: [ticketId], references: [id], onDelete: Cascade)} \\
+\bottomrule\end{longtable}
+\code{@@index([userId, readAt])} \\ \code{@@map("notifications")}\par
+\section{Schéma qcm}
+\src{backend/services/adaptive-qcm-service/prisma/schema.prisma}
+\subsection*{QcmQuestion}
+Déclaration à la ligne 15.
+\begin{longtable}{@{}L{.26\linewidth}L{.24\linewidth}L{.43\linewidth}@{}}
+\toprule Champ & Type & Contraintes ou relation \\\midrule\endhead
+\code{id} & \code{String} & \code{@id @default(uuid()) @db.Uuid} \\
+\code{lessonId} & \code{String} & \code{@db.Uuid} \\
+\code{chapterId} & \code{String} & \code{@db.Uuid} \\
+\code{questionLatex} & \code{String} &  \\
+\code{difficultyLevel} & \code{Int} &  \\
+\code{targetTimeSec} & \code{Int} &  \\
+\code{explanationLatex} & \code{String} &  \\
+\code{choices} & \code{QcmChoice[]} &  \\
+\code{answers} & \code{QcmAnswer[]} &  \\
+\bottomrule\end{longtable}
+\code{@@index([chapterId, difficultyLevel])} \\ \code{@@map("qcm_questions")}\par
+\subsection*{QcmChoice}
+Déclaration à la ligne 30.
+\begin{longtable}{@{}L{.26\linewidth}L{.24\linewidth}L{.43\linewidth}@{}}
+\toprule Champ & Type & Contraintes ou relation \\\midrule\endhead
+\code{id} & \code{String} & \code{@id @default(uuid()) @db.Uuid} \\
+\code{questionId} & \code{String} & \code{@db.Uuid} \\
+\code{labelLatex} & \code{String} &  \\
+\code{isCorrect} & \code{Boolean} &  \\
+\code{feedback} & \code{String?} &  \\
+\code{question} & \code{QcmQuestion} & \code{@relation(fields: [questionId], references: [id], onDelete: Cascade)} \\
+\bottomrule\end{longtable}
+\code{@@map("qcm_choices")}\par
+\subsection*{QcmMastery}
+Déclaration à la ligne 42.
+\begin{longtable}{@{}L{.26\linewidth}L{.24\linewidth}L{.43\linewidth}@{}}
+\toprule Champ & Type & Contraintes ou relation \\\midrule\endhead
+\code{userId} & \code{String} & \code{@db.Uuid} \\
+\code{chapterId} & \code{String} & \code{@db.Uuid} \\
+\code{masteryScore} & \code{Float} & \code{@default(50)} \\
+\code{updatedAt} & \code{DateTime} & \code{@updatedAt} \\
+\bottomrule\end{longtable}
+\code{@@id([userId, chapterId])} \\ \code{@@map("qcm_mastery")}\par
+\subsection*{QcmSession}
+Déclaration à la ligne 52.
+\begin{longtable}{@{}L{.26\linewidth}L{.24\linewidth}L{.43\linewidth}@{}}
+\toprule Champ & Type & Contraintes ou relation \\\midrule\endhead
+\code{id} & \code{String} & \code{@id @default(uuid()) @db.Uuid} \\
+\code{userId} & \code{String} & \code{@db.Uuid} \\
+\code{chapterId} & \code{String} & \code{@db.Uuid} \\
+\code{currentDifficulty} & \code{Int} & \code{@default(2)} \\
+\code{score} & \code{Float?} &  \\
+\code{weakLessonsJson} & \code{Json?} &  \\
+\code{startedAt} & \code{DateTime} & \code{@default(now())} \\
+\code{endedAt} & \code{DateTime?} &  \\
+\code{answers} & \code{QcmAnswer[]} &  \\
+\bottomrule\end{longtable}
+\code{@@index([userId])} \\ \code{@@map("qcm_sessions")}\par
+\subsection*{QcmAnswer}
+Déclaration à la ligne 67.
+\begin{longtable}{@{}L{.26\linewidth}L{.24\linewidth}L{.43\linewidth}@{}}
+\toprule Champ & Type & Contraintes ou relation \\\midrule\endhead
+\code{id} & \code{String} & \code{@id @default(uuid()) @db.Uuid} \\
+\code{sessionId} & \code{String} & \code{@db.Uuid} \\
+\code{questionId} & \code{String} & \code{@db.Uuid} \\
+\code{choiceId} & \code{String} & \code{@db.Uuid} \\
+\code{isCorrect} & \code{Boolean} &  \\
+\code{timeSpentSec} & \code{Int} &  \\
+\code{masteryAfter} & \code{Float} &  \\
+\code{answeredAt} & \code{DateTime} & \code{@default(now())} \\
+\code{session} & \code{QcmSession} & \code{@relation(fields: [sessionId], references: [id], onDelete: Cascade)} \\
+\code{question} & \code{QcmQuestion} & \code{@relation(fields: [questionId], references: [id])} \\
+\bottomrule\end{longtable}
+\code{@@map("qcm_answers")}\par
+\subsection*{QcmSpacedRepetition}
+Déclaration à la ligne 83.
+\begin{longtable}{@{}L{.26\linewidth}L{.24\linewidth}L{.43\linewidth}@{}}
+\toprule Champ & Type & Contraintes ou relation \\\midrule\endhead
+\code{userId} & \code{String} & \code{@db.Uuid} \\
+\code{questionId} & \code{String} & \code{@db.Uuid} \\
+\code{step} & \code{Int} & \code{@default(0)} \\
+\code{intervalDays} & \code{Int} &  \\
+\code{easeFactor} & \code{Float} & \code{@default(2.5)} \\
+\code{nextReviewDate} & \code{DateTime} & \code{@db.Date} \\
+\bottomrule\end{longtable}
+\code{@@id([userId, questionId])} \\ \code{@@index([userId, nextReviewDate])} \\ \code{@@map("qcm_spaced_repetition")}\par

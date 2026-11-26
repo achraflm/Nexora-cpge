@@ -90,6 +90,7 @@ enum StudyWorkKind {
   td
   concours
   probleme
+  cours
 }
 
 enum StudyWorkTranscriptionStatus {
@@ -108,9 +109,180 @@ model StudyWork {
   transcriptionStatus StudyWorkTranscriptionStatus?
   photo      Bytes?
   photoType  String?       @db.VarChar(16)
+  correction Json?
   updatedAt  DateTime      @updatedAt
+  scans      DigitalDocument[]
 
   @@id([userId, kind, resourceId])
   @@index([userId, updatedAt(sort: Desc)])
   @@map("study_work")
+}
+
+enum StudentActivityType {
+  TD_SUBMITTED
+  CONCOURS_SUBMITTED
+  PROBLEM_SUBMITTED
+}
+
+model StudentActivityEvent {
+  userId       String              @db.Uuid
+  type         StudentActivityType
+  resourceId   String              @db.VarChar(500)
+  occurredAt   DateTime
+
+  @@id([userId, type, resourceId])
+  @@map("student_activity_events")
+}
+
+enum DigitalDocumentKind {
+  COURSE
+  TD_SUBMISSION
+  CONCOURS
+  PROBLEM
+  OTHER
+}
+
+enum DigitalVersionKind {
+  DRAFT
+  CORRECTED
+  VALIDATED
+}
+
+enum DigitalJobKind {
+  PROCESS
+  PDF
+  LATEX
+  HTML
+}
+
+enum DigitalJobState {
+  QUEUED
+  RUNNING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+}
+
+model DigitalFolder {
+  id          String            @id @default(uuid()) @db.Uuid
+  ownerId     String            @db.Uuid
+  name        String            @db.VarChar(120)
+  description String            @db.VarChar(2000)
+  archivedAt  DateTime?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  documents   DigitalDocument[]
+
+  @@unique([ownerId, id])
+  @@index([ownerId, archivedAt])
+  @@map("digital_folders")
+}
+
+model DigitalDocument {
+  id              String              @id @default(uuid()) @db.Uuid
+  ownerId         String              @db.Uuid
+  folderId        String?             @db.Uuid
+  sourceId        String?             @db.Uuid
+  sourceVersion   Int?
+  sourceBlockId   String?             @db.Uuid
+  kind            DigitalDocumentKind
+  title           String              @db.VarChar(240)
+  description     String              @db.VarChar(2000)
+  subject         String?             @db.VarChar(8)
+  level           String?             @db.VarChar(3)
+  courseRef       String?             @db.VarChar(500)
+  tdRef           String?             @db.VarChar(500)
+  concoursRef     String?             @db.VarChar(500)
+  problemRef      String?             @db.VarChar(500)
+  studyWorkKind   StudyWorkKind?
+  studyWorkResourceId String?          @db.VarChar(500)
+  latest          Int                 @default(0)
+  ephemeralSource Boolean             @default(false)
+  validated       Int?
+  sourceBytes     Int                 @default(0)
+  pageBytes       Int                 @default(0)
+  exportBytes     Int                 @default(0)
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  folder          DigitalFolder?      @relation(fields: [ownerId, folderId], references: [ownerId, id], onDelete: Restrict)
+  source          DigitalDocument?    @relation("DigitalSource", fields: [ownerId, sourceId], references: [ownerId, id], onDelete: Restrict)
+  problems        DigitalDocument[]   @relation("DigitalSource")
+  originals       DigitalOriginal[]
+  pages           DigitalPage[]
+  versions        DigitalVersion[]
+  jobs            DigitalJob[]
+  studyWork       StudyWork?          @relation(fields: [ownerId, studyWorkKind, studyWorkResourceId], references: [userId, kind, resourceId], onDelete: Restrict, map: "digital_documents_study_work_fkey")
+
+  @@unique([ownerId, id])
+  @@index([ownerId, studyWorkKind, studyWorkResourceId], map: "digital_documents_study_work_idx")
+  @@index([ownerId, updatedAt])
+  @@index([ownerId, folderId])
+  @@index([ownerId, sourceId])
+  @@map("digital_documents")
+}
+
+model DigitalOriginal {
+  documentId String          @db.Uuid
+  ordinal    Int
+  name       String          @db.VarChar(160)
+  mime       String          @db.VarChar(32)
+  size       Int
+  sha256     String          @db.Char(64)
+  bytes      Bytes
+  document   DigitalDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@id([documentId, ordinal])
+  @@map("digital_originals")
+}
+
+model DigitalPage {
+  documentId String          @db.Uuid
+  number     Int
+  width      Int
+  height     Int
+  preview    Bytes
+  thumbnail  Bytes
+  document   DigitalDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@id([documentId, number])
+  @@map("digital_pages")
+}
+
+model DigitalVersion {
+  documentId String             @db.Uuid
+  number     Int
+  kind       DigitalVersionKind
+  blocks     Json
+  warnings   Json?
+  engine     String?            @db.VarChar(200)
+  createdAt  DateTime           @default(now())
+  document   DigitalDocument    @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@id([documentId, number])
+  @@map("digital_versions")
+}
+
+model DigitalJob {
+  id          String          @id @default(uuid()) @db.Uuid
+  documentId  String          @db.Uuid
+  kind        DigitalJobKind
+  state       DigitalJobState @default(QUEUED)
+  attempt     Int             @default(0)
+  target      Int?
+  targetTitle String?         @db.VarChar(240)
+  recognizer  String?         @db.VarChar(24)
+  stage       String?         @db.VarChar(80)
+  error       String?         @db.VarChar(240)
+  token       String?         @db.Uuid
+  leasedUntil DateTime?
+  artifact    Bytes?
+  size        Int             @default(0)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  document    DigitalDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@unique([documentId, kind])
+  @@index([state, createdAt])
+  @@index([state, leasedUntil])
+  @@map("digital_jobs")
 }

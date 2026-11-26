@@ -1,0 +1,4 @@
+export async function loadBusinessActivity(userId: string) {
+  const [catalog, exam] = await Promise.all([loadSource('CATALOG', 4002, userId), loadSource('EXAM', 4003, userId)])
+  return [...catalog, ...exam]
+}

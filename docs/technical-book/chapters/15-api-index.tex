@@ -1,0 +1,171 @@
+\chapter{Index des routes Express}
+Les chemins sont ceux des services. Le Gateway préfixe les routes métier avec \code{/api}. Les routes \code{/internal} ont un appelant dédié et ne figurent pas dans la table de routage publique. Le tableau référence les déclarations statiques et les rôles explicites. Le tiret indique une route sans rôle particulier dans cet index. Les chapitres précisent les gardes de session et de propriété.
+\section{auth}
+\src{backend/services/auth-user-service/src/routes.ts}
+\begin{longtable}{@{}l L{.48\linewidth}r l l@{}}
+\toprule Verbe & Chemin & Ligne & État & Rôle\\\midrule\endhead
+POST & \code{/internal/access} & 17 & Active & — \\
+POST & \code{/auth/session} & 22 & Active & — \\
+POST & \code{/auth/register} & 27 & Active & — \\
+POST & \code{/auth/login} & 31 & Active & — \\
+POST & \code{/auth/refresh} & 35 & Active & — \\
+POST & \code{/auth/logout} & 39 & Active & — \\
+GET & \code{/users/me} & 45 & Active & — \\
+PATCH & \code{/users/me} & 49 & Active & — \\
+PATCH & \code{/users/me/password} & 53 & Active & — \\
+PATCH & \code{/users/me/deactivate} & 59 & Active & STUDENT \\
+GET & \code{/users} & 66 & Active & ADMIN \\
+POST & \code{/users} & 70 & Active & ADMIN \\
+GET & \code{/users/:id} & 74 & Active & ADMIN \\
+PATCH & \code{/users/:id} & 78 & Active & ADMIN \\
+PATCH & \code{/users/:id/status} & 82 & Active & ADMIN \\
+\bottomrule\end{longtable}
+\section{catalog}
+\src{backend/services/catalog-course-service/src/chapter-materials.ts}
+\begin{longtable}{@{}l L{.48\linewidth}r l l@{}}
+\toprule Verbe & Chemin & Ligne & État & Rôle\\\midrule\endhead
+GET & \code{/catalog/chapter-materials} & 63 & Active & ADMIN \\
+POST & \code{/catalog/chapter-materials} & 68 & Active & ADMIN \\
+PATCH & \code{/catalog/chapter-materials/:id} & 74 & Active & ADMIN \\
+DELETE & \code{/catalog/chapter-materials/:id} & 88 & Active & ADMIN \\
+GET & \code{/catalog/chapter-materials/:id/file} & 96 & Active & — \\
+\bottomrule\end{longtable}
+\src{backend/services/catalog-course-service/src/classical-problems.ts}
+\begin{longtable}{@{}l L{.48\linewidth}r l l@{}}
+\toprule Verbe & Chemin & Ligne & État & Rôle\\\midrule\endhead
+GET & \code{/catalog/classical-problems} & 14 & Active & — \\
+GET & \code{/catalog/classical-problems/:id} & 17 & Active & — \\
+GET & \code{/catalog/classical-problems/:id/document/:kind} & 20 & Active & — \\
+GET & \code{/catalog/classical-problems/:id/reviews} & 28 & Active & ADMIN \\
+POST & \code{/catalog/classical-problems} & 31 & Active & ADMIN \\
+PATCH & \code{/catalog/classical-problems/:id} & 34 & Active & ADMIN \\
+POST & \code{/catalog/classical-problems/:id/review} & 38 & Active & ADMIN \\
+PUT & \code{/catalog/classical-problems/:id/progress} & 42 & Active & STUDENT \\
+\bottomrule\end{longtable}
+\src{backend/services/catalog-course-service/src/educational-resources.ts}
+\begin{longtable}{@{}l L{.48\linewidth}r l l@{}}
+\toprule Verbe & Chemin & Ligne & État & Rôle\\\midrule\endhead
+GET & \code{/catalog/educational-resources} & 32 & Active & — \\
+POST & \code{/catalog/educational-resources/inspect} & 37 & Active & ADMIN \\
+GET & \code{/catalog/educational-resources/:id} & 43 & Active & — \\
+GET & \code{/catalog/educational-resources/:id/file} & 44 & Active & — \\
+POST & \code{/catalog/educational-resources} & 55 & Active & ADMIN \\
+PATCH & \code{/catalog/educational-resources/:id} & 68 & Active & ADMIN \\
+PUT & \code{/catalog/educational-resources/:id/file} & 75 & Active & ADMIN \\
+POST & \code{/catalog/educational-resources/:id/retry} & 86 & Active & ADMIN \\
+DELETE & \code{/catalog/educational-resources/:id} & 91 & Active & ADMIN \\
+\bottomrule\end{longtable}
+\src{backend/services/catalog-course-service/src/index.ts}
+\begin{longtable}{@{}l L{.48\linewidth}r l l@{}}
+\toprule Verbe & Chemin & Ligne & État & Rôle\\\midrule\endhead
+GET & \code{/internal/activity-events} & 18 & Active & — \\
+GET & \code{/catalog/resources} & 25 & Active & — \\
+GET & \code{/catalog/subjects} & 33 & 501 & — \\
+GET & \code{/catalog/chapters/:id} & 35 & 501 & — \\
+GET & \code{/catalog/lessons/:id} & 36 & 501 & — \\
+GET & \code{/catalog/lessons/:id/exercises} & 37 & 501 & — \\
+GET & \code{/catalog/exercises/:id} & 38 & 501 & — \\
+GET & \code{/catalog/books} & 39 & 501 & — \\
+GET & \code{/catalog/books/:id} & 40 & 501 & — \\
+POST & \code{/catalog/:entity} & 43 & 501 & ADMIN \\
+PATCH & \code{/catalog/:entity/:id} & 44 & 501 & ADMIN \\
+DELETE & \code{/catalog/:entity/:id} & 45 & 501 & ADMIN \\
+\bottomrule\end{longtable}
+\src{backend/services/catalog-course-service/src/published-courses.ts}
+\begin{longtable}{@{}l L{.48\linewidth}r l l@{}}
+\toprule Verbe & Chemin & Ligne & État & Rôle\\\midrule\endhead
+GET & \code{/catalog/chapters} & 22 & Active & — \\
+POST & \code{/catalog/exercises/:id/attempts} & 78 & Active & STUDENT \\
+\bottomrule\end{longtable}
+\section{exam}
+\src{backend/services/exam-submission-service/src/index.ts}
+\begin{longtable}{@{}l L{.48\linewidth}r l l@{}}
+\toprule Verbe & Chemin & Ligne & État & Rôle\\\midrule\endhead
+GET & \code{/internal/activity-events} & 13 & Active & — \\
+GET & \code{/exams} & 19 & 501 & — \\
+GET & \code{/exams/:id} & 20 & 501 & — \\
+POST & \code{/exams/:id/sessions} & 21 & 501 & — \\
+POST & \code{/exams/sessions/:sessionId/submit} & 22 & 501 & — \\
+PATCH & \code{/exams/submissions/:id} & 23 & 501 & — \\
+GET & \code{/exams/submissions/mine} & 24 & 501 & — \\
+POST & \code{/exams} & 26 & 501 & ADMIN \\
+PATCH & \code{/exams/:id} & 27 & 501 & ADMIN \\
+\bottomrule\end{longtable}
+\src{backend/services/exam-submission-service/src/study-work.routes.ts}
+\begin{longtable}{@{}l L{.48\linewidth}r l l@{}}
+\toprule Verbe & Chemin & Ligne & État & Rôle\\\midrule\endhead
+GET & \code{/exams/study-work} & 13 & Active & — \\
+GET & \code{/exams/study-work/photo} & 22 & Active & — \\
+PUT & \code{/exams/study-work} & 28 & Active & — \\
+\bottomrule\end{longtable}
+\src{backend/services/exam-submission-service/src/workspace/routes.ts}
+\begin{longtable}{@{}l L{.48\linewidth}r l l@{}}
+\toprule Verbe & Chemin & Ligne & État & Rôle\\\midrule\endhead
+GET & \code{/exams/workspace/folders} & 25 & Active & STUDENT \\
+POST & \code{/exams/workspace/folders} & 28 & Active & STUDENT \\
+PATCH & \code{/exams/workspace/folders/:id} & 31 & Active & STUDENT \\
+GET & \code{/exams/workspace/folders/:id} & 34 & Active & STUDENT \\
+DELETE & \code{/exams/workspace/folders/:id} & 37 & Active & STUDENT \\
+GET & \code{/exams/workspace/documents} & 41 & Active & STUDENT \\
+POST & \code{/exams/workspace/documents} & 44 & Active & STUDENT \\
+POST & \code{/exams/workspace/documents/pochette-pdf} & 47 & Active & STUDENT \\
+GET & \code{/exams/workspace/documents/:id} & 53 & Active & STUDENT \\
+PATCH & \code{/exams/workspace/documents/:id} & 56 & Active & STUDENT \\
+GET & \code{/exams/workspace/recognition} & 59 & Active & STUDENT \\
+POST & \code{/exams/workspace/recognition/photo} & 65 & Active & STUDENT \\
+PUT & \code{/exams/workspace/documents/:id/scan} & 87 & Active & STUDENT \\
+POST & \code{/exams/workspace/documents/:id/scan} & 92 & Active & STUDENT \\
+DELETE & \code{/exams/workspace/documents/:id/scan} & 103 & Active & STUDENT \\
+PUT & \code{/exams/workspace/documents/:id/source} & 108 & Active & STUDENT \\
+GET & \code{/exams/workspace/documents/:id/source/:order} & 113 & Active & STUDENT \\
+GET & \code{/exams/workspace/documents/:id/pages/:page} & 117 & Active & STUDENT \\
+POST & \code{/exams/workspace/documents/:id/processing} & 121 & Active & STUDENT \\
+GET & \code{/exams/workspace/documents/:id/versions/:number} & 129 & Active & STUDENT \\
+GET & \code{/exams/workspace/documents/:id/versions/:number/regions} & 132 & Active & STUDENT \\
+POST & \code{/exams/workspace/documents/:id/versions} & 136 & Active & STUDENT \\
+POST & \code{/exams/workspace/documents/:id/problems} & 139 & Active & STUDENT \\
+POST & \code{/exams/workspace/documents/:id/exports} & 143 & Active & STUDENT \\
+GET & \code{/exams/workspace/documents/:id/exports/:format} & 146 & Active & STUDENT \\
+\bottomrule\end{longtable}
+\section{analytics}
+\src{backend/services/analytics-streak-service/src/index.ts}
+\begin{longtable}{@{}l L{.48\linewidth}r l l@{}}
+\toprule Verbe & Chemin & Ligne & État & Rôle\\\midrule\endhead
+POST & \code{/analytics/activities} & 18 & Active & STUDENT \\
+GET & \code{/analytics/me/streak} & 22 & Active & — \\
+GET & \code{/analytics/me/heatmap} & 25 & Active & — \\
+GET & \code{/analytics/me/subjects} & 30 & Active & — \\
+GET & \code{/analytics/me/summary} & 33 & Active & — \\
+\bottomrule\end{longtable}
+\section{contact}
+\src{backend/services/admin-contact-service/src/tickets.ts}
+\begin{longtable}{@{}l L{.48\linewidth}r l l@{}}
+\toprule Verbe & Chemin & Ligne & État & Rôle\\\midrule\endhead
+POST & \code{/contact/tickets} & 21 & Active & STUDENT \\
+GET & \code{/contact/tickets/mine} & 25 & Active & — \\
+GET & \code{/contact/admin/tickets} & 25 & Active & ADMIN \\
+GET & \code{/contact/admin/tickets/statistics} & 28 & Active & ADMIN \\
+GET & \code{/contact/tickets/:id} & 33 & Active & — \\
+GET & \code{/contact/admin/tickets/:id} & 33 & Active & ADMIN \\
+GET & \code{/contact/tickets/:id/messages} & 37 & Active & — \\
+GET & \code{/contact/admin/tickets/:id/messages} & 37 & Active & ADMIN \\
+POST & \code{/contact/tickets/:id/messages} & 43 & Active & — \\
+POST & \code{/contact/admin/tickets/:id/messages} & 43 & Active & ADMIN \\
+PATCH & \code{/contact/tickets/:id/read} & 48 & Active & — \\
+PATCH & \code{/contact/admin/tickets/:id/read} & 48 & Active & ADMIN \\
+PATCH & \code{/contact/admin/tickets/:id/status} & 54 & Active & ADMIN \\
+GET & \code{/contact/notifications} & 59 & Active & — \\
+PATCH & \code{/contact/notifications/:id/read} & 62 & Active & — \\
+\bottomrule\end{longtable}
+\section{qcm}
+\src{backend/services/adaptive-qcm-service/src/index.ts}
+\begin{longtable}{@{}l L{.48\linewidth}r l l@{}}
+\toprule Verbe & Chemin & Ligne & État & Rôle\\\midrule\endhead
+POST & \code{/qcm/sessions} & 11 & 501 & — \\
+POST & \code{/qcm/sessions/:id/answers} & 12 & 501 & — \\
+POST & \code{/qcm/sessions/:id/finish} & 13 & 501 & — \\
+GET & \code{/qcm/flash} & 14 & 501 & — \\
+GET & \code{/qcm/mastery} & 15 & 501 & — \\
+POST & \code{/qcm/questions} & 17 & 501 & ADMIN \\
+PATCH & \code{/qcm/questions/:id} & 18 & 501 & ADMIN \\
+\bottomrule\end{longtable}

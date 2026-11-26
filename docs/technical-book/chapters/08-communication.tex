@@ -1,0 +1,23 @@
+\chapter{Communication interservices}
+\label{ch:comms}
+\begin{lookup}
+Next vers Gateway & HTTP avec JSON ou flux selon la route, cookie consommé au BFF et Bearer injecté. Le helper impose 10 s par défaut et compose le signal d’annulation. Certaines routes augmentent ce délai. Les erreurs des proxys BFF peuvent être reformulées.\\
+Gateway vers Auth & \code{POST /internal/access}, JSON avec ID, rôle et version. Secret interne, délai 2,5 s. 204 autorise la suite, 400/401 deviennent une session révoquée, les autres échecs deviennent 503.\\
+Gateway vers domaines & Proxy HTTP statique. Chemin sans \code{/api}, contexte de l’utilisateur injecté. Le code de proxy n’instancie pas une boucle de retry ni un délai route par route.\\
+Gateway vers services / Redis & Sondes \code{/ready} protégées et quota de santé Redis. Le cache amortit la charge. Redis utilise un client dédié avec délai et commandes non rejouées hors connexion.\\
+Analytics vers Catalogue/Examen & Deux GET \code{/internal/activity-events?userId=...}. Secret interne, redirection refusée, délai 1,5 s. Les JSON sont validés avant fusion.\\
+API Examen vers worker & Les jobs sont des lignes PostgreSQL. L’API les enregistre et le worker interroge la file, réclame un job puis le traite. Les signaux du moteur transitent par stdin/stdout/stderr ou un sous-processus Python local.\\
+Catalogue vers conversion & CLI Docker déclenchée par le service, fichier d’entrée monté en lecture seule, PDF vérifié puis écrit dans le stockage de ressources.\\
+Fondation NestJS & Gateway Nest vers une destination de santé connue, avec GET HTTP et délai 3 s. Les autres conteneurs sont provisionnés par Compose.\\
+\end{lookup}
+
+\diagram{sequences/analytics}{Lecture des faits métier et du journal d’engagement}{analytics}
+Pour un tableau de bord, Analytics initie les deux requêtes producteurs et sa lecture locale en parallèle. Une indisponibilité de source retourne 503, sans effacer les faits des producteurs. Une demande ultérieure recalcule depuis leurs états persistés. Le flux ne déplace pas un message entre bases et ne marque pas un événement comme consommé. Il n’y a ni broker actif ni Transactional Outbox dans ce parcours.
+
+\section{Délai, retry et sémantique}
+Un timeout borne la durée d’attente du client. À cet instant le serveur a parfois déjà écrit. Les retries doivent donc s’appuyer sur un invariant côté destination. Le Catalogue déduplique l’UUID de la tentative. Examen conserve une seule copie par clé métier. Pour le worker, un bail expiré autorise la reprise. Le client Redis ne rejoue pas une commande dont le résultat est incertain.
+
+\src{backend/gateway/src/authenticate.ts}
+\src{backend/services/analytics-streak-service/src/activity-sources.ts}
+\src{frontend/lib/server-auth.ts}
+\src{backend/services/exam-submission-service/src/workspace/processor.ts}

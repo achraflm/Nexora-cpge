@@ -1,0 +1,30 @@
+\chapter{Authentification et sécurité}
+\label{ch:auth-lifecycle}
+\section{Connexion et inscription}
+Les pages de connexion et d’inscription transmettent les données à \code{/api/auth/[action]} de Next. Le handler vérifie l’origine attendue et relaie la demande. Le Gateway applique le quota d’identifiants. Zod vérifie les corps côté Auth. Lors de l’inscription, le compte, le profil étudiant et le refresh sont écrits en transaction. À la connexion, bcrypt compare le mot de passe au hash, ou à un hash factice pour un compte introuvable. Le coût configuré est de 12. Le compte désactivé ne reçoit pas de jetons. L’application n’introduit pas d’étape de validation d’e-mail dans ce parcours.
+\diagram{sequences/login}{Connexion réussie et remise de la session au navigateur}{login}
+Le BFF conserve le refresh dans un cookie \code{HttpOnly}, \code{SameSite=Lax}, avec \code{Secure} et préfixe \code{__Host-} en production. Le navigateur reçoit un profil public, et le BFF utilise l’access token dans ses appels serveur. L’option navigateur \code{rememberMe} peut fixer une durée de cookie, indépendamment de l’expiration côté serveur.
+
+\section{Ce que représente chaque jeton}
+Un JWT signé comprend en-tête, payload et signature. Le payload est encodé, donc visible par son détenteur. L’intégrité découle de la signature. \code{sub} est l’ID utilisateur, \code{role} son rôle et \code{sessionVersion} sa version de sécurité. Le code fixe l’émetteur et l’audience et configure l’expiration. La durée d’accès par défaut est de 15 minutes.
+\sample{jwt}
+Le refresh, par défaut valable 30 jours, est une valeur aléatoire opaque de 48 octets. PostgreSQL conserve seulement son SHA-256. bcrypt est utilisé pour un secret choisi par un humain, SHA-256 pour retrouver l’empreinte d’un secret généré avec forte entropie. La signature de l’access et le hash du refresh répondent donc à des contraintes différentes.
+
+\section{Lecture de session et autorisation}
+\diagram{sequences/session}{Deux contrôles de session sur le chemin BFF}{session}
+\code{getSession} lit le cookie pendant un rendu serveur ou un route handler. \code{/auth/session} contrôle le refresh et émet un access token, sans rotation. \code{React.cache} évite la répétition dans le même rendu serveur. Une requête métier privée arrive ensuite au Gateway, qui vérifie signature, algorithme, émetteur et audience puis contrôle l’état du compte auprès d’Auth. Le service utilise \code{requireUser} pour son rôle et ses requêtes filtrent les ressources personnelles.
+
+L’authentification répond « quel compte est identifié ? ». Une demande sans jeton sur un chemin privé donne 401. L’autorisation répond « quel droit a ce compte ? ». Un étudiant authentifié sur une route administrative reçoit 403. Une ressource personnelle d’un autre propriétaire peut être traitée comme introuvable par le domaine. Ces contrôles s’ajoutent au contrôle de provenance interne et aux limites de corps.
+
+\section{Rotation, sortie et invalidation}
+\code{POST /auth/refresh} retrouve l’empreinte, vérifie la version, l’état et l’expiration, puis essaie de consommer la ligne active. Une autre demande ne peut pas consommer la même ligne dans la transaction. Si la consultation initiale retrouve un refresh déjà révoqué, le service révoque aussi les refresh actifs de la même version pour ce compte.
+\sample{auth-refresh}
+Logout révoque le refresh présenté. Un access token déjà émis expire selon sa durée normale tant que le compte et sa version répondent à \code{/internal/access}. Le changement de mot de passe et la désactivation touchent la version du compte et révoquent les refresh actifs. Cette distinction détermine quels accès déjà distribués deviennent immédiatement invalides.
+
+\section{Frontières de sécurité}
+\code{INTERNAL_SECRET} est une authentification partagée entre les composants qui s’appellent. La vérification de rôle et de propriété reste dans le service. Les réponses privées sont généralement servies sans cache. Les écritures du BFF vérifient l’origine, et les pipelines documentaires bornent les fichiers. En exploitation, le secret partagé rend l’isolement réseau important. Un rapport de sécurité ciblé peut vérifier la normalisation des erreurs, les politiques de secrets et la couverture des opérations administratives.
+
+\src{frontend/app/api/auth/[action]/route.ts}
+\src{frontend/lib/server-auth.ts}
+\src{backend/gateway/src/authenticate.ts}
+\src{backend/packages/common/src/auth-context.ts}

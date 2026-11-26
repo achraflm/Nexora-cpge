@@ -1,0 +1,6 @@
+torch==2.9.1
+transformers==4.57.3
+accelerate==1.12.0
+peft==0.18.0
+numpy==1.26.4
+pillow==11.3.0

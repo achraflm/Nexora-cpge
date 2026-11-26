@@ -1,0 +1,259 @@
+{
+  "schema_version": 1,
+  "pages": [
+    {
+      "document_id": "page-crohme-1",
+      "writer_id": "crohme-and-rimes-evaluation-group",
+      "split": "test",
+      "page": 1,
+      "document_type": "PROBLEM",
+      "source": "Locally composed page. Handwriting from CROHME trace renders and, on page 1, a published RIMES example.",
+      "rights": "Local research evaluation. Images withheld from repository. See DATASET_STRATEGY.md.",
+      "image": "page-crohme-1.png",
+      "width": 1500,
+      "height": 1500,
+      "regions": [
+        {
+          "id": "title",
+          "kind": "TITLE",
+          "bbox": [
+            297,
+            52,
+            1182,
+            66
+          ],
+          "text": "Exercices de physique et de mathématiques",
+          "reading_order": 1
+        },
+        {
+          "id": "left-question",
+          "kind": "QUESTION",
+          "bbox": [
+            51,
+            230,
+            514,
+            49
+          ],
+          "text": "Question 1 : racine carrée",
+          "reading_order": 2
+        },
+        {
+          "id": "27_em_120",
+          "kind": "EQUATION",
+          "bbox": [
+            79,
+            352,
+            218,
+            201
+          ],
+          "latex": "\\sqrt{15}",
+          "handwritten": true,
+          "reading_order": 3
+        },
+        {
+          "id": "french-line",
+          "kind": "TEXT",
+          "bbox": [
+            70,
+            609,
+            565,
+            42
+          ],
+          "text": "Par la prÃ©sente je vous fais part de ma",
+          "handwritten": true,
+          "reading_order": 4
+        },
+        {
+          "id": "table",
+          "kind": "TABLE",
+          "bbox": [
+            74,
+            939,
+            514,
+            224
+          ],
+          "text": "x | y | z\n1 | 2 | 3\n4 | 5 | 6",
+          "reading_order": 5
+        },
+        {
+          "id": "right-question",
+          "kind": "QUESTION",
+          "bbox": [
+            808,
+            251,
+            517,
+            50
+          ],
+          "text": "Question 2 : trigonométrie",
+          "reading_order": 6
+        },
+        {
+          "id": "31_em_188",
+          "kind": "EQUATION",
+          "bbox": [
+            838,
+            396,
+            410,
+            98
+          ],
+          "latex": "\\tan a=\\frac{\\sin a}{\\cos a}",
+          "handwritten": true,
+          "reading_order": 7
+        },
+        {
+          "id": "28_em_130",
+          "kind": "EQUATION",
+          "bbox": [
+            818,
+            705,
+            419,
+            83
+          ],
+          "latex": "\\log x+\\log y=\\log xy",
+          "handwritten": true,
+          "reading_order": 8
+        },
+        {
+          "id": "triangle",
+          "kind": "FIGURE",
+          "bbox": [
+            904,
+            899,
+            305,
+            246
+          ],
+          "reading_order": 9
+        },
+        {
+          "id": "conclusion",
+          "kind": "TEXT",
+          "bbox": [
+            146,
+            1373,
+            1179,
+            55
+          ],
+          "text": "Conclusion : comparaison des calculs et des mesures",
+          "reading_order": 10
+        }
+      ]
+    },
+    {
+      "document_id": "page-crohme-2",
+      "writer_id": "crohme-and-rimes-evaluation-group",
+      "split": "test",
+      "page": 1,
+      "document_type": "PROBLEM",
+      "source": "Locally composed page. Handwriting from CROHME trace renders and, on page 1, a published RIMES example.",
+      "rights": "Local research evaluation. Images withheld from repository. See DATASET_STRATEGY.md.",
+      "image": "page-crohme-2.png",
+      "width": 1180,
+      "height": 1050,
+      "regions": [
+        {
+          "id": "question",
+          "kind": "QUESTION",
+          "bbox": [
+            73,
+            101,
+            408,
+            47
+          ],
+          "text": "Question 3 : fonction",
+          "reading_order": 1
+        },
+        {
+          "id": "26_em_81",
+          "kind": "EQUATION",
+          "bbox": [
+            128,
+            339,
+            584,
+            115
+          ],
+          "latex": "-2x+\\sin(2x+2)-2",
+          "handwritten": true,
+          "reading_order": 2
+        },
+        {
+          "id": "27_em_121",
+          "kind": "EQUATION",
+          "bbox": [
+            128,
+            669,
+            634,
+            96
+          ],
+          "latex": "1-z+z^{2}-z^{3}+z^{4}-z^{5}+\\ldots",
+          "handwritten": true,
+          "reading_order": 3
+        }
+      ]
+    },
+    {
+      "document_id": "page-multi-model",
+      "writer_id": "crohme-and-rimes-evaluation-group",
+      "split": "test",
+      "page": 1,
+      "document_type": "PROBLEM",
+      "source": "Locally composed page. Handwriting from CROHME trace renders and, on page 1, a published RIMES example.",
+      "rights": "Local research evaluation. Images withheld from repository. See DATASET_STRATEGY.md.",
+      "image": "page-multi-model.png",
+      "width": 1200,
+      "height": 1350,
+      "regions": [
+        {
+          "id": "title",
+          "kind": "TITLE",
+          "bbox": [
+            80,
+            46,
+            354,
+            44
+          ],
+          "text": "Exercices de calcul",
+          "reading_order": 1
+        },
+        {
+          "id": "27_em_114",
+          "kind": "EQUATION",
+          "bbox": [
+            116,
+            199,
+            362,
+            222
+          ],
+          "latex": "\\int\\sin 2\\theta d\\theta",
+          "handwritten": true,
+          "reading_order": 2
+        },
+        {
+          "id": "28_em_142",
+          "kind": "EQUATION",
+          "bbox": [
+            144,
+            566,
+            393,
+            196
+          ],
+          "latex": "\\frac{44467}{38973}",
+          "handwritten": true,
+          "reading_order": 3
+        },
+        {
+          "id": "31_em_175",
+          "kind": "EQUATION",
+          "bbox": [
+            143,
+            963,
+            595,
+            189
+          ],
+          "latex": "\\lim_{x\\to c}f(x)=f(c)",
+          "handwritten": true,
+          "reading_order": 4
+        }
+      ]
+    }
+  ]
+}

@@ -17,6 +17,19 @@ services:
     ports:
       - "127.0.0.1:6379:6379"
 
+  ocr-engine:
+    build:
+      context: ./document-processor
+      dockerfile: Dockerfile.ocr
+    image: nexora-ocr:cpu
+    restart: unless-stopped
+    environment:
+      NEXORA_ORT_SPINNING: "1"
+    ports:
+      - "127.0.0.1:4008:4008"
+    volumes:
+      - ./.nexora-vision/cv-models:/models:ro
+
   minio:
     image: minio/minio:latest
     command: server /data --console-address ":9001"

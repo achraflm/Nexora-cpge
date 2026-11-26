@@ -98,9 +98,4 @@ Quand une somme ou une suite est en jeu, écrire le premier rang, isoler le nouv
       ],
     },
   ],
-  quiz: [
-    { question: latex`Quand $P\Rightarrow Q$ est-elle fausse ?`, answers: ['Hypothèse vraie et conclusion fausse', 'Hypothèse fausse et conclusion vraie', 'Hypothèse et conclusion fausses'], correct: 0, explanation: 'Pour réfuter l’implication, il faut respecter l’hypothèse et invalider la conclusion.' },
-    { question: latex`Quelle est la négation de $\forall x\in E,\exists y\in F,\ R(x,y)$ ?`, answers: [latex`$\forall x,\forall y,\neg R(x,y)$`, latex`$\exists x,\forall y,\neg R(x,y)$`, latex`$\exists y,\forall x,\neg R(x,y)$`], correct: 1, explanation: 'Échanger chaque quantificateur avec son dual tout en gardant l’ordre.' },
-    { question: 'La récurrence utilise les deux rangs précédents. Que faut-il dans l’initialisation ?', answers: ['Deux rangs consécutifs', 'Uniquement un rang choisi au hasard', 'Aucun rang'], correct: 0, explanation: 'Il faut assez de valeurs de départ pour enclencher la règle au premier rang où elle s’applique.' },
-  ],
 }

@@ -1,8 +1,9 @@
 import { z } from 'zod'
 import { prisma } from './db'
 import { localDate, updateStreak } from './streak'
+import { activitySubject } from '@cnc/common'
 
-const subjectCode = z.enum(['MATH', 'PHYS', 'SI', 'INFO', 'LANG'])
+const subjectCode = activitySubject
 const itemId = z.string().trim().min(1).max(512)
 const eventId = z.uuid()
 const documentFields = { documentId: itemId, title: z.string().trim().min(1).max(500) }
@@ -16,9 +17,6 @@ const documentInput = z.discriminatedUnion('section', [
 export const activityInput = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('document_opened'), eventId, subjectCode, document: documentInput }),
   z.strictObject({ type: z.literal('study_minute'), eventId, subjectCode }),
-  z.strictObject({ type: z.literal('exercise_solved'), itemId, subjectCode }),
-  z.strictObject({ type: z.literal('copy_submitted'), itemId, subjectCode }),
-  z.strictObject({ type: z.literal('qcm_completed'), eventId, subjectCode }),
 ])
 
 export async function recordActivity(userId: string, activity: z.infer<typeof activityInput>) {
@@ -28,9 +26,7 @@ export async function recordActivity(userId: string, activity: z.infer<typeof ac
     const now = new Date()
     const today = localDate(now)
     const activityDate = new Date(`${today}T00:00:00Z`)
-    const key = 'eventId' in activity
-      ? `${activity.type}:${activity.eventId}`
-      : `${activity.type}:${today}:${activity.itemId}`
+    const key = `${activity.type}:${activity.eventId}`
     const receipt = await tx.activityReceipt.createMany({ data: { userId, key }, skipDuplicates: true })
     if (receipt.count === 0) return
 
@@ -50,9 +46,6 @@ export async function recordActivity(userId: string, activity: z.infer<typeof ac
 
     const counters = {
       lessonsRead,
-      exercisesSolved: Number(activity.type === 'exercise_solved'),
-      problemsWritten: Number(activity.type === 'copy_submitted'),
-      qcmCompleted: Number(activity.type === 'qcm_completed'),
       studyMinutes: Number(activity.type === 'study_minute'),
     }
     const log = { userId, activityDate, subjectCode }
@@ -61,9 +54,6 @@ export async function recordActivity(userId: string, activity: z.infer<typeof ac
       create: { ...log, ...counters },
       update: {
         lessonsRead: { increment: counters.lessonsRead },
-        exercisesSolved: { increment: counters.exercisesSolved },
-        problemsWritten: { increment: counters.problemsWritten },
-        qcmCompleted: { increment: counters.qcmCompleted },
         studyMinutes: { increment: counters.studyMinutes },
       },
     })

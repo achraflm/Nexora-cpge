@@ -93,9 +93,4 @@ Dans un bilan, écrire successivement la formule du mesurande, les contributions
       ],
     },
   ],
-  quiz: [
-    { question: latex`Sous un modèle d’arrondi uniforme, quelle incertitude-type correspond à un pas $q$ ?`, answers: [latex`$q/\sqrt{12}$`, latex`$q$`, latex`$q\sqrt{12}$`], correct: 0, explanation: latex`La distribution uniforme a pour demi-largeur $q/2$.` },
-    { question: 'Que devient un décalage commun quand on soustrait deux mesures ?', answers: ['Il double toujours', 'Il s’annule', 'Il est divisé par le nombre de répétitions'], correct: 1, explanation: 'Le même terme additif apparaît avec des signes opposés dans la différence.' },
-    { question: 'Quelle information donne une courbure visible des résidus ?', answers: ['Le modèle linéaire peut être mal adapté', 'Toute incertitude est nulle', 'La pente est exactement connue'], correct: 0, explanation: 'Une organisation systématique des écarts indique un effet que la droite ne décrit pas.' },
-  ],
 }

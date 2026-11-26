@@ -7,6 +7,14 @@ export type PochetteAttachment = {
   file: File
   kind: 'pdf' | 'image'
   transcription?: LatexTranscription
+  workspaceDocumentId?: string
+  workspaceSourcePending?: boolean
+}
+
+export type PochetteScan = Pick<PochetteAttachment, 'id' | 'userId' | 'pageId'> & {
+  kind: 'scan'
+  name: string
+  confirmed?: boolean
 }
 
 let opening: Promise<IDBDatabase> | undefined
@@ -54,11 +62,21 @@ export function savePochetteWorkspace(userId: string, workspace: unknown) {
   return write('workspaces', workspace, userId)
 }
 
-export async function loadPochetteAttachments(userId: string, pageId: string): Promise<PochetteAttachment[]> {
+export async function loadPochetteAttachments(userId: string, pageId: string): Promise<(PochetteAttachment | PochetteScan)[]> {
   const db = await database()
   return read(db.transaction('attachments').objectStore('attachments').index('page').getAll([userId, pageId]))
 }
 
-export function savePochetteAttachment(attachment: PochetteAttachment) {
+export function savePochetteAttachment(attachment: PochetteAttachment | PochetteScan) {
   return write('attachments', attachment)
+}
+
+export async function removePochetteScan(id: string) {
+  const db = await database()
+  const transaction = db.transaction('attachments', 'readwrite')
+  return new Promise<void>((resolve, reject) => {
+    transaction.oncomplete = () => resolve()
+    transaction.onabort = () => reject(transaction.error)
+    transaction.objectStore('attachments').delete(id)
+  })
 }

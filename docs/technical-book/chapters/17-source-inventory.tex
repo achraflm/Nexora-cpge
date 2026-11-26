@@ -1,0 +1,81 @@
+\chapter{Inventaire des migrations, tests et réglages}
+\section{Migrations Express en ordre lexical}
+Chaque série est autonome. Les fichiers SQL voisins des schémas sont des références historiques, sauf indication contraire dans les commandes actives.
+\subsection*{auth}
+\src{backend/services/auth-user-service/prisma/migrations/0_baseline/migration.sql}4 créations de tables, 3 créations d’index explicites et 3 déclarations de clés étrangères.
+
+\src{backend/services/auth-user-service/prisma/account-management.sql}
+\subsection*{catalog}
+\src{backend/services/catalog-course-service/prisma/migrations/0_baseline/migration.sql}12 créations de tables, 12 créations d’index explicites et 10 déclarations de clés étrangères.
+
+\src{backend/services/catalog-course-service/prisma/migrations/20261121010000_student_activity/migration.sql}1 créations de tables, 1 créations d’index explicites et 0 déclarations de clés étrangères.
+
+\src{backend/services/catalog-course-service/prisma/classical-library.sql}
+\src{backend/services/catalog-course-service/prisma/resource-constraints.sql}
+\subsection*{exam}
+\src{backend/services/exam-submission-service/prisma/migrations/0_baseline/migration.sql}10 créations de tables, 15 créations d’index explicites et 10 déclarations de clés étrangères.
+
+\src{backend/services/exam-submission-service/prisma/migrations/20261121010000_student_activity/migration.sql}1 créations de tables, 0 créations d’index explicites et 0 déclarations de clés étrangères.
+
+\src{backend/services/exam-submission-service/prisma/digital-workspace-other.sql}
+\src{backend/services/exam-submission-service/prisma/digital-workspace-recognition.sql}
+\src{backend/services/exam-submission-service/prisma/digital-workspace-scans.sql}
+\src{backend/services/exam-submission-service/prisma/digital-workspace.sql}
+\src{backend/services/exam-submission-service/prisma/study-work-scans.sql}
+\subsection*{analytics}
+\src{backend/services/analytics-streak-service/prisma/migrations/0_baseline/migration.sql}4 créations de tables, 2 créations d’index explicites et 0 déclarations de clés étrangères.
+
+\subsection*{contact}
+\src{backend/services/admin-contact-service/prisma/migrations/0_baseline/migration.sql}3 créations de tables, 4 créations d’index explicites et 2 déclarations de clés étrangères.
+
+\src{backend/services/admin-contact-service/prisma/migrations/20261121000100_ticket_thread_backfill/migration.sql}0 créations de tables, 0 créations d’index explicites et 0 déclarations de clés étrangères.
+
+\src{backend/services/admin-contact-service/prisma/ticket-threads.sql}
+\subsection*{qcm}
+\src{backend/services/adaptive-qcm-service/prisma/migrations/0_baseline/migration.sql}6 créations de tables, 3 créations d’index explicites et 3 déclarations de clés étrangères.
+
+\section{Suites repérées dans le dépôt}
+\subsection*{\code{backend/gateway/src}}
+\src{backend/gateway/src/health.test.ts}
+\src{backend/gateway/src/rate-limit.test.ts}
+\subsection*{\code{backend/services}}
+\src{backend/services/adaptive-qcm-service/src/adaptive-engine.test.ts}
+\src{backend/services/admin-contact-service/test/contact.integration.ts}
+\src{backend/services/analytics-streak-service/src/activity-events.test.ts}
+\src{backend/services/analytics-streak-service/src/dashboard-summary.test.ts}
+\src{backend/services/analytics-streak-service/src/streak.test.ts}
+\src{backend/services/auth-user-service/src/schemas.test.ts}
+\src{backend/services/catalog-course-service/test/classical-policy.test.ts}
+\src{backend/services/catalog-course-service/test/classical.integration.ts}
+\src{backend/services/catalog-course-service/test/external-resources.test.ts}
+\src{backend/services/catalog-course-service/test/resource-files.test.ts}
+\src{backend/services/exam-submission-service/src/study-work-input.test.ts}
+\src{backend/services/exam-submission-service/src/study-work.routes.test.ts}
+\src{backend/services/exam-submission-service/src/workspace/domain.test.ts}
+\src{backend/services/exam-submission-service/src/workspace/recognizers.test.ts}
+\src{backend/services/exam-submission-service/src/workspace/routes.test.ts}
+\src{backend/services/exam-submission-service/src/workspace/scans.integration.ts}
+\src{backend/services/exam-submission-service/src/workspace/scans.test.ts}
+\src{backend/services/exam-submission-service/src/workspace/workspace.integration.ts}
+\subsection*{\code{backend/document-processor/test}}
+\src{backend/document-processor/test/corpus_test.py}
+\src{backend/document-processor/test/cv_models_test.py}
+\src{backend/document-processor/test/cv_preprocess_test.py}
+\src{backend/document-processor/test/cv_regions_test.py}
+\src{backend/document-processor/test/evaluate_ocr_test.py}
+\src{backend/document-processor/test/processor.test.mjs}
+\subsection*{\code{frontend/tests}}
+\src{frontend/tests/api-request.test.mjs}
+\src{frontend/tests/pochette-flow.test.ts}
+\src{frontend/tests/pochette-navigation.test.ts}
+\src{frontend/tests/workspace-reader.test.tsx}
+\src{frontend/tests/workspace-upload.test.ts}
+\subsection*{\code{microservices/scripts}}
+\src{microservices/scripts/check.mjs}
+\section{Noms déclarés dans les fichiers d’exemple}
+\src{backend/.env.example}
+\code{AUTH_DATABASE_URL}, \code{CATALOG_DATABASE_URL}, \code{EXAM_DATABASE_URL}, \code{ANALYTICS_DATABASE_URL}, \code{CONTACT_DATABASE_URL}, \code{QCM_DATABASE_URL}, \code{REDIS_URL}, \code{RATE_LIMIT_NAMESPACE}, \code{RATE_LIMIT_REDIS_TIMEOUT_MS}, \code{GATEWAY_TRUSTED_PROXIES}, \code{JWT_ACCESS_SECRET}, \code{INTERNAL_SECRET}, \code{ACCESS_TOKEN_TTL}, \code{REFRESH_TOKEN_TTL_DAYS}, \code{CORS_ORIGIN}, \code{GATEWAY_PORT}, \code{AUTH_PORT}, \code{CATALOG_PORT}, \code{EXAM_PORT}, \code{ANALYTICS_PORT}, \code{CONTACT_PORT}, \code{QCM_PORT}, \code{DOCUMENT_WORKER_PORT}, \code{DOCUMENT_WORKER_URL}, \code{RESOURCE_STORAGE_ROOT}, \code{RESOURCE_CONVERTER_IMAGE}, \code{DOCUMENT_PROCESSOR_IMAGE}, \code{DOCUMENT_CV_PYTHON}, \code{DOCUMENT_CV_MODELS_DIR}, \code{DOCUMENT_CV_MAX_SIDE}, \code{DOCUMENT_CV_FORMULA_MODELS}, \code{DOCUMENT_CV_DEVICE}.
+\src{frontend/.env.example}
+\code{API_GATEWAY_URL}, \code{APP_ORIGIN}.
+\src{microservices/.env.example}
+\code{POSTGRES_PASSWORD}, \code{RABBITMQ_PASSWORD}, \code{MINIO_PASSWORD}.

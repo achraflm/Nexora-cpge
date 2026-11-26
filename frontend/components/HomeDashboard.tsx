@@ -1,5 +1,5 @@
 'use client'
-import { Zap, ArrowRight, Clock, PenTool, Sparkles, CheckCircle2, Award, Layers3, CalendarCheck, PenLine, Sigma } from 'lucide-react'
+import { Zap, ArrowRight, Clock, PenTool, CheckCircle2, Award, Layers3, CalendarCheck, PenLine, Sigma } from 'lucide-react'
 import { AchievementBadgesCard } from './AchievementBadgesCard'
 import { ActivityBar } from './ActivityBar'
 import { CpgeBadge } from './CpgeBadge'
@@ -9,7 +9,10 @@ import type { RecentDocument } from '@/lib/study-activity'
 export interface DashboardData {
   today: string
   year: number
-  totals: { studyMinutes: number; lessonsRead: number; exercisesSolved: number; problemsWritten: number; qcmCompleted: number }
+  totals: {
+    studyMinutes: number; lessonsRead: number; exercisesSolved: number; problemsWritten: number; qcmCompleted: number;
+    copiesSubmitted: number; tdSubmitted: number; concoursSubmitted: number; problemsCompleted: number;
+  }
   subjects: { code: string; name: string; studyMinutes: number; lessonsRead: number; exercisesSolved: number }[]
   streak: { current: number; longest: number }
   heatmap: { date: string; minutes: number }[]
@@ -107,7 +110,7 @@ function StatCard({ icon: Icon, label, value }: { icon: React.ComponentType<{ cl
 export function HomeDashboard({ user, data, onNavigate, onOpenDocument, onRetry }: {
   user: UserProfile
   data: DashboardData | null
-  onNavigate: (tab: 'cours' | 'annales' | 'problemes' | 'qcm') => void
+  onNavigate: (tab: 'cours' | 'annales' | 'problemes') => void
   onOpenDocument: (document: RecentDocument) => void
   onRetry: () => void
 }) {
@@ -140,6 +143,7 @@ export function HomeDashboard({ user, data, onNavigate, onOpenDocument, onRetry 
             {/* Glowing divider under header */}
             <div className="glowing-divider mb-6" />{!data && <p role="alert">Statistiques indisponibles. <button className="underline" onClick={onRetry}>Réessayer</button></p>}{user.email.endsWith("@example.test") && <p className="mb-4 text-sm text-blue-500">Compte de démonstration · activités fictives.</p>}
 
+            {data && <>
             {/* Top Row: Profile Card, Radar Chart, Achievements with Glowing Edges */}
             <div className="student-overview grid grid-cols-1 gap-6 xl:grid-cols-[1.1fr_1.45fr_1fr]">
               {/* Student Profile Card */}
@@ -271,8 +275,7 @@ export function HomeDashboard({ user, data, onNavigate, onOpenDocument, onRetry 
                 <SectionHeading title="Cette année" />
                 <div className="mt-5 grid grid-cols-2 gap-y-5">
                   <StatCard icon={Clock} label="Temps de révision" value={`${Math.floor((data?.totals.studyMinutes || 0)/60)} h ${(data?.totals.studyMinutes || 0)%60} min`} />
-                  <StatCard icon={PenTool} label="Copies rendues" value={String(data?.totals.problemsWritten || 0)} />
-                  <StatCard icon={Sparkles} label="QCM complétés" value={String(data?.totals.qcmCompleted || 0)} />
+                  <StatCard icon={PenTool} label="Copies rendues" value={String(data?.totals.copiesSubmitted || 0)} />
                   <StatCard icon={CheckCircle2} label="Exercices validés" value={String(data?.totals.exercisesSolved || 0)} />
                 </div>
                 <div className="mt-5 flex items-center gap-2 border-t border-[#e4eaf3] pt-3.5 text-xs text-[#71809A] dark:border-[#1b3152] dark:text-[#91a9c8]">
@@ -284,6 +287,7 @@ export function HomeDashboard({ user, data, onNavigate, onOpenDocument, onRetry 
               </section>
             </div>
             <div className="mt-6"><ActivityBar activity={data?.heatmap || []} today={data?.today} streak={data?.streak.current || 0} /></div>
+            </>}
           </div>
         </main>
 

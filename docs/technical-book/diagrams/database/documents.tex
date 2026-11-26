@@ -1,0 +1,15 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[block] (f) at (-5,1.5) {DigitalFolder};
+\node[block] (w) at (5,1.5) {StudyWork};
+\node[block] (d) at (0,0.1) {DigitalDocument};
+\node[block] (o) at (-5,-1.6) {DigitalOriginal};
+\node[block] (p) at (0,-1.6) {DigitalPage};
+\node[block] (v) at (5,-1.6) {DigitalVersion};
+\node[block] (j) at (0,-3.3) {DigitalJob};
+\draw[flow] (f) -- node[edge text,midway] {Dossier facultatif} (d);
+\draw[flow] (w) -- node[edge text,midway] {Copie facultative} (d);
+\draw[flow] (d) -- node[edge text,midway] {Ordre} (o);
+\draw[flow] (d) -- node[edge text,midway] {Page} (p);
+\draw[flow] (d) -- node[edge text,midway] {Version} (v);
+\draw[flow] (d.south east) |- node[edge text,midway] {Type unique} (j.east);
+\end{tikzpicture}

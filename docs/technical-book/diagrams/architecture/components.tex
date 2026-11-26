@@ -1,0 +1,15 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[block] (b) at (-5,1) {Navigateur};
+\node[block] (next) at (0,1) {Pages + BFF};
+\node[block] (g) at (5,1) {Gateway};
+\node[block] (q) at (0,-1) {Redis};
+\node[block] (s) at (5,-1) {Routeurs Express};
+\node[block] (pg) at (5,-3) {PostgreSQL};
+\node[block] (fs) at (0,-3) {Fichiers Catalogue};
+\draw[flow] (b) -- node[edge text,midway] {Même origine} (next);
+\draw[flow] (next) -- node[edge text,midway] {HTTP} (g);
+\draw[flow] (g) -- node[edge text,midway] {Lua} (q);
+\draw[flow] (g) -- node[edge text,midway] {HTTP} (s);
+\draw[flow] (s) -- node[edge text,midway] {Prisma} (pg);
+\draw[flow] (s) -- node[edge text,midway] {PDF et originaux} (fs);
+\end{tikzpicture}

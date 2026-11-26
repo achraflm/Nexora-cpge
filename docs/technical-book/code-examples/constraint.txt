@@ -1,0 +1,3 @@
+ALTER TABLE "educational_resources"
+    ADD CONSTRAINT "educational_resources_track_level_check"
+    CHECK (("track" = 'MPSI' AND "level" = 'SUP') OR ("track" = 'MP' AND "level" = 'SPE'));

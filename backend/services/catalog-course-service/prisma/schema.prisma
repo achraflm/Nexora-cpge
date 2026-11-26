@@ -99,6 +99,7 @@ enum ConversionStatus {
   FAILED
 }
 
+/// La migration PostgreSQL impose les couples MPSI/SUP et MP/SPE.
 model EducationalResource {
   id String @id @default(uuid()) @db.Uuid
   title String @db.VarChar(200)
@@ -181,6 +182,7 @@ model ClassicProblem {
   chapterId String? @db.Uuid
   chapter Chapter? @relation(fields: [chapterId], references: [id])
   level StudyLevel
+  /// La migration PostgreSQL impose aussi NOT NULL sur ce tableau.
   tracks String[]
   chapterLabel String
   difficulty String
@@ -272,10 +274,28 @@ model ExerciseAttempt {
   resolutionStatus ResolutionStatus
   timeSpentSec     Int
   attemptedAt      DateTime         @default(now())
+  requestId        String?          @db.Uuid
   exercise         Exercise         @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+  @@unique([userId, exerciseId, requestId])
   @@map("exercise_attempts")
+}
+
+enum StudentActivityType {
+  EXERCISE_RESOLVED
+  PROBLEM_COMPLETED
+}
+
+model StudentActivityEvent {
+  userId       String              @db.Uuid
+  type         StudentActivityType
+  resourceId   String              @db.Uuid
+  subjectCode  SubjectCode
+  occurredAt   DateTime
+
+  @@id([userId, type, resourceId])
+  @@map("student_activity_events")
 }
 
 /// Section Ouvrages de reference (CDC 2.4).

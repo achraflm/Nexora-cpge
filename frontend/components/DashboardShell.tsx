@@ -26,7 +26,6 @@ const navItems = [
   { id: 'cours' as const, label: 'Cours & Exercices' },
   { id: 'annales' as const, label: 'Annales' },
   { id: 'problemes' as const, label: 'Problèmes' },
-  { id: 'qcm' as const, label: 'QCM' },
   { id: 'contact' as const, label: 'Contact' },
 ]
 
@@ -41,7 +40,7 @@ export default function DashboardShell({ initialUser, dashboard }: { initialUser
   const [refresh, setRefresh] = useState(0)
   useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }) }, [activeTab])
 
-  // Courses, past exams and quizzes share this module. Warm it after the dashboard paints.
+  // Courses and past exams share this module. Warm it after the dashboard paints.
   useEffect(() => {
     if (!window.requestIdleCallback) return
     const warmCourses = () => { void loadCourses().catch(() => {}) }
@@ -80,7 +79,7 @@ export default function DashboardShell({ initialUser, dashboard }: { initialUser
       if (typeof window !== 'undefined') {
         const params = new URLSearchParams(window.location.search)
         const tabParam = params.get('tab') as StudentTabId | null
-        if (tabParam && ['dashboard', 'ressources', 'cours', 'annales', 'problemes', 'qcm', 'contact'].includes(tabParam)) {
+        if (tabParam && ['dashboard', 'ressources', 'cours', 'annales', 'problemes', 'contact'].includes(tabParam)) {
           setActiveTab(tabParam)
         } else {
           setActiveTab('dashboard')
@@ -105,11 +104,11 @@ export default function DashboardShell({ initialUser, dashboard }: { initialUser
       controller = request
       try {
         const response = await fetch('/api/analytics', { signal: request.signal, cache: 'no-store' })
-        if (response.ok) {
-          const next: DashboardData = await response.json()
-          if (!request.signal.aborted) setData(next)
-        }
-      } catch { /* Les dernières statistiques reçues restent affichées. */ }
+        const next: DashboardData | null = response.ok ? await response.json() : null
+        if (!request.signal.aborted) setData(next)
+      } catch {
+        if (!request.signal.aborted) setData(null)
+      }
     }
     const dateInCasablanca = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Casablanca', year: 'numeric', month: '2-digit', day: '2-digit' })
     let lastDay = dateInCasablanca.format(new Date())
@@ -149,7 +148,7 @@ export default function DashboardShell({ initialUser, dashboard }: { initialUser
 
       {activeTab === 'ressources' && <ResourceCatalog onReport={reportResource} initialDocument={initialDocument} />}
       {/* Tab: Cours & Exercices (Double Mode) */}
-      {(activeTab === 'cours' || activeTab === 'annales' || activeTab === 'qcm') && (
+      {(activeTab === 'cours' || activeTab === 'annales') && (
         <CourseExerciseQcmDoubleMode
           key={activeTab}
           hideNavbar

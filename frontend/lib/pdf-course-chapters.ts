@@ -1,5 +1,5 @@
-import resources from './catalog-sample.json'
-import { cpgeProgramme, programmeSources } from './cpge-programme'
+import resources from '../../shared/academic/catalog-sample.json'
+import { cpgeProgramme, programmeSources } from '../../shared/academic/cpge-programme'
 
 export type CourseDocument = Omit<(typeof resources)[number], 'localPdfUrl'> & { localPdfUrl: string | null }
 export interface PdfCourseChapter {

@@ -8,12 +8,13 @@ export const SESSION_COOKIE = process.env.NODE_ENV === 'production' ? '__Host-ne
 export const SESSION_COOKIE_OPTIONS = { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax' as const, path: '/' }
 const gatewayUrl = process.env.API_GATEWAY_URL || 'http://127.0.0.1:4000'
 
-export async function gateway(path: string, options: RequestInit = {}) {
+export async function gateway(path: string, options: RequestInit = {}, timeoutMs = 10_000) {
+  const timeout = AbortSignal.timeout(timeoutMs)
   return fetch(`${gatewayUrl}/api${path}`, {
     ...options,
     headers: { 'Content-Type': 'application/json', ...options.headers },
     cache: 'no-store',
-    signal: AbortSignal.timeout(10_000),
+    signal: options.signal ? AbortSignal.any([timeout, options.signal]) : timeout,
   })
 }
 

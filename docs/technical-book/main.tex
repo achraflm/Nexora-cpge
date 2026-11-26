@@ -1,0 +1,57 @@
+\documentclass[11pt,a4paper,oneside,openany]{book}
+\input{preamble}
+\begin{document}
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{24mm}
+{\large\color{Accent}\sffamily GUIDE D'INGÉNIERIE\par}
+\vspace{7mm}
+{\color{Accent}\rule{\textwidth}{1pt}}\par
+\vspace{9mm}
+{\Huge\bfseries\color{Navy} CNC Platform\par}
+\vspace{3mm}
+{\LARGE\color{Navy} Architecture et implémentation de Nexora\par}
+\vspace{12mm}
+{\large Du clic étudiant à la transaction PostgreSQL, puis au traitement des documents et à leur export.\par}
+\vfill
+\begin{tcolorbox}
+\textbf{Public visé}\quad Développeurs et étudiants en ingénierie disposant des bases de la programmation web.\par
+\textbf{Périmètre}\quad Application Next.js, backend Express, worker documentaire et fondation NestJS indépendante.\par
+\textbf{État du code}\quad 21 novembre 2026. Arbre de travail observé autour du commit \texttt{73f9f41}.
+\end{tcolorbox}
+\end{titlepage}
+\frontmatter
+\tableofcontents
+\listoffigures
+\mainmatter
+\part{Découvrir la plateforme}
+\include{chapters/01-introduction}
+\include{chapters/02-technologies}
+\part{Comprendre les frontières}
+\include{chapters/03-architecture}
+\include{chapters/04-microservices}
+\include{chapters/05-gateway}
+\part{Parcourir le backend}
+\include{microservices/auth}
+\include{microservices/catalog}
+\include{microservices/exam}
+\include{microservices/analytics}
+\include{microservices/contact}
+\include{microservices/qcm}
+\include{microservices/worker}
+\include{microservices/foundation}
+\part{Suivre les opérations de bout en bout}
+\include{chapters/06-authentication}
+\include{chapters/07-database}
+\include{chapters/08-communication}
+\include{chapters/09-frontend}
+\include{chapters/10-infrastructure}
+\include{chapters/11-workflows}
+\include{chapters/12-testing}
+\include{chapters/13-concepts}
+\include{chapters/14-limitations}
+\appendix
+\include{chapters/15-api-index}
+\include{chapters/16-data-dictionary}
+\include{chapters/17-source-inventory}
+\end{document}

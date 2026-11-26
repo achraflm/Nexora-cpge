@@ -1,0 +1,22 @@
+\chapter{Architecture système}
+\label{ch:architecture}
+\diagram{architecture/components}{Composants actifs et frontières de données}{components}
+
+Le navigateur appelle les routes du Backend for Frontend (BFF) Next.js sur la même origine. Next obtient son contexte de session auprès d’Auth via le Gateway et injecte un access token dans l’appel métier. Le Gateway vérifie le token, applique les quotas et transmet l’identité aux services par HTTP. Les services Express montent leurs routeurs et connectent leurs propres clients Prisma au PostgreSQL local. Le worker et l’API Examen partagent le domaine \code{exam} et coordonnent l’activité par les lignes de job.
+
+\diagram{architecture/services}{Communications entre services Express et worker}{services}
+
+Auth représente un couplage d’exécution transversal, puisqu’il répond au contrôle de session. Le catalogue et Examen fournissent leurs faits à Analytics. Le service Contact exploite la même identité propagée que les autres. Les enrichissements de comptes visibles dans le back-office Contact passent par une orchestration dans Next.js. Les lecteurs publics de fichiers statiques et PDF n’entrent pas tous dans ce chemin HTTP métier.
+
+\diagram{deployment/local}{Déploiement de développement observé}{deployment}
+
+Dans le backend utilisé, le Compose monte surtout l’infrastructure. Le serveur Next.js et le groupe \code{concurrently} sont lancés séparément. Les deux images de traitement ont un cycle de build dédié. La fondation NestJS possède un second Compose qui sait construire ses applications et utilise d’autres ports et volumes. Elle ne figure sur aucun trajet utilisateur de l’application principale.
+
+\diagram{sequences/request}{Ordre d’exécution d’une requête authentifiée}{request}
+La readiness et CORS sont montés avant les quotas et l’authentification. Sur un appel métier normal, le premier limiteur s’appuie sur l’IP, le second sur l’identité reconnue. L’authentification demande une réponse \code{204} à Auth. Le routeur cible contrôle ensuite le rôle et les règles du domaine.
+
+\src{frontend/lib/server-auth.ts}
+\src{backend/gateway/src/app.ts}
+\src{backend/gateway/src/routes.ts}
+\src{backend/compose.yaml}
+\src{microservices/compose.yaml}

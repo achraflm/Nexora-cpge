@@ -1,0 +1,15 @@
+\begin{tikzpicture}[x=1cm,y=.67cm]
+\node[block,minimum width=21mm] (p0) at (-6.3,0) {React};\draw[Accent!30,densely dashed] (p0.south) -- (-6.3,-9);
+\node[block,minimum width=21mm] (p1) at (-3.15,0) {Examen};\draw[Accent!30,densely dashed] (p1.south) -- (-3.15,-9);
+\node[block,minimum width=21mm] (p2) at (0,0) {PostgreSQL};\draw[Accent!30,densely dashed] (p2.south) -- (0,-9);
+\node[block,minimum width=21mm] (p3) at (3.15,0) {Worker};\draw[Accent!30,densely dashed] (p3.south) -- (3.15,-9);
+\node[block,minimum width=21mm] (p4) at (6.3,0) {Moteur};\draw[Accent!30,densely dashed] (p4.south) -- (6.3,-9);
+\draw[flow] (p0.center |- 0,-1) -- node[edge text,above] {Dépôt via BFF + Gateway} (p1.center |- 0,-1);
+\draw[flow] (p1.center |- 0,-2) -- node[edge text,above] {Originaux + job} (p2.center |- 0,-2);
+\draw[flow,dashed] (p1.center |- 0,-3) -- node[edge text,above] {Statut du traitement} (p0.center |- 0,-3);
+\draw[flow] (p3.center |- 0,-4) -- node[edge text,above] {Réclame un bail} (p2.center |- 0,-4);
+\draw[flow] (p3.center |- 0,-5) -- node[edge text,above] {Entrées bornées} (p4.center |- 0,-5);
+\draw[flow,dashed] (p4.center |- 0,-6) -- node[edge text,above] {Blocs + aperçus} (p3.center |- 0,-6);
+\draw[flow] (p3.center |- 0,-7) -- node[edge text,above] {Commit du brouillon} (p2.center |- 0,-7);
+\draw[flow] (p0.center |- 0,-8) -- node[edge text,above] {Relecture/validation} (p1.center |- 0,-8);
+\end{tikzpicture}

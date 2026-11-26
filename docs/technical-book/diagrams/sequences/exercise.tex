@@ -1,0 +1,15 @@
+\begin{tikzpicture}[x=1cm,y=.67cm]
+\node[block,minimum width=21mm] (p0) at (-6.3,0) {Composant};\draw[Accent!30,densely dashed] (p0.south) -- (-6.3,-9);
+\node[block,minimum width=21mm] (p1) at (-3.15,0) {BFF};\draw[Accent!30,densely dashed] (p1.south) -- (-3.15,-9);
+\node[block,minimum width=21mm] (p2) at (0,0) {Gateway};\draw[Accent!30,densely dashed] (p2.south) -- (0,-9);
+\node[block,minimum width=21mm] (p3) at (3.15,0) {Catalogue};\draw[Accent!30,densely dashed] (p3.south) -- (3.15,-9);
+\node[block,minimum width=21mm] (p4) at (6.3,0) {PostgreSQL};\draw[Accent!30,densely dashed] (p4.south) -- (6.3,-9);
+\draw[flow] (p0.center |- 0,-1) -- node[edge text,above] {Notation + UUID} (p1.center |- 0,-1);
+\draw[flow] (p1.center |- 0,-2) -- node[edge text,above] {POST attempts} (p2.center |- 0,-2);
+\draw[flow] (p2.center |- 0,-3) -- node[edge text,above] {Identité étudiant} (p3.center |- 0,-3);
+\draw[flow] (p3.center |- 0,-4) -- node[edge text,above] {Essai + fait si admissible} (p4.center |- 0,-4);
+\draw[flow,dashed] (p4.center |- 0,-5) -- node[edge text,above] {Commit} (p3.center |- 0,-5);
+\draw[flow,dashed] (p3.center |- 0,-6) -- node[edge text,above] {204} (p2.center |- 0,-6);
+\draw[flow,dashed] (p2.center |- 0,-7) -- node[edge text,above] {204} (p1.center |- 0,-7);
+\draw[flow,dashed] (p1.center |- 0,-8) -- node[edge text,above] {Confirme la notation} (p0.center |- 0,-8);
+\end{tikzpicture}

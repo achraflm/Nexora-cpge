@@ -1,0 +1,21 @@
+\chapter{Comprendre les microservices dans Nexora}
+\section{Frontières et propriété}
+Un service est ici un processus qui possède un contrat HTTP et une responsabilité métier. Le Catalogue décide qu’un exercice est éditorial et qu’une auto-évaluation peut être enregistrée. Analytics définit le calcul du streak et des totaux. Examen possède la copie et les versions scannées. Auth sait si le compte est actif. Le Gateway orchestre les préoccupations HTTP transversales.
+
+\begin{lookup}
+Déploiement indépendant & Chaque app Express a un workspace, un point d’entrée, un port et un client généré. Le déploiement séparé exige des contrats compatibles et une infrastructure qui expose les bonnes URL.\\
+Découverte & La configuration associe chaque service à son URL ou à un port local. La fondation Docker utilise des noms de service. Le code n’enregistre aucun service dans un annuaire dynamique.\\
+Données & Le backend Express sépare six schémas logiques sur l’instance PostgreSQL locale. Les références vers des utilisateurs ou des ressources d’un autre domaine sont des IDs, sans FK interschéma. La fondation provisionne six bases et rôles.\\
+Transactions & Les écritures par opération restent dans le domaine producteur. Un dépôt Examen et son événement partagent une transaction. Analytics lit ses sources séparément et n’offre pas de snapshot global cross-service.\\
+Isolation des pannes & La readiness tolère les pannes des domaines optionnels. Une panne d’Examen peut affecter le tableau de bord car Analytics a besoin de ses faits. Auth et Redis ont une portée transversale.\\
+\end{lookup}
+
+\section{Examiner une frontière}
+Supposons qu’un étudiant réessaie un dépôt après une réponse perdue. Le browser supporte plusieurs appels. La règle « une copie par utilisateur, type et référence » appartient à Examen. La base est le dernier arbitre de l’unicité. Un quota borne le trafic, mais n’établit pas que deux requêtes décrivent une même opération. Le modèle du service produit ce second invariant.
+
+\section{Tester où se trouve le couplage}
+Pour comprendre une panne, localiser d’abord le dernier composant qui répond. Un 401 du BFF oriente vers la session. Un 503 du Gateway peut signaler Auth, Redis ou le proxy. Un 503 Analytics peut venir d’une source métier. Les contrats de santé fournissent un autre angle de diagnostic. Les routes et leurs domaines sont indexés en annexe.
+
+\src{backend/gateway/src/routes.ts}
+\src{backend/packages/common/src/service-app.ts}
+\src{backend/services/analytics-streak-service/src/activity-sources.ts}

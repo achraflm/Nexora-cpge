@@ -1,0 +1,45 @@
+\chapter{Parcours métier de bout en bout}
+\label{ch:workflows}
+\section{S’inscrire puis retrouver son tableau de bord}
+\code{app/signup/page.tsx} recueille les renseignements, les soumet à la route d’authentification Next puis navigue vers le tableau de bord une fois le profil reçu. Le Gateway transmet à Auth. L’écriture atomique est décrite au chapitre Auth. Le composant serveur de la page principale récupère la session, puis le shell élève l’identité publique vers ses composants. Les statistiques font un autre trajet via \code{/api/analytics} vers \code{/api/analytics/me/summary}. Le tableau de bord combine le tableau annuel et les vues par matière avec les données du profil. Le passage à une page privée relit la session du cookie.
+
+\section{Ouvrir un TD et enregistrer une auto-évaluation}
+\diagram{sequences/exercise}{Validation d’une auto-évaluation et écriture conditionnelle du fait}{exercise}
+\begin{enumerate}[leftmargin=*]
+\item Dans Cours, l’étudiant choisit un chapitre, puis la partie TD. \code{GET /api/study} fournit les chapitres issus du backend. L’interface dispose aussi de ressources et contenus locaux selon le parcours.
+\item La carte peut révéler des indices et le corrigé localement. La notation seule envoie à \code{/api/study?exercise=...} un statut, un mode, l’option d’indice et un UUID. Le service n’enregistre aucun texte de réponse à cette étape.
+\item Le BFF transmet à \code{/api/catalog/exercises/:id/attempts}; le Gateway relaie au Catalogue. Le service lit l’exercice éditorial, écrit sa tentative et inscrit le fait si le statut y donne droit.
+\item Un succès renvoie 204. Le client peut actualiser l’auto-évaluation. Une relance identique ne crée pas un second essai. Un conflit est visible à l’enregistrement.
+\item Le prochain calcul Analytics sait si l’exercice a déjà été résolu. Réouvrir ou relire l’énoncé ne fait pas augmenter ce total.
+\end{enumerate}
+
+\section{Déposer un TD ou un problème personnel}
+\code{StudyWorkDeposit} propose le flux de copie ou de scan selon le contexte. Le flux d’écriture historique reste porté par \code{/api/study-work} et les helpers \code{study-work.ts} et \code{study-work-latex.ts}. Le BFF relaie la cible \code{kind/resourceId} et le corps. Le Gateway route vers Examen. Le service vérifie la cible et les octets puis conserve la copie et le premier fait admissible. Le GET personnel permet de rouvrir le texte ou de récupérer les informations de copie et de scan. Pour une copie issue d’un scan, la confirmation remplace l’upload brut comme seuil métier.
+
+Pour un problème classique, \code{ClassicalLibrary} peut ouvrir le PDF et changer les métadonnées de progression via son client \code{classical-library.ts}. \code{PUT /api/catalog/classical-problems/:id/progress} atteint la règle d’état du Catalogue. Le correctif ou signet de corrigé requiert une correction disponible. Un passage au statut de complétion crée un fait distinct d’un dépôt de copie.
+
+\section{Créer, numériser, réviser et exporter}
+\diagram{sequences/document}{Du dépôt à la première version éditable}{document}
+\begin{enumerate}[leftmargin=*]
+\item Le tableau de documents peut créer ou choisir un dossier, puis un document. L’API retourne l’identifiant et le navigateur charge sa page dédiée. Le serveur vérifie que le dossier appartient au propriétaire.
+\item \code{UploadSources} valide et ordonne les pièces. Le BFF contrôle le type multipart et la lecture bornée. Examen vérifie la signature et les limites, puis persiste les sources. Le travail de scan ou de numérisation est traçable dans la file.
+\item Le worker prend un bail, exécute la chaîne CV configurée, génère des blocs et aperçus, puis publie une version brouillon. L’interface suit l’état et présente les éléments à contrôler. Si le moteur manque, la demande peut rester impossible ou passer en échec selon l’étape.
+\item Le lecteur et l’éditeur montrent la page, la formule et les régions. \code{ReviewEditor} sérialise les modifications puis demande une sauvegarde ou une validation. Le serveur contrôle l’origine de version et l’autorisation. Dans un flux de scan académique, la confirmation peut lier la copie et son événement de soumission.
+\item L’export commande une opération PDF, LaTeX ou HTML sur le document validé. La page suit le job et affiche l’action de téléchargement disponible. L’API délivre un type et une disposition adaptés. Les figures restent liées à la source et peuvent être rendues par recadrage.
+\end{enumerate}
+
+\section{Annales, classiques et opérations d’administration}
+Le lecteur d’annales s’appuie sur les manifestes du frontend. \code{ConcoursPdfExamViewer} peut gérer chrono et accès au corrigé dans le simulateur local. Un véritable dépôt de référence utilise \code{StudyWork}. Les modèles \code{ExamSession} et \code{WrittenSubmission} correspondent aux routes réservées plutôt qu’à ce simulateur.
+
+Dans l’admin, \code{AdminBackOffice} ouvre les vues de comptes et ressources. Le BFF et les services contrôlent l’accès. Pour une ressource éditoriale à convertir, la création ou le remplacement écrit un état de conversion, l’image dédiée produit le PDF et la gestion expose l’état. Le service contrôle ensuite ce qui est publiable. La bibliothèque de classiques possède son propre workflow de revue et de révision.
+
+\section{Signaler une erreur et recevoir une réponse}
+Depuis la carte ou le lecteur, le formulaire de contact reçoit le contexte du document. Le BFF \code{/api/contact} relaie la création au Gateway et à Contact. Un ticket et son fil permettent de retrouver la demande. Une réponse administrative crée une notification en transaction. La liste et le fil utilisent leurs contrôles de rôle/visibilité. L’étudiant consulte ensuite la notification et le fil; l’API d’accusé de lecture actualise le périmètre correspondant.
+
+\diagram{sequences/contact}{Réponse administrative et récupération de la notification}{contact-workflow}
+
+\src{frontend/components/study/study-hooks.ts}
+\src{frontend/components/StudyWorkDeposit.tsx}
+\src{frontend/components/ConcoursPdfExamViewer.tsx}
+\src{frontend/components/digital-workspace/DocumentWorkspace.tsx}
+\src{frontend/components/AdminBackOffice.tsx}

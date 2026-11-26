@@ -1,7 +1,8 @@
 import type { LatexTranscription } from './image-to-latex'
+import { isStudyCorrectionUrl, studyWorkKinds, type StudyWorkCorrection, type StudyWorkTarget } from '../../shared/academic/study-work'
 
-export const studyWorkKinds = { td: 'TD', concours: 'Concours', probleme: 'Problème' } as const
-export type StudyWorkTarget = { kind: keyof typeof studyWorkKinds; resourceId: string }
+export { studyWorkKinds, type StudyWorkTarget, type StudyWorkCorrection }
+export type { StudyWorkDepositContext } from '../../shared/academic/study-work'
 
 export type StudyWorkFolder = StudyWorkTarget & {
   title: string | null
@@ -11,7 +12,15 @@ export type StudyWorkFolder = StudyWorkTarget & {
 }
 
 export type StudyWorkStatus = Exclude<LatexTranscription['status'], 'unreadable'>
-export type StudyWork = StudyWorkFolder & { latex: string; transcriptionStatus: StudyWorkStatus | null }
+export type StudyWork = StudyWorkFolder & {
+  latex: string; transcriptionStatus: StudyWorkStatus | null
+  scans?: { id: string; title: string }[]
+  correction?: StudyWorkCorrection | null
+}
+
+export function studyCorrectionLink(label: string, url?: string | null) {
+  return url && url.length <= 2000 && isStudyCorrectionUrl(url) ? [{ label: label.slice(0, 240), url }] : []
+}
 
 function workQuery({ kind, resourceId }: StudyWorkTarget) {
   return new URLSearchParams({ kind, resourceId }).toString()

@@ -1,7 +1,7 @@
-import katex from 'katex'
-import { chapterLatexSections } from './chapter-latex'
+import { chapterLatexSections } from '../../shared/academic/chapter-latex'
 import type { LatexTranscription } from './image-to-latex'
 import { workLatexBody } from './study-work'
+import { renderMathPreview } from './katex-preview'
 
 type Part = { text: string } | { html: string; display: boolean } | { error: true }
 type Section = { title: Part[]; content: Part[] }
@@ -81,7 +81,8 @@ export function compileStudyWork(latex: string): CompiledStudyWork {
       try {
         const expression = (match[2] ?? match[4]).trim()
         if (!expression) throw new Error('Empty expression')
-        const html = katex.renderToString(expression, { displayMode: display, throwOnError: true, strict: 'ignore', trust: false, maxSize: 24 })
+        const { html, invalid } = renderMathPreview(expression, display)
+        if (invalid) throw new Error('Invalid expression')
         hasContent = true
         parts.push({ html, display })
       } catch {

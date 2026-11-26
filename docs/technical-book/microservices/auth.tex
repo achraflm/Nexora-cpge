@@ -1,0 +1,27 @@
+\chapter{Auth User Service}
+\label{ch:auth}
+\section{Interface et couches}
+Le port local est 4001. \code{src/index.ts} monte les routes, fournit la sonde Prisma et lance Express. \code{routes.ts} valide via \code{schemas.ts}. \code{auth.service.ts} gère les sessions, \code{users.service.ts} les comptes, et \code{user-mapper.ts} construit le profil exposé. \code{tokens.ts} centralise les primitives de jeton et \code{config.ts} leurs durées. Les accès Prisma passent par \code{db.ts}.
+
+\begin{lookup}
+\code{/auth/register}, \code{/auth/login} & Entrées publiques au Gateway. Validation Zod, création étudiante ou vérification du compte, profil et paire de jetons côté serveur.\\
+\code{/auth/session}, \code{/auth/refresh}, \code{/auth/logout} & Reçoivent le refresh opaque dans le corps côté serveur. La session émet un accès, la rotation remplace le refresh, logout révoque le refresh.\\
+\code{/internal/access} & Appel direct Gateway. Vérifie ID, rôle, activation et version de session.\\
+\code{/users/me} et sous-routes & Profil et réglages du compte courant, changement de mot de passe, désactivation étudiante.\\
+\code{/users} et sous-routes & Administration avec rôle \code{ADMIN}, liste paginée, création, consultation, modification et changement de statut.\\
+\end{lookup}
+
+\section{Exemple concret d’inscription}
+Une inscription transporte l’identité et les attributs étudiants. La validation transforme notamment l’e-mail et contrôle le mot de passe et les enums. La création sélectionne le rôle étudiant dans le service. Une collision de clé unique devient 409. Le profil sérialisé exclut le hash. Un retour de succès après transaction implique que compte et refresh existent ensemble.
+\sample{auth-register}
+Le même objet \code{tx} passe aux deux appels. En cas d’échec de l’écriture du refresh, PostgreSQL annule également la création du compte. L’alternative consistant à créer puis ouvrir une session dans deux opérations laisserait via un échec intermédiaire un compte valide sans session.
+
+\section{Données, sécurité et vérification}
+\code{User} porte l’email unique, le rôle, le profil commun et la version de session. \code{Student} et \code{Administrator} ont chacun une relation 1 à 0..1 vers le compte. Plusieurs \code{RefreshToken} peuvent appartenir à un utilisateur. Les FK locales prévoient une suppression en cascade. Le refresh a une empreinte unique et un index utilisateur. \Cref{ch:auth-lifecycle} suit le cookie, la signature et les révocations.
+
+\code{schemas.test.ts} vérifie les bornes du contrat de comptes. Pour l’exploitation, conserver des tests multi-session et des vérifications du changement de statut sous concurrence permet de couvrir le comportement au-delà des schémas. L’inscription et la connexion ne passent par aucun circuit de vérification d’adresse e-mail repéré.
+
+\src{backend/services/auth-user-service/src/index.ts}
+\src{backend/services/auth-user-service/src/routes.ts}
+\src{backend/services/auth-user-service/src/users.service.ts}
+\src{backend/services/auth-user-service/prisma/schema.prisma}

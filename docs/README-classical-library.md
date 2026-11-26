@@ -145,11 +145,10 @@ serveur. Le contrôle de révision empêche les écrasements concurrents.
 
 ## Installation sur une autre base
 
-Appliquer `backend/services/catalog-course-service/prisma/classical-library.sql`
-avec le rôle de migration, sur une base déjà initialisée. Cette migration
-est additive : ne pas réinitialiser la base. Puis, depuis `backend` :
+Les migrations du catalogue incluent la bibliothèque. Pour une installation antérieure aux migrations, suivre le [guide d’adoption](database/DATABASE_BASELINE.md#adopter-une-base-existante). Sur une nouvelle base ou une base déjà suivie par Prisma Migrate, exécuter depuis `backend` :
 
 ```text
+npm run db:migrate -w catalog-course-service
 npm run db:generate -w catalog-course-service
 npx tsx services/catalog-course-service/prisma/seed-classical.ts
 ```

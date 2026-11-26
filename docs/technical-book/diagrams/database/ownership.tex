@@ -1,0 +1,10 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[block] (id) at (-5,1) {Auth → auth};
+\node[block] (cat) at (0,1) {Catalogue → catalog};
+\node[block] (exam) at (5,1) {Examen → exam};
+\node[block] (ct) at (-5,-0.7) {Contact → contact};
+\node[block] (an) at (0,-0.7) {Analytics → analytics};
+\node[block] (q) at (5,-0.7) {QCM → qcm};
+\node[block] (wk) at (5,2.6) {Worker};
+\draw[flow] (wk) -- node[edge text,midway] {Même Prisma} (exam);
+\end{tikzpicture}

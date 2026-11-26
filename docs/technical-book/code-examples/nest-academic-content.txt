@@ -1,0 +1,6 @@
+@Controller('health')
+class HealthController {
+  @Get()
+  check() { return { status: 'ok', service: 'academic-content' } }
+}
+@Module({ controllers: [HealthController] })

@@ -1,0 +1,10 @@
+export function replyToTicket(id: string, actor: AuthUser, text: string) {
+  return repository.ticketTransaction(async db => {
+    const ticket = await getTicket(id, actor, db)
+    const active = await repository.touchActiveTicket(db, ticket.id)
+    if (!active.count) throw new HttpError(409, 'Cette demande est résolue.')
+    const message = await repository.insertReply(db, ticket.id, actor, text)
+    if (actor.role === 'ADMIN') await repository.insertReplyNotification(db, ticket.id, ticket.userId, message.createdAt)
+    return message
+  })
+}

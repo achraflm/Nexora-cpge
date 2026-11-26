@@ -1,0 +1,20 @@
+\chapter{Introduction}
+\label{ch:intro}
+CNC Platform, présentée sous la marque Nexora, accompagne la préparation en classes préparatoires. Un étudiant consulte des cours SUP ou SPE, travaille des exercices et des annales, dépose une copie personnelle, suit son activité et pose une question à l’administration. L’administration gère les comptes et intervient sur les ressources, les classiques et les tickets. Les codes de filière du profil (\code{MP}, \code{PSI}, \code{TSI}) et le programme affiché côté cours répondent à des besoins différents. Le catalogue accepte également \code{MPSI} comme filtre éditorial.
+
+\diagram{architecture/overview}{Du navigateur aux opérations pédagogiques et documentaires}{overview}
+
+Une première lecture peut suivre le TD dans le chapitre des parcours. À la lecture d’un énoncé, le navigateur dispose déjà de métadonnées de chapitre. À l’enregistrement d’une auto-évaluation, le serveur reçoit une requête authentifiée et conserve un essai. Le tableau de bord lit ensuite le résultat du domaine. Une seconde lecture peut suivre un scan, où la réponse HTTP signifie que le travail a été mis en file et où la disponibilité du brouillon dépend d’un autre processus.
+
+\section{Lire l’état du projet}
+\begin{lookup}
+Relié & Comptes et sessions, cours éditoriaux, classiques, auto-évaluation, copies personnelles, tickets, statistiques et espace documentaire avec traitement configuré.\\
+Partiel & Annales consultables et simulateur local, mais API des sessions et des soumissions concours au statut 501. Quelques lectures et CRUD génériques du catalogue sont également des stubs.\\
+Infrastructure & Fondation NestJS à sept processus HTTP, bases prêtes à recevoir des modèles et services d’infrastructure dans son Compose.\\
+Prévu & Expérience QCM de bout en bout. Le moteur d’adaptation est présent et testé indépendamment.\\
+Historique & SQL complémentaires repris par les migrations et anciens artefacts de génération. Le dépôt conserve plusieurs rapports et archives.\\
+\end{lookup}
+
+\begin{tcolorbox}[title=Règle de lecture]
+Une table Prisma prouve la présence d’un modèle. Un routeur avec \code{todo} prouve qu’un chemin est réservé. Seule une chaîne reliée de l’interface au traitement permet d’affirmer que le parcours est implémenté.
+\end{tcolorbox}

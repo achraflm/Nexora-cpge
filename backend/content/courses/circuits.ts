@@ -96,9 +96,4 @@ Résoudre en gardant les unités. Retrouver les courants et tensions demandés, 
       ],
     },
   ],
-  quiz: [
-    { question: latex`Un courant orienté sortant d’un nœud est calculé égal à $-3\,\mathrm{mA}$. Comment le lire ?`, answers: [latex`$3\,\mathrm{mA}$ sortent`, latex`$3\,\mathrm{mA}$ entrent`, 'La loi des nœuds est violée'], correct: 1, explanation: 'Un signe négatif inverse le sens physique par rapport à la flèche de référence.' },
-    { question: latex`En convention récepteur, $u=6\,\mathrm V$ et $i=-0{,}5\,\mathrm A$. Quelle puissance le dipôle reçoit-il ?`, answers: [latex`$-3\,\mathrm W$`, latex`$3\,\mathrm W$`, latex`$0\,\mathrm W$`], correct: 0, explanation: 'Le produit est négatif. Le dipôle fournit trois watts.' },
-    { question: latex`Quelle comparaison convient à l’ARQS pour une sinusoïde ?`, answers: [latex`$f\gg v/\ell$`, latex`$\ell f/v=1$`, latex`$\ell f/v\ll1$`], correct: 2, explanation: 'Le temps de propagation doit être très petit devant la période.' },
-  ],
 }

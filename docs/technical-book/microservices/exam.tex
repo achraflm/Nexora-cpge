@@ -1,0 +1,38 @@
+\chapter{Exam Submission Service}
+\label{ch:exam}
+\section{Deux API reliées et un espace réservé}
+Sur le port 4003, \code{index.ts} monte \code{/exams/study-work} et \code{/exams/workspace} et expose les agrégats d’activité internes. Les routes générales d’examens, de démarrage de session et de soumission sont réservées au statut 501. La consultation des annales et le simulateur frontend forment un parcours distinct.
+
+\begin{lookup}
+Copies \code{StudyWork} & \code{study-work.routes.ts} reçoit GET et PUT. \code{study-work-input.ts} valide la cible et les formats. \code{study-work.service.ts} encapsule requêtes et projection de réponse. Une variante GET \code{/photo} lit la pièce.\\
+Dossiers et documents & \code{workspace/routes.ts} expose collection, détails et mutations. \code{service.ts} vérifie le propriétaire, ses quotas, le dossier et les versions.\\
+Sources et scans & \code{uploads.ts} inspecte l’octet reçu, son format, sa taille et l’ordre des sources. \code{domain.ts} vérifie les structures Zod et les invariants de version.\\
+Résultats & Versions, régions, problèmes extraits et exports sont exposés par les routes de document. \code{jobs.ts} et le worker gèrent les transitions coûteuses.\\
+\end{lookup}
+
+\section{Exemple d’un dépôt}
+L’étudiant associe une photo ou du LaTeX à un cours, TD, concours ou problème. Le frontend transmet la cible et le contenu. Le service valide la référence de parcours, le format, et associe l’ID de l’identité authentifiée. PUT renvoie la représentation de la copie mise à jour. Une photo absente ou inaccessible donne 404.
+\sample{exam-submit}
+L’upsert réserve un emplacement unique par utilisateur, type et ressource. Deux mises à jour peuvent se succéder sur le même emplacement. Le compteur conserve le premier dépôt admissible. Les notes de cours ne créent pas un événement de copie. Cette atomicité évite un total en avance ou en retard sur les copies enregistrées.
+
+\section{Workspace, propriété et versions}
+Les routes workspace exigent le rôle étudiant. Le service scope les recherches à \code{ownerId}, ignore les références étrangères et applique des bornes de taille et de volume. Une source est stockée en PostgreSQL en \code{Bytes}, avec ordre et MIME. Les pages dérivées et versions sont distinctes. Une validation rattache éventuellement un scan à une copie, avec le fait métier dans la transaction. Le job de traitement écrit un brouillon numéroté, puis la révision humaine peut valider un autre numéro. Une base de révision obsolète produit un conflit plutôt que d’écraser silencieusement un travail récent.
+
+Les FK composites du domaine protègent l’association document/dossier et document/copie en tenant compte du propriétaire. Les index par état et bail servent à la file. \Cref{ch:worker} explique le calcul hors de la requête et \Cref{ch:db} les contraintes.
+
+\section{Contrats de traitement principaux}
+\begin{lookup}
+Dossiers et documents & POST sur la collection renvoie 201. GET de détail porte le contexte et l’état utilisables par le lecteur. DELETE dossier renvoie 204.\\
+\code{PUT .../source} & Multipart, champ \code{files}; un PDF ou des photos. Enregistre les originaux et renvoie 202. Le chemin de numérisation explicite peut ensuite demander \code{processing}.\\
+\code{PUT .../scan} & Enregistre les sources d’un scan et déclenche son traitement. 202 avec ID. POST scan confirme une version ou demande une relance à partir d’une base donnée. DELETE annule le scan selon l’état admissible.\\
+\code{POST .../versions} & Corps validé avec la version de base et les blocs pour l’écriture ou la validation; reçoit 201. Le document conserve les références latest et validated.\\
+\code{POST .../exports} & Format PDF, LATEX ou HTML, reçoit 202. GET format télécharge l’artefact disponible. Une version validée fournit la source.\\
+\code{GET .../pages/:page} & Octets JPEG, avec vignette sur \code{view=thumb}. Les originaux et téléchargements portent type et disposition.\\
+\end{lookup}
+
+\section{Tests et coût opérationnel}
+Les tests \code{scans.test.ts}, \code{routes.test.ts}, \code{recognizers.test.ts} et \code{domain.test.ts} couvrent les garde-fous du flux. Les intégrations workspace et scans dépendent d’un PostgreSQL de test explicite. Une campagne avec fichiers volumineux et révisions concurrentes aiderait à dimensionner le stockage d’octets et la durée de rétention en production.
+
+\src{backend/services/exam-submission-service/src/index.ts}
+\src{backend/services/exam-submission-service/src/workspace/service.ts}
+\src{backend/services/exam-submission-service/src/workspace/routes.ts}

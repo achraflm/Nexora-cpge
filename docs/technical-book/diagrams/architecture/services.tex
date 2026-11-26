@@ -1,0 +1,19 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[block] (g) at (0,2) {Gateway};
+\node[block] (auth) at (5,2) {Auth};
+\node[block] (an) at (0,0) {Analytics};
+\node[block] (cat) at (-5,0) {Catalogue};
+\node[block] (exam) at (5,0) {Examen};
+\node[block] (ct) at (-5,2) {Contact / QCM};
+\node[block] (db) at (5,-1.7) {Schéma exam};
+\node[block] (wk) at (0,-1.7) {Worker};
+\draw[flow] (g) -- node[edge text,midway] {Contrôle session} (auth);
+\draw[flow] (g) -- node[edge text,midway] {HTTP} (an);
+\draw[flow] (g) -- node[edge text,midway] {Proxy} (ct);
+\draw[flow] (g) -- (cat);
+\draw[flow] (g) -- (exam);
+\draw[flow] (an) -- node[edge text,midway] {Faits} (cat);
+\draw[flow] (an) -- node[edge text,midway] {Faits} (exam);
+\draw[flow] (exam) -- node[edge text,midway] {Écritures} (db);
+\draw[flow] (wk) -- node[edge text,midway] {Baux} (db);
+\end{tikzpicture}

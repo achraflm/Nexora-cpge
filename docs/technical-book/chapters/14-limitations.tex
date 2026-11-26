@@ -1,0 +1,23 @@
+\chapter{Limites et pistes d’évolution}
+\section{Fonctionnalités à interpréter avec précision}
+\begin{lookup}
+QCM & Moteur testé et schéma réservé. Les sessions et la réalisation d’un quiz de bout en bout sont à venir.\\
+Concours & Lecture et simulation frontend, et copies personnelles possibles. Sessions, évaluation et publication via les routes génériques Examen sont au statut 501.\\
+Catalogue historique & Cours éditoriaux, supports, classiques et ressources ont des parcours. Plusieurs routes génériques plus anciennes n’ont qu’un stub.\\
+Vision & Le traitement dépend des poids et de l’environnement. Le score de reconnaissance et la relecture humaine ne démontrent pas la justesse mathématique.\\
+Fondation & Infrastructures et contrôles HTTP disponibles dans le code. Les domaines Nest restent dépourvus de modèles et d’API métier.\\
+\end{lookup}
+
+\section{Travaux à évaluer}
+Documenter en production les SLO du Gateway, des producteurs de faits, de Redis et du worker avec le comportement des proxies. Mesurer les appels Auth induits par une seule page et les taux de 429 par catégorie. Vérifier les stratégies de persistance de Redis et de partage des fichiers avant d’ajouter des répliques. Définir la rétention des octets et des anciennes versions, puis tester le coût de restauration. Mesurer les erreurs OCR sur des supports représentatifs et conserver les versions de modèles utilisées par chaque campagne.
+
+Le backend contient des routeurs de taille et d’organisation différentes. Une modification fonctionnelle doit commencer par un test du contrat actuel. Les chemins d’amélioration peuvent ensuite viser un cas concret, comme le couplage stockage-conversion, en préservant les règles éditoriales et la compatibilité. Une bascule de domaine vers NestJS exigerait une stratégie de migration des données et des routes; la fondation ne suffit pas seule.
+
+\section{Références locales de maintenance}
+\begin{itemize}[leftmargin=*]
+\item \code{docs/architecture/GATEWAY_HEALTH.md} et \code{docs/security/RATE_LIMITING.md} pour les contrôles transversaux.
+\item \code{docs/database/DATABASE_BASELINE.md} et \code{docs/business-logic/ACTIVITY_EVENTS_AND_COUNTERS.md} pour les invariants et la récupération.
+\item \code{docs/digitization/} et \code{evaluation/} pour les méthodes et résultats documentaires.
+\item \code{microservices/README.md} pour la fondation et ses vérifications historiques.
+\end{itemize}
+Le fichier \code{PROJECT_DOCUMENTATION_STATUS.md} recense les preuves inspectées et les zones qui restent à confirmer au-delà de l’analyse du checkout.
