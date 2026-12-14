@@ -7,9 +7,7 @@ import {
   Atom,
   Cog,
   Terminal,
-  ArrowUpRight,
   FileText,
-  Sparkles,
   Layers,
   CheckCircle2,
 } from "lucide-react"
@@ -659,8 +657,7 @@ export function GlassmorphicFolderCard({
           </div>
 
           <div className="flex items-center gap-1.5 text-[9px] font-mono text-slate-400 dark:text-slate-500">
-            <Sparkles className="h-3 w-3 text-amber-500 shrink-0" />
-            <span>Fiches théoriques & Synthèses</span>
+            <span>Fiches théoriques &amp; Synthèses</span>
           </div>
         </motion.div>
       </div>
@@ -730,9 +727,9 @@ export function GlassmorphicFolderCard({
           )}
         </div>
 
-        {/* Bottom Section: Title, Monospace Chapter Count & 3D Squircle Button */}
-        <div className="flex items-end justify-between gap-3 pt-4">
-          <div className="min-w-0 pr-1">
+        {/* Bottom Section: Title & Monospace Chapter Count */}
+        <div className="pt-4">
+          <div className="min-w-0">
             {/* Bold tracking-tight Title */}
             <h3 className="text-xl font-bold tracking-tight text-[#172033] dark:text-white transition-colors duration-200 group-hover:text-[#3978f6] dark:group-hover:text-[#7ba9ff]">
               {data.name}
@@ -744,26 +741,6 @@ export function GlassmorphicFolderCard({
               <span>{data.chaptersCountText}</span>
             </div>
           </div>
-
-          {/* Bottom-Right Tactile 3D Skeuomorphic Squircle Button */}
-          <motion.div
-            variants={squircleButtonVariants}
-            whileTap="tap"
-            className={`group/btn relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border bg-gradient-to-b from-white via-slate-50 to-slate-100 dark:from-slate-800 dark:via-slate-850 dark:to-slate-900 ${data.theme.buttonBorder}`}
-            style={{
-              boxShadow:
-                "inset 0 1.5px 1px rgba(255,255,255,0.45), 0 8px 16px -4px rgba(0,0,0,0.25)",
-            }}
-            aria-label={`Accéder aux cours de ${data.name}`}
-          >
-            {/* Button Inner Radial Highlight */}
-            <div className="absolute inset-0 rounded-2xl bg-radial from-white/40 to-transparent pointer-events-none opacity-60 dark:opacity-20" />
-
-            {/* Tactile Arrow Icon that scales on hover */}
-            <motion.div variants={arrowIconVariants} className={data.theme.buttonIconColor}>
-              <ArrowUpRight className="h-5 w-5 stroke-[2.4]" />
-            </motion.div>
-          </motion.div>
         </div>
       </div>
     </motion.div>

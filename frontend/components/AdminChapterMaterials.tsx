@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { BookOpen, Pencil, Plus, Trash2 } from 'lucide-react'
 import { chapterMaterialPdf, chapterMaterialRequest, type ChapterMaterial } from '@/lib/chapter-materials'
-import { programmeChapters, programmeSubjectLabels } from '@/lib/cpge-programme'
+import { programmeChapters, programmeSubjectLabels } from '../../shared/academic/cpge-programme'
 import { ChapterLatexContent } from './ChapterMaterials'
 import { ConfirmRemoval } from './UiFeedback'
 

@@ -124,24 +124,6 @@ export interface PublishedAnnale {
   publishedAt: string
 }
 
-export interface AdminQcmQuestion {
-  id: string
-  lessonId: string
-  lessonTitle: string
-  statementLatex: string
-  difficulty: number // 1 to 4
-  targetTimeSeconds: number
-  choices: {
-    id: string
-    label: string
-    latex: string
-    isCorrect: boolean
-    distractorComment: string
-  }[]
-  explanationLatex: string
-  successRate: number // ex: 68%
-}
-
 export interface AttachedDoc {
   id: string
   name: string
@@ -465,49 +447,6 @@ const INITIAL_ANNALES: PublishedAnnale[] = [
   },
 ]
 
-const INITIAL_QCMS: AdminQcmQuestion[] = [
-  {
-    id: 'qcm-adm-1',
-    lessonId: 'les-2',
-    lessonTitle: 'Diagonalisation et trigonalisation',
-    statementLatex: 'Soit u \\in \\mathcal{L}(E) avec \\dim(E) = n. Quelle condition est NÉCESSAIRE ET SUFFISANTE pour que u soit diagonalisable sur \\mathbb{K} ?',
-    difficulty: 3,
-    targetTimeSeconds: 90,
-    choices: [
-      {
-        id: 'opt-A',
-        label: 'A',
-        latex: '\\chi_u(X) \\text{ est scindé sur } \\mathbb{K}',
-        isCorrect: false,
-        distractorComment: 'Faux : condition nécessaire mais non suffisante (contre-exemple : nilpotente non nulle).',
-      },
-      {
-        id: 'opt-B',
-        label: 'B',
-        latex: '\\pi_u(X) \\text{ est scindé à racines simples sur } \\mathbb{K}',
-        isCorrect: true,
-        distractorComment: 'Vrai : théorème fondamental de diagonalisabilité via le polynôme minimal.',
-      },
-      {
-        id: 'opt-C',
-        label: 'C',
-        latex: '\\text{Tr}(u) = n \\; \\text{ et } \\; \\det(u) \\neq 0',
-        isCorrect: false,
-        distractorComment: 'Faux : ces invariants scalaires ne renseignent pas sur la dimension des sous-espaces propres.',
-      },
-      {
-        id: 'opt-D',
-        label: 'D',
-        latex: 'u \\text{ admet exactement } n \\text{ valeurs propres distinctes}',
-        isCorrect: false,
-        distractorComment: 'Faux : c’est une condition suffisante, mais pas nécessaire (penser à l’identité id_E).',
-      },
-    ],
-    explanationLatex: 'u \\in \\mathcal{D}(E) \\iff \\pi_u(X) = \\prod_{i=1}^p (X - \\lambda_i) \\text{ avec } \\lambda_i \\neq \\lambda_j.',
-    successRate: 72,
-  },
-]
-
 const INITIAL_STUDENT_CONVERSATIONS: StudentConversation[] = [
   {
     id: 'conv-1',
@@ -724,8 +663,7 @@ export function AdminBackOffice({
   onNavigateToStudentView?: () => void
   onLogout?: () => void
 }) {
-  // Navigation tabs: overview | messages | catalog | annales | qcm
-  const [activeTab, setActiveTab] = useState<'overview' | 'messages' | 'accounts' | 'catalog' | 'classics' | 'annales' | 'qcm'>('overview')
+  const [activeTab, setActiveTab] = useState<'overview' | 'messages' | 'accounts' | 'catalog' | 'classics' | 'annales'>('overview')
   const [catalogView, setCatalogView] = useState<'chapters' | 'resources'>('chapters')
 
   const { notify, feedback } = useUiFeedback()
@@ -918,7 +856,6 @@ export function AdminBackOffice({
   const [selectedSubjectId, setSelectedSubjectId] = useState<string>('maths')
   const [chapters, setChapters] = useState<CourseChapter[]>(INITIAL_CHAPTERS)
   const [selectedChapterId, setSelectedChapterId] = useState<string>('chap-1')
-  const [selectedLessonId, setSelectedLessonId] = useState<string>('les-1')
   const [exercises, setExercises] = useState<AdminExercise[]>(INITIAL_EXERCISES)
 
   // Lesson KaTeX Editor State
@@ -938,27 +875,6 @@ export function AdminBackOffice({
   const [uploadedSolution, setUploadedSolution] = useState<string>('')
   const [uploadedJuryReport, setUploadedJuryReport] = useState<string>('')
   const [annaleFilterStream, setAnnaleFilterStream] = useState<string>('ALL')
-
-  // Module C (QCM) State
-  const [qcmList, setQcmList] = useState<AdminQcmQuestion[]>(INITIAL_QCMS)
-  const [qcmStatement, setQcmStatement] = useState<string>(
-    'Soit A \\in \\mathcal{M}_n(\\mathbb{R}) telle que A^2 = A. Quelle est la trace de A ?'
-  )
-  const [qcmDifficulty, setQcmDifficulty] = useState<number>(2)
-  const [qcmTargetTime, setQcmTargetTime] = useState<number>(75)
-  const [qcmChoices, setQcmChoices] = useState([
-    { id: 'opt-A', label: 'A', latex: '\\text{Tr}(A) = \\text{rg}(A)', isCorrect: true, distractorComment: 'Correct : Un projecteur est diagonalisable et ses valeurs propres sont 0 et 1.' },
-    { id: 'opt-B', label: 'B', latex: '\\text{Tr}(A) = n', isCorrect: false, distractorComment: 'Faux : Vrai uniquement si A = I_n.' },
-    { id: 'opt-C', label: 'C', latex: '\\text{Tr}(A) = 0', isCorrect: false, distractorComment: 'Faux : Vrai uniquement si A = 0.' },
-    { id: 'opt-D', label: 'D', latex: '\\text{Tr}(A) = \\det(A)', isCorrect: false, distractorComment: 'Faux : Aucune relation générale d’égalité entre trace et déterminant pour un projecteur.' },
-  ])
-  const [qcmExplanation, setQcmExplanation] = useState<string>(
-    'Un projecteur vérifie X^2 - X = 0. Ses valeurs propres sont dans {0, 1}, donc sa trace est la somme de ses valeurs propres, c’est-à-dire le rang de A.'
-  )
-
-  // Helper: Current selected Chapter & Lesson
-  const currentChapter = chapters.find((c) => c.id === selectedChapterId) || chapters[0]
-  const currentLesson = currentChapter?.lessons.find((l) => l.id === selectedLessonId) || currentChapter?.lessons[0]
 
   // Handler: Save Lesson LaTeX
   const handleSaveLesson = () => {
@@ -989,24 +905,6 @@ export function AdminBackOffice({
     notify(`Annale ${selectedAdminConcours.toUpperCase()} ${newAnnaleYear} (${newAnnaleStream}) ajoutée à la liste de démonstration.`)
   }
 
-  // Handler: Create QCM Question
-  const handleCreateQcm = (e: React.FormEvent) => {
-    e.preventDefault()
-    const newQcm: AdminQcmQuestion = {
-      id: `qcm-adm-${Date.now()}`,
-      lessonId: selectedLessonId,
-      lessonTitle: currentLesson?.title || 'Leçon sélectionnée',
-      statementLatex: qcmStatement,
-      difficulty: qcmDifficulty,
-      targetTimeSeconds: qcmTargetTime,
-      choices: qcmChoices,
-      explanationLatex: qcmExplanation,
-      successRate: 0,
-    }
-    setQcmList([newQcm, ...qcmList])
-    notify('Question ajoutée à la banque de QCM de démonstration.')
-  }
-
   return (
     <div className="learning-shell admin-shell min-h-screen bg-transparent text-[#172033] dark:text-[#eaf2ff] selection:bg-blue-600 selection:text-white transition-colors duration-200">
       {/* ------------------------------------------------------------------ */}
@@ -1034,7 +932,7 @@ export function AdminBackOffice({
             </span>
           </div>
 
-          {/* CENTER: Navigation Items (5 Onglets Admin Épurés, Badge '15' sur QCM) */}
+          {/* Navigation principale */}
           <nav className="hidden xl:flex min-w-0 items-center justify-center gap-1" aria-label="Navigation principale administration">
             {[
               { id: 'overview' as const, label: 'Tableau de bord', icon: Gauge },
@@ -1043,19 +941,21 @@ export function AdminBackOffice({
               { id: 'classics' as const, label: 'Classiques', icon: Books },
               { id: 'catalog' as const, label: 'Cours & TD', icon: Books },
               { id: 'annales' as const, label: 'Annales', icon: Scroll },
-              { id: 'qcm' as const, label: 'QCM', icon: Sparkle, hasBadge: '' },
-            ].map(({ id, label, icon: Icon, hasBadge }) => {
-              const isActive = activeTab === id
+              { id: 'qcm' as const, label: 'QCM (à venir)', icon: Sparkle },
+            ].map(({ id, label, icon: Icon }) => {
+              const isActive = id !== 'qcm' && activeTab === id
               return (
                 <button
                   key={id}
                   type="button"
+                  disabled={id === 'qcm'}
                   onClick={() => {
+                    if (id === 'qcm') return
                     setActiveTab(id)
                     setMobileMenuOpen(false)
                   }}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`flex h-[62px] shrink-0 items-center gap-2 border-b-2 px-3 text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
+                  className={`flex h-[62px] shrink-0 items-center gap-2 border-b-2 px-3 text-xs font-semibold transition cursor-pointer whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50 ${
                     isActive
                       ? 'border-[#3978F6] text-[#3978F6] dark:border-[#3978F6] dark:text-white'
                       : 'border-transparent text-[#64748b] hover:border-slate-300 hover:text-[#101b33] dark:text-[#aab8d0] dark:hover:text-white'
@@ -1063,17 +963,6 @@ export function AdminBackOffice({
                 >
                   <Icon size={16} weight={isActive ? 'fill' : 'bold'} className="shrink-0" />
                   <span>{label}</span>
-                  {hasBadge && (
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-xs font-bold ${
-                        isActive
-                          ? 'bg-[#3978F6] text-white shadow-xs'
-                          : 'bg-[#3978F6]/15 text-[#2866dc] dark:bg-[#3978F6]/30 dark:text-[#9cc0ff]'
-                      }`}
-                    >
-                      {hasBadge}
-                    </span>
-                  )}
                 </button>
               )
             })}
@@ -1204,18 +1093,20 @@ export function AdminBackOffice({
                 { id: 'classics' as const, label: 'Classiques', icon: Books },
                 { id: 'catalog' as const, label: 'Cours & TD', icon: Books },
                 { id: 'annales' as const, label: 'Annales', icon: Scroll },
-                { id: 'qcm' as const, label: 'QCM', icon: Sparkle, hasBadge: '' },
-              ].map(({ id, label, icon: Icon, hasBadge }) => {
-                const isActive = activeTab === id
+                { id: 'qcm' as const, label: 'QCM (à venir)', icon: Sparkle },
+              ].map(({ id, label, icon: Icon }) => {
+                const isActive = id !== 'qcm' && activeTab === id
                 return (
                   <button
                     key={id}
                     type="button"
+                    disabled={id === 'qcm'}
                     onClick={() => {
+                      if (id === 'qcm') return
                       setActiveTab(id)
                       setMobileMenuOpen(false)
                     }}
-                    className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-semibold transition ${
+                    className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
                       isActive
                         ? 'bg-[#3978F6] text-white shadow-md'
                         : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/10'
@@ -1225,17 +1116,6 @@ export function AdminBackOffice({
                       <Icon size={16} weight={isActive ? 'fill' : 'bold'} />
                       <span>{label}</span>
                     </div>
-                    {hasBadge && (
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-xs font-bold ${
-                          isActive
-                            ? 'bg-white/20 text-white'
-                            : 'bg-[#3978F6]/15 text-[#3978F6] dark:bg-[#3978F6]/30 dark:text-white'
-                        }`}
-                      >
-                        {hasBadge}
-                      </span>
-                    )}
                   </button>
                 )
               })}
@@ -1249,7 +1129,7 @@ export function AdminBackOffice({
       {/* ================================================================ */}
       {activeTab === 'messages' && <TicketInbox admin />}
 
-      {/* Main Container for Other Tabs (Overview, Catalog, Annales, QCM) */}
+      {/* Contenu des autres onglets */}
       {activeTab !== 'messages' && (
         <main className="mx-auto max-w-[1440px] px-5 lg:px-8 py-6 sm:py-8">
         {/* ================================================================ */}
@@ -1349,7 +1229,6 @@ export function AdminBackOffice({
                   color: 'text-cyan-600 dark:text-cyan-400',
                 },
                 { label: 'Exercices', val: '386', sub: 'Sur 4 matières', icon: Books, color: 'text-indigo-600 dark:text-indigo-400' },
-                { label: 'Questions QCM', val: '512', sub: 'Taux réussite moy. 67%', icon: Sparkle, color: 'text-amber-600 dark:text-amber-400' },
                 {
                   label: 'Documents',
                   val: 'Cours & TD',
@@ -1703,271 +1582,6 @@ export function AdminBackOffice({
                     )}
                   </tbody>
                 </table>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ================================================================ */}
-        {/* TAB 4: MODULE C — GESTION DE LA BANQUE DE QCM (Projet 15)        */}
-        {/* ================================================================ */}
-        {/* ================================================================ */}
-        {/* TAB 4: MODULE C — GESTION DE LA BANQUE DE QCM (Projet 15)        */}
-        {/* ================================================================ */}
-        {activeTab === 'qcm' && (
-          <div className="space-y-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                  <Sparkle size={20} weight="fill" className="text-amber-500 dark:text-amber-400" />
-                  <span>Banque de QCM</span>
-                </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Création de questions de test rapide avec temps cible, 4 choix avec analyse détaillée des distracteurs.
-                </p>
-              </div>
-            </div>
-
-            {/* QCM Creation Form */}
-            <div className="rounded-2xl border border-slate-200/80 bg-white/80 p-6 shadow-xl backdrop-blur-xl dark:border-white/10 dark:bg-[#0c1628]/90">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-4 border-b border-slate-200/80 pb-3 dark:border-white/10 flex items-center gap-2">
-                <Plus size={16} weight="bold" className="text-amber-500 dark:text-amber-400" />
-                <span>Créer une question de QCM Adaptatif</span>
-              </h3>
-
-              <form onSubmit={handleCreateQcm} className="space-y-5">
-                {/* Statement Input & Live Math Preview */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                      Énoncé de la question (Code LaTeX) <span className="text-blue-500">*</span>
-                    </label>
-                    <textarea
-                      rows={4}
-                      required
-                      value={qcmStatement}
-                      onChange={(e) => setQcmStatement(e.target.value)}
-                      placeholder="Tapez l'énoncé mathématique ici..."
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs sm:text-sm font-mono text-slate-900 outline-none focus:border-amber-500 focus:bg-white dark:border-white/10 dark:bg-[#070b14] dark:text-white dark:focus:border-amber-400"
-                    />
-                  </div>
-
-                  <div className="rounded-xl border border-amber-500/20 bg-amber-50/40 p-4 dark:border-amber-500/20 dark:bg-white/[0.02]">
-                    <span className="text-xs font-bold text-amber-700 dark:text-amber-300 flex items-center gap-1.5 mb-2">
-                      <Eye size={14} weight="bold" />
-                      <span>Prévisualisation KaTeX de la question</span>
-                    </span>
-                    <div className="min-h-[60px] text-slate-900 dark:text-slate-100 text-xs sm:text-sm py-2">
-                      <MathFormula math={qcmStatement} block />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Difficulty & Target Time */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                      Niveau de difficulté (1 à 4)
-                    </label>
-                    <div className="flex items-center gap-2">
-                      {[1, 2, 3, 4].map((lvl) => (
-                        <button
-                          key={lvl}
-                          type="button"
-                          onClick={() => setQcmDifficulty(lvl)}
-                          className={`flex-1 rounded-xl border py-2 text-xs font-bold transition cursor-pointer ${
-                            qcmDifficulty === lvl
-                              ? 'border-amber-500 bg-amber-500/15 text-amber-700 dark:border-amber-400 dark:bg-amber-500/20 dark:text-amber-300 ring-1 ring-amber-500/30'
-                              : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 dark:border-white/10 dark:bg-white/5 dark:text-slate-400 dark:hover:bg-white/10'
-                          }`}
-                        >
-                          Niveau {lvl}/4
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                      Temps cible en secondes (Chronomètre)
-                    </label>
-                    <div className="relative">
-                      <input
-                        type="number"
-                        min={30}
-                        max={300}
-                        step={15}
-                        value={qcmTargetTime}
-                        onChange={(e) => setQcmTargetTime(Number(e.target.value))}
-                        className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 px-3 text-xs sm:text-sm text-slate-900 outline-none focus:border-amber-500 focus:bg-white dark:border-white/10 dark:bg-[#070b14] dark:text-white font-mono"
-                      />
-                      <span className="absolute right-3 top-2 text-xs text-slate-500 dark:text-slate-400 font-semibold">
-                        secondes ({Math.floor(qcmTargetTime / 60)}m {qcmTargetTime % 60}s)
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* 4 Choices: A, B, C, D with Distractor Analysis */}
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
-                    4 Choix de réponses & Analyse des distracteurs <span className="text-blue-500">*</span>
-                  </label>
-                  <div className="space-y-3">
-                    {qcmChoices.map((c, idx) => (
-                      <div
-                        key={c.id}
-                        className={`rounded-xl border p-3.5 transition ${
-                          c.isCorrect
-                            ? 'border-emerald-500/40 bg-emerald-50/50 dark:border-emerald-500/50 dark:bg-emerald-500/10'
-                            : 'border-slate-200/80 bg-slate-50/70 dark:border-white/10 dark:bg-white/[0.03]'
-                        }`}
-                      >
-                        <div className="flex flex-wrap items-center gap-3">
-                          <label className="flex items-center gap-2 cursor-pointer font-bold text-xs">
-                            <input
-                              type="radio"
-                              name="qcm-correct"
-                              checked={c.isCorrect}
-                              onChange={() => {
-                                setQcmChoices((prev) =>
-                                  prev.map((item, i) => ({
-                                    ...item,
-                                    isCorrect: i === idx,
-                                  }))
-                                )
-                              }}
-                              className="size-4 accent-emerald-500 cursor-pointer"
-                            />
-                            <span
-                              className={`rounded-md px-2 py-0.5 font-mono text-xs ${
-                                c.isCorrect
-                                  ? 'bg-emerald-500 text-white shadow-xs'
-                                  : 'bg-slate-200 text-slate-700 dark:bg-white/10 dark:text-white'
-                              }`}
-                            >
-                              Choix {c.label}
-                            </span>
-                            {c.isCorrect && (
-                              <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                                (Bonne Réponse)
-                              </span>
-                            )}
-                          </label>
-
-                          <div className="flex-1 min-w-[200px]">
-                            <input
-                              type="text"
-                              value={c.latex}
-                              onChange={(e) => {
-                                const val = e.target.value
-                                setQcmChoices((prev) =>
-                                  prev.map((item, i) => (i === idx ? { ...item, latex: val } : item))
-                                )
-                              }}
-                              placeholder="Formule LaTeX du choix..."
-                              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-900 font-mono outline-none focus:border-blue-500 dark:border-white/10 dark:bg-[#070b14] dark:text-white dark:focus:border-blue-400"
-                            />
-                          </div>
-                        </div>
-
-                        {/* Commentaire sur le distracteur */}
-                        <div className="mt-2 pl-6">
-                          <input
-                            type="text"
-                            value={c.distractorComment}
-                            onChange={(e) => {
-                              const val = e.target.value
-                              setQcmChoices((prev) =>
-                                prev.map((item, i) =>
-                                  i === idx ? { ...item, distractorComment: val } : item
-                                )
-                              )}
-                            }
-                            placeholder="Commentaire pédagogique sur ce distracteur (piège classique du CNC)..."
-                            className="w-full rounded-lg border border-slate-200 bg-slate-100/70 px-3 py-1 text-xs text-slate-700 placeholder-slate-400 outline-none focus:border-slate-400 focus:bg-white dark:border-white/10 dark:bg-[#050810] dark:text-slate-300 dark:placeholder-slate-500 dark:focus:border-slate-600"
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Explication globale */}
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                    Explication KaTeX détaillée de la solution
-                  </label>
-                  <textarea
-                    rows={2}
-                    value={qcmExplanation}
-                    onChange={(e) => setQcmExplanation(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs sm:text-sm font-mono text-slate-900 outline-none focus:border-amber-500 focus:bg-white dark:border-white/10 dark:bg-[#070b14] dark:text-white dark:focus:border-amber-400"
-                  />
-                </div>
-
-                <div className="flex justify-end pt-2">
-                  <button
-                    type="submit"
-                    className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-5 py-2.5 text-xs font-bold text-white shadow-lg transition hover:brightness-110 cursor-pointer"
-                  >
-                    <Plus size={15} weight="bold" />
-                    <span>Ajouter à la Banque de QCM Adaptatif</span>
-                  </button>
-                </div>
-              </form>
-            </div>
-
-            {/* Questions Pool List */}
-            <div className="rounded-2xl border border-slate-200/80 bg-white/80 p-5 shadow-xl backdrop-blur-xl dark:border-white/10 dark:bg-[#0c1628]/90">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-3">
-                Questions Actives dans la Banque ({qcmList.length})
-              </h3>
-
-              <div className="space-y-3">
-                {qcmList.map((q) => (
-                  <div
-                    key={q.id}
-                    className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 transition hover:border-amber-500/40 dark:border-white/10 dark:bg-white/[0.03] dark:hover:border-amber-500/30"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 pb-2 dark:border-white/10">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs font-bold text-amber-600 dark:text-amber-300">{q.id}</span>
-                        <span className="text-xs text-slate-400">•</span>
-                        <span className="text-xs text-slate-700 dark:text-slate-300">{q.lessonTitle}</span>
-                      </div>
-                      <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
-                        <span className="font-mono">{q.targetTimeSeconds}s</span>
-                        <span className="rounded bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 text-xs font-bold text-amber-700 dark:text-amber-300">
-                          Niveau {q.difficulty}/4
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="mt-2.5 text-slate-900 dark:text-slate-100">
-                      <MathFormula math={q.statementLatex} block />
-                    </div>
-
-                    <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                      {q.choices.map((c) => (
-                        <div
-                          key={c.id}
-                          className={`rounded-lg px-2.5 py-1.5 flex items-start gap-2 ${
-                            c.isCorrect
-                              ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-semibold'
-                              : 'bg-white border border-slate-200/70 text-slate-700 dark:bg-white/[0.04] dark:border-white/5 dark:text-slate-300'
-                          }`}
-                        >
-                          <span className="font-mono font-bold">{c.label}.</span>
-                          <div className="min-w-0">
-                            <MathFormula math={c.latex} />
-                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{c.distractorComment}</p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ))}
               </div>
             </div>
           </div>

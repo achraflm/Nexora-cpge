@@ -14,8 +14,7 @@ export type RecentDocument = DocumentReference & { title: string; subject: strin
 
 type Activity = { subjectCode: StudySubject } & (
   | { type: 'document_opened'; eventId: string; document: DocumentReference & { title: string } }
-  | { type: 'study_minute' | 'qcm_completed'; eventId: string }
-  | { type: 'exercise_solved' | 'copy_submitted'; itemId: string }
+  | { type: 'study_minute'; eventId: string }
 )
 
 export const studyActivityEvent = 'nexora-study-activity'

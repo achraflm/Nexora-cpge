@@ -1,41 +1,20 @@
-import { gateway, getSession } from '@/lib/server-auth'
+import { hasTrustedOrigin, mediaType, readRequestBody } from '@/lib/api-request'
+import { proxyStudyJson, studyApiError } from '@/lib/study-api-proxy'
 
-const headers = { 'Cache-Control': 'private, no-store' }
-const error = (message: string, status: number) => Response.json({ message }, { status, headers })
-
-async function proxy(path: string, options: RequestInit = {}) {
-  try {
-    const session = await getSession()
-    if (!session) return error('Connexion requise.', 401)
-    const upstream = await gateway(path, { ...options, headers: { Authorization: `Bearer ${session.accessToken}` } })
-    return new Response(upstream.body, { status: upstream.status, headers: { ...headers, 'Content-Type': 'application/json' } })
-  } catch {
-    return error('Statistiques momentanément indisponibles.', 503)
-  }
-}
+const unavailable = 'Statistiques momentanément indisponibles.'
 
 export function GET() {
-  return proxy('/analytics/me/summary')
+  return proxyStudyJson('/analytics/me/summary', unavailable)
 }
 
 export async function POST(request: Request) {
-  if (request.headers.get('origin') !== (process.env.APP_ORIGIN || 'http://localhost:3000') ||
-      request.headers.get('sec-fetch-site') === 'cross-site') return error('Origine refusée.', 403)
-  if (!request.headers.get('content-type')?.startsWith('application/json')) return error('Format JSON requis.', 415)
-  const reader = request.body?.getReader()
-  if (!reader) return error('Activité manquante.', 400)
-  const decoder = new TextDecoder()
-  let body = ''
-  let length = 0
-  while (true) {
-    const { done, value } = await reader.read()
-    if (done) break
-    length += value.byteLength
-    if (length > 4096) {
-      await reader.cancel()
-      return error('Activité trop volumineuse.', 413)
-    }
-    body += decoder.decode(value, { stream: true })
+  if (!hasTrustedOrigin(request)) return studyApiError('Origine refusée.', 403)
+  if (mediaType(request) !== 'application/json') return studyApiError('Format JSON requis.', 415)
+  const result = await readRequestBody(request, 4096)
+  if (!result.ok) {
+    if (result.reason === 'too-large') return studyApiError('Activité trop volumineuse.', 413)
+    if (result.reason === 'missing') return studyApiError('Activité manquante.', 400)
+    return studyApiError('Activité illisible.', 400)
   }
-  return proxy('/analytics/activities', { method: 'POST', body: body + decoder.decode() })
+  return proxyStudyJson(`/analytics/activities`, unavailable, result.body)
 }

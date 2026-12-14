@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Calendar, Zap, Award } from 'lucide-react'
+import { CadenceIcon, RecordMedalIcon, RegularityIcon } from '@/components/ui/nexora-icons'
 import { StreakBadge } from '@/components/ui/streak-badge'
 
 interface ActivityCellData {
@@ -39,9 +39,9 @@ export function ActivityBar({activity=[],today=new Date().toISOString().slice(0,
     >
       {/* Compact Header with glowing badge */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5">
-          <div className="flex size-6 items-center justify-center rounded-md bg-blue-500/15 text-blue-600 dark:text-blue-400 ring-1 ring-inset ring-blue-500/25">
-            <Calendar className="size-3.5" strokeWidth={1.75} />
+        <div className="flex items-center gap-2">
+          <div className="flex size-7 items-center justify-center rounded-lg border border-slate-200/90 bg-slate-50 text-[#1e3a8a] dark:border-white/10 dark:bg-white/[0.04] dark:text-[#93b8ff]">
+            <RegularityIcon size={15} strokeWidth={1.65} />
           </div>
           <div>
             <h2 id="activity-title" className="text-xs sm:text-[13px] font-bold tracking-[-0.01em] text-[#172033] dark:text-[#eaf2ff]">
@@ -51,19 +51,20 @@ export function ActivityBar({activity=[],today=new Date().toISOString().slice(0,
         </div>
 
         {/* Compact Right KPIs */}
-        <div className="flex items-center gap-1.5 text-xs">
+        <div className="flex items-center gap-2 text-xs">
           <StreakBadge
             length={streak}
             frequency="daily"
             size="sm"
-            className="w-auto flex-row gap-1.5 whitespace-nowrap rounded-xl border-amber-500/25 bg-amber-500/10 px-2 py-1 text-amber-800 [--muted-foreground:#92400e] [--primary:#b45309] dark:text-amber-200 dark:[--muted-foreground:#fde68a] dark:[--primary:#fbbf24] [&_svg]:size-3.5 [&>span:nth-child(2)]:text-xs"
+            subtitle=""
+            className="whitespace-nowrap"
           />
-          <div className="flex items-center gap-1 rounded-full border border-blue-500/30 bg-blue-500/10 px-2.5 py-0.5 text-xs font-bold text-blue-600 dark:text-blue-400 ring-1 ring-inset ring-blue-500/20">
-            <Zap className="size-3 text-blue-500 animate-pulse" strokeWidth={1.75} />
+          <div className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/90 bg-slate-50 px-2.5 py-1 text-xs font-semibold tabular-nums text-slate-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200">
+            <CadenceIcon size={14} strokeWidth={1.7} className="text-[#2563eb] dark:text-[#7ba9ff]" />
             <span>{activeDays} jours actifs</span>
           </div>
           <span className="hidden text-xs font-medium text-[#71809A] sm:inline dark:text-[#91a9c8]">
-            • Assiduité : <strong>{Math.round(activeDays/elapsed*100)}%</strong>
+            · Assiduité : <strong className="tabular-nums text-[#172033] dark:text-[#eaf2ff]">{Math.round(activeDays/elapsed*100)}%</strong>
           </span>
         </div>
       </div>
@@ -141,7 +142,7 @@ export function ActivityBar({activity=[],today=new Date().toISOString().slice(0,
             </div>
           ) : (
             <div className="flex items-center gap-1.5 text-[#71809A] dark:text-[#91a9c8]">
-              <Award className="size-3.5 text-amber-500" strokeWidth={1.75} />
+              <RecordMedalIcon size={14} strokeWidth={1.65} className="text-slate-500 dark:text-slate-400" />
               <span>Sélectionnez un jour pour afficher la durée de révision.</span>
             </div>
           )}

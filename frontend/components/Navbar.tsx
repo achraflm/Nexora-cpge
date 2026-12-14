@@ -8,39 +8,41 @@ import { useRouter, usePathname } from 'next/navigation'
 import {
   Search,
   GraduationCap,
-  LayoutDashboard,
-  BookOpen,
-  ScrollText,
-  PenTool,
-  Sparkles,
-  LifeBuoy,
   ShieldCheck,
   ChevronDown,
   Menu,
   X,
 } from 'lucide-react'
+import {
+  AnnalesIcon,
+  ContactIcon,
+  CourseIcon,
+  DashboardIcon,
+  ProblemsIcon,
+  QcmIcon,
+} from '@/components/ui/nexora-icons'
 import { NexoraLogo } from '@/components/NexoraLogo'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { UserProfilePopover } from '@/components/UserProfilePopover'
 import { StreakBadge } from '@/components/StreakBadge'
 import { getStoredUser, DEMO_STUDENT, UserProfile } from '@/lib/auth'
 
-export type NavTabId = 'dashboard' | 'ressources' | 'cours' | 'annales' | 'problemes' | 'qcm' | 'contact'
+export type NavTabId = 'dashboard' | 'ressources' | 'cours' | 'annales' | 'problemes' | 'contact'
 
 export interface NavItemConfig {
-  id: NavTabId
+  id: NavTabId | 'qcm'
   label: string
   icon: React.ComponentType<{ className?: string; strokeWidth?: number }>
   hasBadge?: string
 }
 
 export const MAIN_NAV_ITEMS: NavItemConfig[] = [
-  { id: 'dashboard', label: 'Tableau de bord', icon: LayoutDashboard },
-  { id: 'cours', label: 'Cours & exercices', icon: BookOpen },
-  { id: 'annales', label: 'Annales', icon: ScrollText },
-  { id: 'problemes', label: 'Problèmes', icon: PenTool },
-  { id: 'qcm', label: 'QCM', icon: Sparkles },
-  { id: 'contact', label: 'Contact', icon: LifeBuoy },
+  { id: 'dashboard', label: 'Tableau de bord', icon: DashboardIcon },
+  { id: 'cours', label: 'Cours & exercices', icon: CourseIcon },
+  { id: 'annales', label: 'Annales', icon: AnnalesIcon },
+  { id: 'problemes', label: 'Problèmes', icon: ProblemsIcon },
+  { id: 'qcm', label: 'QCM (à venir)', icon: QcmIcon },
+  { id: 'contact', label: 'Contact', icon: ContactIcon },
 ]
 
 export interface NavbarProps {
@@ -101,7 +103,8 @@ export function Navbar({
     return () => window.removeEventListener('nexora-user-updated', handleUserUpdate)
   }, [])
 
-  const handleTabClick = (tabId: NavTabId) => {
+  const handleTabClick = (tabId: NavItemConfig['id']) => {
+    if (tabId === 'qcm') return
     setMobileMenuOpen(false)
     if (onSelectTab) {
       onSelectTab(tabId)
@@ -166,7 +169,7 @@ export function Navbar({
           </span>
         </div>
 
-        {/* CENTER: Navigation Items (Épurés, Sans Encombrement, Badge '15' sur QCM) */}
+        {/* Navigation principale */}
         <nav className="hidden xl:flex min-w-0 items-center justify-center gap-1" aria-label="Navigation principale">
           {MAIN_NAV_ITEMS.map(({ id, label, icon: Icon, hasBadge }) => {
             const isActive = activeTab === id
@@ -174,19 +177,20 @@ export function Navbar({
               <button
                 key={id}
                 type="button"
+                disabled={id === 'qcm'}
                 onClick={() => handleTabClick(id)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`flex h-[62px] shrink-0 items-center gap-2 border-b-2 px-3 text-xs font-semibold transition cursor-pointer whitespace-nowrap group ${
+                className={`flex h-[62px] shrink-0 items-center gap-2 border-b-2 px-3 text-xs font-semibold transition cursor-pointer whitespace-nowrap group disabled:cursor-not-allowed disabled:opacity-50 ${
                   isActive
                     ? 'border-[#3978F6] text-[#3978F6] dark:border-[#3978F6] dark:text-white'
                     : 'border-transparent text-[#64748b] hover:border-slate-300 hover:text-[#101b33] dark:text-[#aab8d0] dark:hover:text-white'
                 }`}
               >
                 <Icon
-                  className={`size-4 shrink-0 transition-transform duration-200 group-hover:scale-110 ${
-                    isActive ? 'text-[#3978F6] dark:text-blue-400' : 'text-slate-400 dark:text-slate-400'
+                  className={`size-4 shrink-0 transition-colors duration-200 ${
+                    isActive ? 'text-[#2563eb] dark:text-blue-300' : 'text-slate-400 group-hover:text-slate-600 dark:text-slate-400 dark:group-hover:text-slate-200'
                   }`}
-                  strokeWidth={1.75}
+                  strokeWidth={1.65}
                 />
                 <span>{label}</span>
                 {hasBadge && (
@@ -219,7 +223,10 @@ export function Navbar({
           <div className="relative shrink-0">
             <button
               type="button"
-              onClick={() => setIsProfilePopoverOpen(!isProfilePopoverOpen)}
+              onClick={() => {
+                setMobileMenuOpen(false)
+                setIsProfilePopoverOpen(!isProfilePopoverOpen)
+              }}
               className="inline-flex items-center gap-2 rounded-lg border border-slate-200/90 bg-slate-100/70 px-3 py-1.5 text-sm hover:bg-slate-200/80 hover:border-slate-300 dark:border-white/15 dark:bg-white/5 dark:hover:bg-white/10 dark:hover:border-white/25 transition cursor-pointer text-left focus:outline-none"
               title="Mon compte"
               aria-label="Menu du profil utilisateur"
@@ -258,7 +265,10 @@ export function Navbar({
           {/* Mobile Menu Hamburger Button */}
           <button
             type="button"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            onClick={() => {
+              setIsProfilePopoverOpen(false)
+              setMobileMenuOpen(!mobileMenuOpen)
+            }}
             className="app-menu-trigger flex size-9 shrink-0 items-center justify-center rounded-lg text-[#64748b] hover:bg-black/5 dark:text-[#c4d0e4] dark:hover:bg-white/10 xl:hidden"
             aria-expanded={mobileMenuOpen}
             aria-controls="student-mobile-navigation"
@@ -279,9 +289,10 @@ export function Navbar({
                 <button
                   key={id}
                   type="button"
+                  disabled={id === 'qcm'}
                   onClick={() => handleTabClick(id)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-semibold transition ${
+                  className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
                     isActive
                       ? 'bg-[#3978F6] text-white shadow-md'
                       : 'text-[#64748b] hover:bg-slate-100 dark:text-[#aab8d0] dark:hover:bg-white/5'

@@ -1,6 +1,7 @@
 import { requireSession, gateway } from '@/lib/server-auth'
 import { SessionProvider } from '@/components/SessionProvider'
 import DashboardShell from '@/components/DashboardShell'
+import './documents/workspace.css'
 
 export default async function Page() {
   const session = await requireSession()

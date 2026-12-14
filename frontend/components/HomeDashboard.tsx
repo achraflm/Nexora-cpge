@@ -1,15 +1,28 @@
 'use client'
-import { Zap, ArrowRight, Clock, PenTool, Sparkles, CheckCircle2, Award, Layers3, CalendarCheck, PenLine, Sigma } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
+import {
+  CourseIcon,
+  FormulaPracticeIcon,
+  ProblemsIcon,
+  RecordMedalIcon,
+  RegularityIcon,
+  RevisionTimeIcon,
+  StreakMark,
+  SubmittedCopyIcon,
+  ValidatedCheckIcon,
+} from './ui/nexora-icons'
 import { AchievementBadgesCard } from './AchievementBadgesCard'
 import { ActivityBar } from './ActivityBar'
 import { CpgeBadge } from './CpgeBadge'
-import { StreakBadge } from './ui/streak-badge'
 import type { UserProfile } from '@/lib/auth'
 import type { RecentDocument } from '@/lib/study-activity'
 export interface DashboardData {
   today: string
   year: number
-  totals: { studyMinutes: number; lessonsRead: number; exercisesSolved: number; problemsWritten: number; qcmCompleted: number }
+  totals: {
+    studyMinutes: number; lessonsRead: number; exercisesSolved: number; problemsWritten: number; qcmCompleted: number;
+    copiesSubmitted: number; tdSubmitted: number; concoursSubmitted: number; problemsCompleted: number;
+  }
   subjects: { code: string; name: string; studyMinutes: number; lessonsRead: number; exercisesSolved: number }[]
   streak: { current: number; longest: number }
   heatmap: { date: string; minutes: number }[]
@@ -92,13 +105,15 @@ function RevisionChart({data}:{data:DashboardData|null}) {
   </div>
 }
 
-function StatCard({ icon: Icon, label, value }: { icon: React.ComponentType<{ className?: string; strokeWidth?: number }>; label: string; value: string }) {
+function StatCard({ icon: Icon, label, value }: { icon: React.ComponentType<{ className?: string; strokeWidth?: number; size?: number }>; label: string; value: string }) {
   return (
     <div className="border-l border-[#e4eaf3] pl-4 first:border-l-0 first:pl-0 dark:border-[#1b3152]">
       <p className="text-xs font-medium text-[#71809A] dark:text-[#91a9c8]">{label}</p>
-      <div className="mt-1 flex items-center gap-2">
-        <Icon className="size-4 text-[#3978F6] dark:text-[#6b9bff] shrink-0" strokeWidth={1.75} />
-        <p className="text-xl font-bold tracking-tight text-[#172033] dark:text-[#eaf2ff]">{value}</p>
+      <div className="mt-1.5 flex items-center gap-2">
+        <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-md border border-slate-200/80 bg-slate-50 text-[#1e3a8a] dark:border-white/10 dark:bg-white/[0.04] dark:text-[#93b8ff]">
+          <Icon className="size-3.5" strokeWidth={1.65} />
+        </span>
+        <p className="text-xl font-bold tabular-nums tracking-tight text-[#172033] dark:text-[#eaf2ff]">{value}</p>
       </div>
     </div>
   )
@@ -107,17 +122,17 @@ function StatCard({ icon: Icon, label, value }: { icon: React.ComponentType<{ cl
 export function HomeDashboard({ user, data, onNavigate, onOpenDocument, onRetry }: {
   user: UserProfile
   data: DashboardData | null
-  onNavigate: (tab: 'cours' | 'annales' | 'problemes' | 'qcm') => void
+  onNavigate: (tab: 'cours' | 'annales' | 'problemes') => void
   onOpenDocument: (document: RecentDocument) => void
   onRetry: () => void
 }) {
  const progress=Math.min(100,Math.round((data?.totals.lessonsRead || 0)/40*100))
  const recentDocuments = data?.recentDocuments ?? []
  const goals=[
- {id:'lessons',title:'Approfondir les cours',detail:`${data?.totals.lessonsRead || 0} leçons sur 40`,progress,icon:Layers3},
- {id:'regularity',title:'Objectif régularité',detail:`${data?.streak.current || 0} jours sur 20`,progress:Math.min(100,(data?.streak.current || 0)*5),icon:CalendarCheck},
- {id:'writing',title:'Rédaction soignée',detail:`${data?.totals.problemsWritten || 0} problèmes sur 20`,progress:Math.min(100,(data?.totals.problemsWritten || 0)*5),icon:PenLine},
- {id:'practice',title:'Pratique des exercices',detail:`${data?.totals.exercisesSolved || 0} exercices sur 100`,progress:Math.min(100,data?.totals.exercisesSolved || 0),icon:Sigma}]
+ {id:'lessons',title:'Approfondir les cours',detail:`${data?.totals.lessonsRead || 0} leçons sur 40`,progress,icon:CourseIcon},
+ {id:'regularity',title:'Objectif régularité',detail:`${data?.streak.current || 0} jours sur 20`,progress:Math.min(100,(data?.streak.current || 0)*5),icon:RegularityIcon},
+ {id:'writing',title:'Rédaction soignée',detail:`${data?.totals.problemsWritten || 0} problèmes sur 20`,progress:Math.min(100,(data?.totals.problemsWritten || 0)*5),icon:ProblemsIcon},
+ {id:'practice',title:'Pratique des exercices',detail:`${data?.totals.exercisesSolved || 0} exercices sur 100`,progress:Math.min(100,data?.totals.exercisesSolved || 0),icon:FormulaPracticeIcon}]
  return (
         <main className="relative mx-auto max-w-[1440px] px-5 py-7 lg:px-8 lg:py-9">
           <div className="relative z-10">
@@ -131,7 +146,7 @@ export function HomeDashboard({ user, data, onNavigate, onOpenDocument, onRetry 
               </div>
               <div className="dashboard-actions flex flex-wrap items-center gap-2">
                 <button type="button" onClick={() => onNavigate('cours')} className="ui-button-primary">
-                  <Zap className="size-4" aria-hidden="true" /> Accéder aux cours <ArrowRight className="size-4" aria-hidden="true" />
+                  <CourseIcon size={16} strokeWidth={1.7} /> Accéder aux cours <ArrowRight className="size-4" aria-hidden="true" />
                 </button>
                 <button type="button" onClick={() => onNavigate('annales')} className="ui-button-secondary">Consulter les annales</button>
               </div>
@@ -140,6 +155,7 @@ export function HomeDashboard({ user, data, onNavigate, onOpenDocument, onRetry 
             {/* Glowing divider under header */}
             <div className="glowing-divider mb-6" />{!data && <p role="alert">Statistiques indisponibles. <button className="underline" onClick={onRetry}>Réessayer</button></p>}{user.email.endsWith("@example.test") && <p className="mb-4 text-sm text-blue-500">Compte de démonstration · activités fictives.</p>}
 
+            {data && <>
             {/* Top Row: Profile Card, Radar Chart, Achievements with Glowing Edges */}
             <div className="student-overview grid grid-cols-1 gap-6 xl:grid-cols-[1.1fr_1.45fr_1fr]">
               {/* Student Profile Card */}
@@ -182,22 +198,26 @@ export function HomeDashboard({ user, data, onNavigate, onOpenDocument, onRetry 
                     </div>
                   </div>
 
-                  <div className="mt-4 grid grid-cols-3 divide-x divide-white/15">
-                    <StreakBadge
-                      length={data?.streak.current || 0}
-                      frequency="daily"
-                      size="sm"
-                      className="w-full min-w-0 gap-1 rounded-xl border-white/15 bg-white/5 p-1.5 text-amber-300 [--muted-foreground:#d1def2] [--primary:#fbbf24] [&_svg]:size-5 [&>span:nth-child(2)]:text-base"
-                    />
+                  <div className="mt-5 grid grid-cols-3 divide-x divide-white/15">
+                    <div className="pr-3" role="status" aria-label={`Régularité : ${data?.streak.current || 0} ${(data?.streak.current || 0) === 1 ? 'jour' : 'jours'} de suite`}>
+                      <p className="text-xs text-[#aab8d0]">Série</p>
+                      <p className="mt-1 flex items-center gap-1.5 text-lg font-bold tabular-nums text-white">
+                        <StreakMark size={24} days={data?.streak.current || 0} className="shrink-0" />
+                        <span>
+                          {data?.streak.current || 0}{' '}
+                          <span className="text-xs font-normal text-[#aab8d0]">{(data?.streak.current || 0) === 1 ? 'jour' : 'jours'}</span>
+                        </span>
+                      </p>
+                    </div>
                     <div className="pl-4">
                       <p className="text-xs text-[#aab8d0]">Leçons</p>
-                      <p className="mt-1 text-lg font-bold">
+                      <p className="mt-1 text-lg font-bold tabular-nums">
                         {data?.totals.lessonsRead || 0} <span className="text-xs font-normal text-[#aab8d0]">étudiées</span>
                       </p>
                     </div>
                     <div className="pl-4">
                       <p className="text-xs text-[#aab8d0]">Problèmes</p>
-                      <p className="mt-1 text-lg font-bold">
+                      <p className="mt-1 text-lg font-bold tabular-nums">
                         {data?.totals.problemsWritten || 0} <span className="text-xs font-normal text-[#aab8d0]">rédigés</span>
                       </p>
                     </div>
@@ -225,7 +245,41 @@ export function HomeDashboard({ user, data, onNavigate, onOpenDocument, onRetry 
                   action="Voir les cours"
                   onAction={() => onNavigate('cours')}
                 />
-                <div className="mt-4 overflow-x-auto">
+                {/* Mobile Card List (zero horizontal scroll on phones) */}
+                <div className="mt-4 space-y-2.5 md:hidden">
+                  {!recentDocuments.length && (
+                    <p className="py-4 text-xs text-[#71809A] dark:text-[#91a9c8]">
+                      {data ? 'Les documents que vous ouvrez apparaîtront ici.' : 'Historique indisponible.'}
+                    </p>
+                  )}
+                  {recentDocuments.map((document) => (
+                    <div
+                      key={JSON.stringify([document.section, document.documentId, document.part])}
+                      className="flex items-center justify-between gap-3 rounded-xl border border-[#e4eaf3] bg-white/70 p-3 dark:border-[#1b3152] dark:bg-white/[0.03]"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2 text-[11px] font-semibold text-[#71809A] dark:text-[#91a9c8]">
+                          <span className="text-[#172033] dark:text-[#eaf2ff]">{document.subject}</span>
+                          <span>·</span>
+                          <time dateTime={document.openedAt}>{recentDate.format(new Date(document.openedAt))}</time>
+                        </div>
+                        <p className="mt-1 truncate text-xs font-bold text-[#172033] dark:text-[#eaf2ff]">{document.title}</p>
+                        <p className="mt-0.5 text-[11px] text-[#71809A] dark:text-[#91a9c8]">{documentLabels[document.part]}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onOpenDocument(document)}
+                        aria-label={`Ouvrir ${document.title} (${documentLabels[document.part]})`}
+                        className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#3978F6]/30 bg-[#edf4ff] px-3 py-2 text-xs font-bold text-[#3978F6] transition hover:bg-[#3978F6] hover:text-white dark:border-white/10 dark:bg-[#102342] dark:text-[#8db5ff]"
+                      >
+                        <span>Ouvrir</span>
+                        <ArrowRight className="size-3" strokeWidth={1.75} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-4 hidden overflow-x-auto md:block">
                   <table className="w-full min-w-[620px] border-collapse text-left">
                     <thead>
                       <tr className="border-b border-[#e4eaf3] text-xs font-bold uppercase tracking-wider text-[#71809A] dark:border-[#1b3152] dark:text-[#91a9c8]">
@@ -270,20 +324,20 @@ export function HomeDashboard({ user, data, onNavigate, onOpenDocument, onRetry 
               <section className="glowing-card rounded-2xl p-5 shadow-lg backdrop-blur-md bg-white/80 dark:bg-slate-900/75 border border-slate-200/60 dark:border-white/10">
                 <SectionHeading title="Cette année" />
                 <div className="mt-5 grid grid-cols-2 gap-y-5">
-                  <StatCard icon={Clock} label="Temps de révision" value={`${Math.floor((data?.totals.studyMinutes || 0)/60)} h ${(data?.totals.studyMinutes || 0)%60} min`} />
-                  <StatCard icon={PenTool} label="Copies rendues" value={String(data?.totals.problemsWritten || 0)} />
-                  <StatCard icon={Sparkles} label="QCM complétés" value={String(data?.totals.qcmCompleted || 0)} />
-                  <StatCard icon={CheckCircle2} label="Exercices validés" value={String(data?.totals.exercisesSolved || 0)} />
+                  <StatCard icon={RevisionTimeIcon} label="Temps de révision" value={`${Math.floor((data?.totals.studyMinutes || 0)/60)} h ${(data?.totals.studyMinutes || 0)%60} min`} />
+                  <StatCard icon={SubmittedCopyIcon} label="Copies rendues" value={String(data?.totals.copiesSubmitted || 0)} />
+                  <StatCard icon={ValidatedCheckIcon} label="Exercices validés" value={String(data?.totals.exercisesSolved || 0)} />
                 </div>
                 <div className="mt-5 flex items-center gap-2 border-t border-[#e4eaf3] pt-3.5 text-xs text-[#71809A] dark:border-[#1b3152] dark:text-[#91a9c8]">
-                  <Award className="size-4 text-[#3978F6] dark:text-[#6b9bff] shrink-0" strokeWidth={1.75} />
+                  <RecordMedalIcon size={15} strokeWidth={1.65} className="text-[#1e3a8a] dark:text-[#93b8ff] shrink-0" />
                   <span>
-                    <strong className="text-[#172033] dark:text-[#eaf2ff]">{data?.streak.longest || 0} jours</strong> : votre meilleure série
+                    <strong className="tabular-nums text-[#172033] dark:text-[#eaf2ff]">{data?.streak.longest || 0} jours</strong> : votre meilleure série
                   </span>
                 </div>
               </section>
             </div>
             <div className="mt-6"><ActivityBar activity={data?.heatmap || []} today={data?.today} streak={data?.streak.current || 0} /></div>
+            </>}
           </div>
         </main>
 

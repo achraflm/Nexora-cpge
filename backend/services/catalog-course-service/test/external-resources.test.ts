@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { resourceFilters, resourceSample, resourceUpserts } from '../src/external-resources'
 
-const sample = JSON.parse(readFileSync(new URL('../../../../frontend/lib/catalog-sample.json', import.meta.url), 'utf8'))
+const sample = JSON.parse(readFileSync(new URL('../../../../shared/academic/catalog-sample.json', import.meta.url), 'utf8'))
 
 test('available documents point to actual local PDF files; blocked documents have no fake URL', () => {
   for (const resource of resourceSample.parse(sample)) {

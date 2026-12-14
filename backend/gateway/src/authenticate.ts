@@ -5,40 +5,60 @@ import {
   HttpError,
   type AccessTokenPayload,
 } from '@cnc/common'
-import type { RequestHandler } from 'express'
+import type { Request, RequestHandler, Response } from 'express'
 import jwt from 'jsonwebtoken'
 import { authServiceUrl, isPublicRoute } from './routes'
+
+function readBearerToken(req: Request) {
+  const header = req.header('authorization')
+  return header?.startsWith('Bearer ') ? header.slice(7) : null
+}
+
+export function getSignedAccessToken(res: Response): AccessTokenPayload | undefined {
+  return res.locals.signedAccessToken
+}
+
+export function identifyAccessToken(accessSecret: string): RequestHandler {
+  return (req, res, next) => {
+    const token = readBearerToken(req)
+    if (token) {
+      try {
+        const claims = jwt.verify(token, accessSecret, {
+          algorithms: ['HS256'], issuer: 'nexora-auth', audience: 'nexora-api',
+        }) as AccessTokenPayload
+        if (typeof claims.sub === 'string' && claims.sub && ['STUDENT', 'ADMIN'].includes(claims.role)) {
+          res.locals.signedAccessToken = claims
+        }
+      } catch {
+        // The anonymous quota is checked before the authentication error is returned.
+      }
+    }
+    next()
+  }
+}
 
 /**
  * Middleware central de securite de la gateway :
  *  1. supprime les en-tetes d'identite envoyes par le client (anti-usurpation) ;
- *  2. verifie l'access token JWT (Authorization: Bearer <token>) ;
+ *  2. vérifie l'état de session d'un JWT déjà validé localement ;
  *  3. injecte x-user-id / x-user-role / x-internal-secret pour les microservices.
  */
-export function authenticate(accessSecret: string, internalSecret: string): RequestHandler {
-  const accessUrl = `${authServiceUrl.replace(/\/+$/, '')}/internal/access`
-  return async (req, _res, next) => {
+export function authenticate(internalSecret: string, target = authServiceUrl): RequestHandler {
+  const accessUrl = `${target.replace(/\/+$/, '')}/internal/access`
+  return async (req, res, next) => {
     delete req.headers[HEADER_USER_ID]
     delete req.headers[HEADER_USER_ROLE]
     req.headers[HEADER_INTERNAL_SECRET] = internalSecret
 
-    const header = req.header('authorization')
-    const token = header?.startsWith('Bearer ') ? header.slice(7) : null
+    const token = readBearerToken(req)
 
     if (!token) {
       if (isPublicRoute(req.method, req.path)) return next()
       throw new HttpError(401, 'Authentification requise', 'UNAUTHORIZED')
     }
 
-    let payload: AccessTokenPayload
-    try {
-      payload = jwt.verify(token, accessSecret, {
-        algorithms: ['HS256'], issuer: 'nexora-auth', audience: 'nexora-api',
-      }) as AccessTokenPayload
-      if (typeof payload.sub !== 'string' || !payload.sub || !['STUDENT', 'ADMIN'].includes(payload.role)) {
-        throw new Error('Invalid claims')
-      }
-    } catch {
+    const payload = getSignedAccessToken(res)
+    if (!payload) {
       throw new HttpError(401, 'Jeton d’accès invalide ou expiré.', 'INVALID_TOKEN')
     }
 

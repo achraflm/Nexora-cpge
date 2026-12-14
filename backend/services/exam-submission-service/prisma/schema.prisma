@@ -90,6 +90,7 @@ enum StudyWorkKind {
   td
   concours
   probleme
+  cours
 }
 
 enum StudyWorkTranscriptionStatus {
@@ -108,9 +109,26 @@ model StudyWork {
   transcriptionStatus StudyWorkTranscriptionStatus?
   photo      Bytes?
   photoType  String?       @db.VarChar(16)
+  correction Json?
   updatedAt  DateTime      @updatedAt
 
   @@id([userId, kind, resourceId])
   @@index([userId, updatedAt(sort: Desc)])
   @@map("study_work")
+}
+
+enum StudentActivityType {
+  TD_SUBMITTED
+  CONCOURS_SUBMITTED
+  PROBLEM_SUBMITTED
+}
+
+model StudentActivityEvent {
+  userId       String              @db.Uuid
+  type         StudentActivityType
+  resourceId   String              @db.VarChar(500)
+  occurredAt   DateTime
+
+  @@id([userId, type, resourceId])
+  @@map("student_activity_events")
 }

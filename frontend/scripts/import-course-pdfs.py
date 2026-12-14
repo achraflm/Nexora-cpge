@@ -13,7 +13,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = Path(__file__).resolve().parents[1]
-CATALOG = ROOT / 'lib/catalog-sample.json'
+CATALOG = ROOT.parent / 'shared/academic/catalog-sample.json'
 DEST = ROOT / 'public/cours'
 DEST.mkdir(parents=True, exist_ok=True)
 resources = json.loads(CATALOG.read_text(encoding='utf-8'))

@@ -53,8 +53,4 @@ $$ R\longrightarrow\boxed{\ R-Y\ }\overset{E}{\longrightarrow}\boxed{G(p)}\longr
       ],
     },
   ],
-  quiz: [
-    { question: latex`Deux blocs $G$ et $B$ sont en retour négatif. Quel est le dénominateur de boucle ?`, answers: [latex`$1+GB$`, latex`$1-GB$`, latex`$G+B$`], correct: 0, explanation: latex`La substitution $Y=G(R-BY)$ fait passer $GBY$ à gauche.` },
-    { question: 'Quelle grandeur doit-on vérifier avant le théorème de la valeur finale ?', answers: ['Le nombre de capteurs', 'Les pôles de la grandeur transformée pertinente', 'Le nombre de blocs en chaîne directe'], correct: 1, explanation: 'Des pôles instables peuvent empêcher l’existence d’une valeur finale.' },
-  ],
 }

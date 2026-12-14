@@ -35,7 +35,6 @@ export interface CourseContent {
   source?: CourseSource
   sections: Section[]
   exercises: ExerciseContent[]
-  quiz: { question: string; answers: [string, string, string]; correct: number; explanation: string }[]
 }
 
 export const latex = String.raw

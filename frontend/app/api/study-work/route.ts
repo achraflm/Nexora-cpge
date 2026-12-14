@@ -1,3 +1,4 @@
+import { hasTrustedOrigin, mediaType, readRequestBody } from '@/lib/api-request'
 import { gateway, getSession } from '@/lib/server-auth'
 import { workTex, type StudyWork } from '@/lib/study-work'
 
@@ -48,31 +49,15 @@ export function GET(request: Request) {
 }
 
 export async function PUT(request: Request) {
-  if (request.headers.get('origin') !== (process.env.APP_ORIGIN || 'http://localhost:3000') ||
-      request.headers.get('sec-fetch-site') === 'cross-site') return error('Origine refusée.', 403)
-  const format = request.headers.get('content-type')?.split(';', 1)[0]
+  if (!hasTrustedOrigin(request)) return error('Origine refusée.', 403)
+  const format = mediaType(request)
   if (format !== 'application/json' && format !== 'multipart/form-data') return error('Format de dépôt non reconnu.', 415)
   const maxBytes = format === 'multipart/form-data' ? 16 * 1024 * 1024 : 820_000
-  if (Number(request.headers.get('content-length')) > maxBytes) return error('Copie trop volumineuse.', 413)
-  const reader = request.body?.getReader()
-  if (!reader) return error('Copie manquante.', 400)
-  const chunks: Uint8Array[] = []
-  let size = 0
-  try {
-    while (true) {
-      const { value, done } = await reader.read()
-      if (done) break
-      size += value.byteLength
-      if (size > maxBytes) {
-        await reader.cancel()
-        return error('Copie trop volumineuse.', 413)
-      }
-      chunks.push(value)
-    }
-  } catch {
+  const result = await readRequestBody(request, maxBytes)
+  if (!result.ok) {
+    if (result.reason === 'too-large') return error('Copie trop volumineuse.', 413)
+    if (result.reason === 'missing') return error('Copie manquante.', 400)
     return error('La copie ne peut pas être lue.', 400)
-  } finally {
-    reader.releaseLock()
   }
-  return proxy(request, new Uint8Array(Buffer.concat(chunks, size)))
+  return proxy(request, result.body)
 }

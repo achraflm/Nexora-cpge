@@ -61,10 +61,6 @@ $$ i(t)=0{,}50(1-e^{-t/\tau})\,\mathrm A,\qquad |u_L(t)|=2{,}0e^{-t/\tau}\,\math
         ],
       },
     ],
-    quiz: [
-      { question: 'Quelle grandeur reste continue pour une bobine idéale dont la tension est bornée ?', answers: ['Sa tension', 'Son courant', 'La tension du générateur'], correct: 1, explanation: 'Intégrer la relation entre tension et dérivée du courant autour de la commutation.' },
-      { question: latex`Après combien de temps l’écart à la limite est-il divisé par $e$ dans un circuit RC ?`, answers: [latex`$RC$`, latex`$R/C$`, latex`$1/(RC)$`], correct: 0, explanation: latex`Le facteur transitoire est $e^{-t/(RC)}$.` },
-    ],
   },
   {
     slug: 'induction-electromagnetique', subject: 'PHYS', level: 'SPE', title: 'Induction électromagnétique', domain: 'Électromagnétisme',
@@ -115,10 +111,6 @@ $$ \begin{array}{c|ccc} t\,(\mathrm s)&0&0{,}050&1{,}0\\ \hline e\,(\mathrm V)&5
           { title: 'Sens et ordre de grandeur', latex: latex`Tous les courants sont positifs dans l’orientation annoncée. Le champ qu’ils créent est sortant, ce qui s’oppose à la diminution du champ excitateur. Lorsque la variation du flux s’éteint, le courant tend vers zéro.` },
         ],
       },
-    ],
-    quiz: [
-      { question: 'Un flux positif décroît dans le temps. Quel est le signe de la force électromotrice selon le sens positif choisi ?', answers: ['Positif', 'Négatif', 'Toujours nul'], correct: 0, explanation: 'Faraday prend l’opposé de la dérivée du flux.' },
-      { question: 'Quel angle apparaît dans le flux d’un champ uniforme à travers une surface plane ?', answers: ['L’angle avec la normale orientée', 'L’angle avec le plan de la surface', 'L’angle avec le courant'], correct: 0, explanation: 'Le flux est le produit scalaire du champ et du vecteur surface.' },
     ],
   },
 ]

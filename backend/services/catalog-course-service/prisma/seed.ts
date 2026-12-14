@@ -4,7 +4,7 @@ import { prisma } from '../src/db'
 import { resourceUpserts } from '../src/external-resources'
 
 // Same small selection and local PDF paths as the frontend prototype.
-const sampleUrl = new URL('../../../../frontend/lib/catalog-sample.json', import.meta.url)
+const sampleUrl = new URL('../../../../shared/academic/catalog-sample.json', import.meta.url)
 
 try {
   const sample = JSON.parse(await readFile(sampleUrl, 'utf8'))

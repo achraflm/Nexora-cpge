@@ -33,7 +33,7 @@ import {
 import { MathFormula } from "@/components/MathFormula"
 import { DocumentStudio, type StudioDocument } from "@/components/document-studio"
 import { StudyWorkDeposit } from "@/components/StudyWorkDeposit"
-import { sendStudyActivity, studySubjects } from "@/lib/study-activity"
+import { studySubjects } from "@/lib/study-activity"
 
 // ============================================================================
 // TYPES & DATA
@@ -377,7 +377,6 @@ export function ConcoursPdfExamViewer({
     setExamPhase("submitted")
     setShowSubmitModal(false)
     setShowSoluceUnlocked(true)
-    if (exam) void sendStudyActivity({ type: 'copy_submitted', itemId: exam.id, subjectCode: studySubjects[exam.subjectId] })
   }
 
   const toggleQuestionDone = (id: string) => {
@@ -526,7 +525,7 @@ export function ConcoursPdfExamViewer({
           )}
 
           {/* Right: Actions and Mode Switcher */}
-          <div className={`flex shrink-0 items-center gap-2 sm:gap-3 ${viewerMode === "normal" ? "max-sm:w-full max-sm:justify-end" : ""}`}>
+          <div className={`flex shrink-0 flex-wrap items-center gap-2 sm:gap-3 ${viewerMode === "normal" ? "max-sm:w-full max-sm:justify-end" : ""}`}>
             {viewerMode === "normal" && exam && <StudyWorkDeposit key={exam.id} kind="concours" resourceId={exam.id} title={exam.title} />}
             {viewerMode === "normal" ? (
               <button

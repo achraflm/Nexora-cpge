@@ -319,4 +319,28 @@
   background: rgba(255, 255, 255, 0.25);
 }
 
-@media (prefers-reduced-motion: reduce) { .particle, .silk-shader { animation: none; } }
+@keyframes nexora-flame-flicker {
+  0%, 100% { transform: scale(1, 1) rotate(0deg); }
+  22% { transform: scale(0.95, 1.08) rotate(-2.6deg); }
+  48% { transform: scale(1.05, 0.95) rotate(2.2deg); }
+  74% { transform: scale(0.97, 1.06) rotate(-1.5deg); }
+}
+@keyframes nexora-flame-core {
+  0%, 100% { transform: scale(1, 1); opacity: 0.94; }
+  35% { transform: scale(1.08, 1.12); opacity: 1; }
+  70% { transform: scale(0.93, 0.95); opacity: 0.88; }
+}
+.nexora-flame-outer {
+  transform-box: fill-box;
+  transform-origin: 50% 88%;
+  animation: nexora-flame-flicker 1.9s ease-in-out infinite;
+}
+.nexora-flame-core {
+  transform-box: fill-box;
+  transform-origin: 50% 85%;
+  animation: nexora-flame-core 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .particle, .silk-shader, .nexora-flame-outer, .nexora-flame-core { animation: none; }
+}

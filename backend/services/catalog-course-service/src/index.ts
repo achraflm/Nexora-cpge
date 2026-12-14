@@ -7,6 +7,7 @@ import { recoverConversions } from './resource-converter'
 import { classicalProblems } from './classical-problems'
 import { publishedCourses } from './published-courses'
 import { chapterMaterials } from './chapter-materials'
+import { catalogActivity } from './student-activity'
 
 /**
  * catalog-course-service (CDC 3.1 - service 2) — Sprint 2.
@@ -14,6 +15,7 @@ import { chapterMaterials } from './chapter-materials'
  * Catalogue externe disponible ; les routes de contenus natifs restent au Sprint 2.
  */
 const router = Router()
+router.get('/internal/activity-events', catalogActivity)
 const todo = notImplemented('Sprint 2')
 router.use('/catalog/educational-resources', educationalResources)
 router.use('/catalog/classical-problems', classicalProblems)
@@ -42,6 +44,9 @@ router.post('/catalog/:entity', requireUser('ADMIN'), todo) // chapters | lesson
 router.patch('/catalog/:entity/:id', requireUser('ADMIN'), todo)
 router.delete('/catalog/:entity/:id', requireUser('ADMIN'), todo)
 
-const app = createServiceApp({ name: 'catalog-course-service', internalSecret: requireEnv('INTERNAL_SECRET'), router })
+const app = createServiceApp({
+  name: 'catalog-course-service', internalSecret: requireEnv('INTERNAL_SECRET'), router,
+  checkPostgres: () => prisma.$queryRaw`SELECT 1`,
+})
 startService(app, 'catalog-course-service', portEnv('CATALOG_PORT', 4002))
 void recoverConversions().catch(console.error)

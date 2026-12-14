@@ -39,6 +39,7 @@ export const problemInput = z.object({
   }).strict(),
 }).strict()
 export type ProblemInput = z.infer<typeof problemInput>
+type CorrectionEvidence = Pick<ProblemInput, 'metadata'> & { correctionStatus: string }
 export const progressInput = z.object({
   status:z.enum(['NOT_STARTED','IN_PROGRESS','STATEMENT_COMPLETED','CORRECTION_CONSULTED','MASTERED','TO_REVIEW']).optional(),
   favorite:z.boolean().optional(), saved:z.boolean().optional(), notes:z.string().max(20000).optional(),
@@ -48,11 +49,11 @@ export const progressInput = z.object({
 function validSource(source:z.infer<typeof sourceSchema> | null) {
   return !!source && !!(source.access==='LOCAL'?source.resourceId:source.documentUrl) && !!source.verifiedAt && !!source.evidence && source.originalConfirmed && !!(source.author || source.institution)
 }
-export function correctionAvailable(problem: Pick<ProblemInput,'correctionStatus'|'metadata'>) {
+export function correctionAvailable(problem: CorrectionEvidence) {
   return verifiedCorrections.has(problem.correctionStatus) && validSource(problem.metadata.correction) &&
     (problem.correctionStatus !== 'OFFICIAL' || !!problem.metadata.correction?.officialEvidence)
 }
-export function publicationErrors(problem:ProblemInput, target:string) {
+export function publicationErrors(problem: CorrectionEvidence & { tracks: readonly string[] }, target:string) {
   const issues:string[]=[]
   const index=stages.indexOf(target as typeof stages[number])
   if(target==='REJECTED' || target==='DISCOVERED')return issues
@@ -77,11 +78,11 @@ export function publicationErrors(problem:ProblemInput, target:string) {
 export function transitionAllowed(from:string,to:string) {
   if(to==='REJECTED' || to==='DISCOVERED')return true
   if(from==='STATEMENT_VERIFIED' && to==='COPYRIGHT_REVIEWED')return true // publication sans corrigé
-  return from!=='REJECTED' && stages.indexOf(to as any)===stages.indexOf(from as any)+1 && to!=='REJECTED'
+  return from!=='REJECTED' && stages.findIndex(stage => stage === to)===stages.findIndex(stage => stage === from)+1 && to!=='REJECTED'
 }
 
 // A pending correction is never leaked to a student through the metadata API.
-export function publicMetadata(problem:Pick<ProblemInput,'correctionStatus'|'metadata'>) {
+export function publicMetadata(problem: CorrectionEvidence) {
   const {editorialNote,...metadata}=problem.metadata
   return {...metadata,correction:correctionAvailable(problem)?metadata.correction:null}
 }

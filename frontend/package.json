@@ -7,12 +7,13 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/*.test.mjs",
     "postinstall": "node scripts/copy-pdfjs-assets.mjs",
     "annales:sync": "node scripts/download-cnc-annales.mjs",
     "annales:official": "node scripts/download-official-annales.mjs"
   },
   "dependencies": {
-    "@base-ui/react": "^1.5.0",
     "@phosphor-icons/react": "^2.1.10",
     "@radix-ui/react-slot": "^1.5.0",
     "@types/katex": "^0.16.8",

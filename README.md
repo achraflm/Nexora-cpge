@@ -74,7 +74,7 @@ Le projet est séparé en **deux applications indépendantes** (chacune avec son
 - Chaque **microservice** possède son propre schéma Prisma et son propre schéma PostgreSQL (`auth`, `catalog`, `exam`, `analytics`, `contact`, `qcm`).
 - `packages/common` contient le code partagé : chargement de l'environnement, gestion des erreurs, contexte d'authentification, fabrique d'application Express.
 
-> **Note :** le frontend est actuellement un prototype autonome (authentification simulée via `localStorage`, données dans `frontend/lib/`). Il n'est pas encore branché sur le backend.
+> Les routes serveur Next.js transmettent les requêtes authentifiées à la passerelle Express.
 
 ---
 
@@ -103,7 +103,7 @@ Le projet est séparé en **deux applications indépendantes** (chacune avec son
 ├── frontend/                      Application Next.js (interface étudiant + back-office)
 │   ├── app/                       Pages : /, /login, /signup, /admin, /parametres, /pochettes
 │   ├── components/                Composants UI (Double Mode, AdminBackOffice, lecteur PDF, …)
-│   ├── lib/                       Auth simulée, bases de données des annales et problèmes
+│   ├── lib/                       Sessions, catalogue des annales et des problèmes
 │   ├── public/                    Annales PDF, logos, assets pdf.js
 │   └── scripts/                   Téléchargement des annales, copie des assets pdf.js
 │
@@ -318,3 +318,7 @@ Le détail (ce qui est fait, ce qui reste à faire, logique du code) se trouve d
 ---
 
 > Les sujets d'annales présents dans `frontend/public/annales/` restent la propriété de leurs organismes respectifs (CNC, CCINP, Centrale-Supélec, Mines-Ponts) et sont fournis à des fins pédagogiques.
+
+## Soutenance
+
+Le [chapitre LaTeX de soutenance](documentation/chapters/synthese-soutenance.tex) est inclus dans [le rapport](documentation/main.tex).

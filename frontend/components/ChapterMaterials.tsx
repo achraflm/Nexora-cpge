@@ -2,7 +2,7 @@
 
 import { FileText } from 'lucide-react'
 import type { ChapterMaterial } from '@/lib/chapter-materials'
-import { chapterLatexSections } from '@/lib/chapter-latex'
+import { chapterLatexSections } from '../../shared/academic/chapter-latex'
 import { CourseLatex } from './CourseLatex'
 
 export function ChapterLatexContent({ source }: { source: string }) {

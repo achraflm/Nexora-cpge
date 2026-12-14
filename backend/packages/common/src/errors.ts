@@ -23,6 +23,10 @@ export const notFoundHandler: RequestHandler = (req, res) => {
  * promesses rejetees des handlers async ici.
  */
 export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
+  if (err?.type === 'encoding.unsupported' || err?.type === 'charset.unsupported') {
+    res.status(415).json({ error: 'UNSUPPORTED_BODY_ENCODING', message: 'Encodage du corps non pris en charge' })
+    return
+  }
   if (err?.type === 'entity.parse.failed' || err?.type === 'entity.too.large') {
     res.status(err.type === 'entity.too.large' ? 413 : 400).json({ error: 'INVALID_BODY', message: 'Corps JSON invalide ou trop volumineux' })
     return

@@ -246,7 +246,7 @@ export default function ParametresPage() {
   const strength = getPasswordStrength()
 
   return (
-    <div className="learning-shell min-h-screen bg-transparent text-slate-800 dark:text-slate-100 flex flex-col font-sans transition-colors duration-200">
+    <div className="learning-shell student-shell min-h-screen bg-slate-50 dark:bg-[#070e1d] text-slate-800 dark:text-slate-100 flex flex-col font-sans transition-colors duration-200">
       {/* Global Unified Top Navbar */}
       <Navbar
         currentUser={currentUser}
@@ -279,9 +279,9 @@ export default function ParametresPage() {
               <span>/</span>
               <span className="text-indigo-600 dark:text-indigo-400 font-bold">Paramètres du compte</span>
             </div>
-            <h1 className="mt-2 text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-3">
+            <h1 className="mt-2 text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight flex flex-wrap items-center gap-2.5">
               <span>Paramètres du Compte</span>
-              <span className="rounded-full bg-indigo-500/10 border border-indigo-500/30 px-3 py-1 font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400">
+              <span className="shrink-0 whitespace-nowrap rounded-full bg-indigo-500/10 border border-indigo-500/30 px-3 py-1 font-mono text-xs font-bold text-indigo-600 dark:text-indigo-300">
                 Session Active
               </span>
             </h1>
@@ -355,14 +355,14 @@ export default function ParametresPage() {
                     className={`flex w-full items-center gap-3.5 rounded-2xl p-3 text-left transition cursor-pointer ${
                       isActive
                         ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/25 font-bold'
-                        : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white'
+                        : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-200 dark:hover:bg-white/5 dark:hover:text-white'
                     }`}
                   >
                     <div
                       className={`flex size-9 shrink-0 items-center justify-center rounded-xl transition ${
                         isActive
                           ? 'bg-white/20 text-white'
-                          : 'bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300'
+                          : 'bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-200'
                       }`}
                     >
                       <Icon size={18} weight={isActive ? 'fill' : 'bold'} />
@@ -371,7 +371,7 @@ export default function ParametresPage() {
                       <p className="text-xs font-bold">{item.label}</p>
                       <p
                         className={`text-xs truncate ${
-                          isActive ? 'text-indigo-100' : 'text-slate-400 dark:text-slate-500'
+                          isActive ? 'text-indigo-100' : 'text-slate-500 dark:text-slate-400'
                         }`}
                       >
                         {item.desc}

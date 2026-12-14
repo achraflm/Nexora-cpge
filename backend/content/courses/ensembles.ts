@@ -94,9 +94,4 @@ Pour des ensembles finis de même cardinal, injection et surjection sont équiva
       ],
     },
   ],
-  quiz: [
-    { question: latex`Quelle opération est toujours préservée par une image réciproque $f^{-1}$ ?`, answers: ['Intersection', 'Aucune opération', 'Uniquement les unions disjointes'], correct: 0, explanation: 'On ramène chaque condition d’appartenance à la même image.' },
-    { question: 'Une application est bijective si chaque élément de l’arrivée possède combien d’antécédents ?', answers: ['Au moins deux', 'Un seul', 'Au plus un'], correct: 1, explanation: 'Atteindre chaque élément garantit l’existence, et l’injection garantit l’unicité.' },
-    { question: latex`Si $f$ et $g$ sont des bijections composables, quel est l’inverse de $g\circ f$ ?`, answers: [latex`$g^{-1}\circ f^{-1}$`, latex`$f\circ g$`, latex`$f^{-1}\circ g^{-1}$`], correct: 2, explanation: 'Les opérations s’annulent dans l’ordre inverse.' },
-  ],
 }

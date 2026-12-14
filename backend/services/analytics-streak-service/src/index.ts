@@ -1,6 +1,7 @@
 import { createServiceApp, currentUser, requireUser, portEnv, requireEnv, startService } from '@cnc/common'
 import { dashboard } from './dashboard'
 import { activityInput, recordActivity } from './activities'
+import { prisma } from './db'
 import { Router } from 'express'
 import { z } from 'zod'
 
@@ -33,5 +34,8 @@ router.get('/analytics/me/summary', requireUser(), async (req, res) => {
   res.json(await dashboard(currentUser(req).id))
 })
 
-const app = createServiceApp({ name: 'analytics-streak-service', internalSecret: requireEnv('INTERNAL_SECRET'), router })
+const app = createServiceApp({
+  name: 'analytics-streak-service', internalSecret: requireEnv('INTERNAL_SECRET'), router,
+  checkPostgres: () => prisma.$queryRaw`SELECT 1`,
+})
 startService(app, 'analytics-streak-service', portEnv('ANALYTICS_PORT', 4004))

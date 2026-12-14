@@ -107,9 +107,4 @@ Toute application linéaire définie sur un espace de dimension finie est contin
       ],
     },
   ],
-  quiz: [
-    { question: 'Dans un espace normé quelconque, quelle implication est toujours vraie ?', answers: ['Une partie fermée est compacte', 'Une partie fermée et bornée est compacte', 'Une partie compacte est fermée et bornée'], correct: 2, explanation: 'La réciproque pour les parties fermées et bornées vaut en dimension finie.' },
-    { question: latex`Quelle est l’adhérence de $]0,1[$ dans $\mathbb R$ ?`, answers: [latex`$[0,1]$`, latex`$]0,1[$`, latex`$\{0,1\}$`], correct: 0, explanation: 'Les deux extrémités sont limites de suites de points de l’intervalle ouvert.' },
-    { question: latex`Quel objet définit la norme subordonnée d’un opérateur linéaire continu $u$ ?`, answers: [latex`Le supremum de $\|u(x)\|$ sur tout $E$`, latex`Le supremum de $\|u(x)\|$ pour $\|x\|\le1$`, latex`La norme de $u(0)$`], correct: 1, explanation: 'L’homogénéité permet de prendre le supremum sur la boule unité.' },
-  ],
 }

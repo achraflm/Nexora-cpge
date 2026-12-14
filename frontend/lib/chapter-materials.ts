@@ -1,4 +1,4 @@
-import type { programmeSubjects } from './cpge-programme'
+import type { programmeSubjects } from '../../shared/academic/cpge-programme'
 import type { CourseDocument } from './pdf-course-chapters'
 
 export interface ChapterMaterial {
