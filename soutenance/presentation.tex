@@ -1,0 +1,160 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[french]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,graphicx,tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\definecolor{Navy}{HTML}{12233D}
+\definecolor{Blue}{HTML}{235DD7}
+\definecolor{Muted}{HTML}{4B5E77}
+\definecolor{Pale}{HTML}{EDF4FF}
+\setbeamercolor{normal text}{fg=Navy,bg=white}
+\setbeamercolor{frametitle}{fg=Navy}
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=0.65cm,text margin right=0.65cm}
+\setbeamertemplate{frametitle}{\vspace{0.16cm}\insertframetitle\par\vspace{0.12cm}{\color{Blue}\rule{0.75cm}{1.4pt}}}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamertemplate{footline}{\hbox to \paperwidth{\hspace{0.65cm}\scriptsize\color{Muted}Nexora CPGE\hfill\insertframenumber\,/\,\inserttotalframenumber\hspace{0.65cm}}\vspace{0.18cm}}
+\hypersetup{pdftitle={Nexora CPGE - Soutenance},pdfsubject={Fonctionnalites implementees et demonstration}}
+\newcommand{\captured}[1]{\includegraphics[width=\linewidth,height=5.65cm,keepaspectratio]{captures/#1.png}}
+\newcommand{\point}[2]{\textcolor{Blue}{\textbf{#1}}\par#2\par\vspace{0.27cm}}
+\newcommand{\screenframe}[5]{%
+  \begin{frame}[t]{#1}
+    \begin{columns}[T,onlytextwidth]
+      \begin{column}{0.71\textwidth}
+        {\centering\captured{#2}\par}
+        {\scriptsize\color{Muted}#3}
+      \end{column}
+      \begin{column}{0.26\textwidth}
+        \vspace{0.25cm}#4
+      \end{column}
+    \end{columns}
+    \note{#5}
+  \end{frame}%
+}
+\begin{document}
+\begin{frame}[plain]
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.36\textwidth}
+      {\small\textcolor{Blue}{\bfseries SOUTENANCE}}\par\vspace{0.32cm}
+      {\fontsize{32}{35}\selectfont\bfseries Nexora CPGE}\par\vspace{0.34cm}
+      {\large Une plateforme de préparation au CNC}\par\vspace{0.4cm}
+      {\small\color{Muted}Du cours consulté au travail enregistré}
+    \end{column}
+    \begin{column}{0.61\textwidth}
+      \includegraphics[width=\linewidth]{captures/tableau-de-bord.png}
+    \end{column}
+  \end{columns}
+  \note{Présenter Nexora comme un espace de travail pour les étudiants de CPGE. Passer rapidement au parcours étudiant.}
+\end{frame}
+
+\begin{frame}[t]{Le parcours que nous allons démontrer}
+  \vspace{0.55cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      {\LARGE\bfseries Préparer un concours\par}
+      \vspace{0.3cm}
+      Les étudiants consultent des cours et des sujets, organisent leurs travaux et retrouvent leurs progrès.
+      \vspace{0.38cm}\par
+      {\color{Blue}\bfseries MP, PSI et TSI}\par
+      {\color{Muted}Niveaux SUP et SPE}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \point{01 \quad Se connecter}{Retrouver son tableau de bord.}
+      \point{02 \quad Consulter et travailler}{Ouvrir une ressource et retrouver une copie déposée.}
+      \point{03 \quad Suivre son activité}{Vérifier les indicateurs et retrouver les demandes d’assistance.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\screenframe{Connexion et espace étudiant}{connexion}
+  {Écran de connexion de la version de démonstration.}
+  {\point{Session}{Le serveur Next.js gère la session et envoie les requêtes protégées à l’API.}
+   \point{Rôles}{L’étudiant et l’administrateur disposent de parcours distincts.}}
+  {Expliquer le rôle du cookie de session sans afficher d’identifiants.}
+
+\screenframe{Consulter les cours et les TD}{ressources}
+  {Chapitres de mathématiques du niveau SUP.}
+  {\point{Catalogue}{Les filtres aident à retrouver les ressources disponibles par niveau et par matière.}
+   \point{Lecture}{Le site ouvre les cours et les TD publiés.}}
+  {Choisir un document préparé à l’avance si vous passez à la démonstration en direct.}
+
+\screenframe{Ouvrir un chapitre et passer à la pratique}{lecture-cours}
+  {Chapitre « Éléments de logique » ouvert dans l’application.}
+  {\point{Fiche interactive}{KaTeX affiche les formules au fil des explications.}
+   \point{Travail personnel}{Depuis le chapitre, l’étudiant peut ouvrir le TD ou déposer son travail.}}
+  {Montrer les formules affichées, puis faire le lien entre le cours et le dépôt visible plus loin.}
+
+\screenframe{Préparer le concours avec les annales}{annales}
+  {Entrée du parcours des annales et concours.}
+  {\point{Repérage}{L’étudiant parcourt les sujets disponibles dans la banque d’annales.}
+   \point{Entraînement}{Il peut consulter un énoncé, puis retrouver son travail.}}
+  {Si le jury interroge sur le mode concours, situer le périmètre des sessions côté serveur.}
+
+\screenframe{S’exercer avec les problèmes classiques}{problemes}
+  {Bibliothèque de problèmes par matière.}
+  {\point{Choix du sujet}{La bibliothèque organise les problèmes par matière et présente leurs métadonnées.}
+   \point{Progression}{L’étudiant peut enregistrer des problèmes et tenir des notes de travail.}}
+  {Montrer la différence entre consulter une ressource et suivre un travail personnel au sens fonctionnel.}
+
+\screenframe{Retrouver ses travaux dans les pochettes}{pochettes}
+  {Espace de révision et copie déposée avec le compte fictif.}
+  {\point{Dépôt}{Un travail est associé au compte étudiant et à sa ressource.}
+   \point{Organisation}{Les pochettes servent à retrouver les copies et les notes personnelles.}}
+  {La démonstration peut utiliser une copie déjà déposée et expliquer la clé compte, type, ressource.}
+
+\screenframe{Échanger avec l’administration}{assistance}
+  {Exemple de demande pédagogique sur un compte de démonstration.}
+  {\point{Demande}{L’étudiant ouvre une demande ou signale une erreur sur une ressource.}
+   \point{Suivi}{Les réponses restent dans le même fil. L’administration traite les demandes depuis son espace.}}
+  {Le ticket est fictif. Expliquer le lien entre la réponse et la notification étudiante.}
+
+\screenframe{Traiter les demandes reçues}{administration}
+  {Liste des demandes de démonstration côté administration.}
+  {\point{Accès}{Les routes d’administration vérifient le rôle de l’utilisateur.}
+   \point{Actions}{Le back-office donne accès aux comptes, aux ressources et aux demandes.}}
+  {Montrer une section de l’administration si le jury souhaite voir la différence de rôle.}
+
+\begin{frame}[t]{Comment une action rejoint le tableau de bord}
+  \vspace{0.65cm}
+  \centering
+  \begin{tikzpicture}[
+    node distance=0.25cm,
+    stage/.style={draw=Blue!45,fill=Pale,rounded corners=4pt,minimum width=3.1cm,minimum height=1.55cm,align=center,text=Navy},
+    flow/.style={-{Latex[length=2.2mm]},draw=Blue,semithick}]
+    \node[stage] (front) {\textbf{Navigateur}\\React et Next.js};
+    \node[stage,right=of front] (proxy) {\textbf{Passerelle API}\\Express et Redis};
+    \node[stage,right=of proxy] (service) {\textbf{Service métier}\\Dépôt ou activité};
+    \node[stage,right=of service] (db) {\textbf{Base de données}\\Prisma et PostgreSQL};
+    \draw[flow] (front) -- (proxy);
+    \draw[flow] (proxy) -- (service);
+    \draw[flow] (service) -- (db);
+  \end{tikzpicture}
+  \vspace{0.7cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.44\textwidth}
+      \point{Écriture cohérente}{Le service conserve la copie et son événement d’activité dans une même transaction.}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \point{Compteurs fiables}{Le suivi déduplique les événements rejoués et regroupe l’activité selon la date locale de Casablanca.}
+    \end{column}
+  \end{columns}
+  \note{Suivre les quatre étapes et expliquer pourquoi le tableau de bord utilise les événements métier.}
+\end{frame}
+
+\begin{frame}[t]{Ce que la démonstration établit}
+  \vspace{0.45cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \point{Parcours disponibles}{Connexion, consultation des ressources, organisation des travaux, suivi et assistance.}
+      \point{Vérifications}{Typage, tests de la branche, migrations PostgreSQL et scénario d’activité.}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \point{QCM adaptatif}{Le moteur est implémenté. Les routes de session restent à raccorder.}
+      \point{Sessions de concours}{La consultation des annales est disponible. La persistance des sessions chronométrées reste à développer.}
+    \end{column}
+  \end{columns}
+  \vspace{0.25cm}
+  {\large\bfseries Nexora relie les ressources de préparation au suivi du travail étudiant.}
+  \note{Conclure sur la continuité du parcours et annoncer une amélioration concrète, le raccordement du QCM.}
+\end{frame}
+\end{document}

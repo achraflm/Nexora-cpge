@@ -1,0 +1,266 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern,graphicx,geometry,xcolor,booktabs,tabularx,array,listings,fancyhdr,tikz,xurl}
+\usepackage[colorlinks=true,linkcolor=Ink,urlcolor=Accent]{hyperref}
+\usetikzlibrary{arrows.meta,positioning}
+\geometry{left=23mm,right=23mm,top=23mm,bottom=24mm,headheight=15pt}
+\definecolor{Ink}{HTML}{12233D}
+\definecolor{Accent}{HTML}{235DD7}
+\definecolor{Soft}{HTML}{EDF4FF}
+\definecolor{Muted}{HTML}{4B5E77}
+\definecolor{CodeComment}{HTML}{42645D}
+\color{Ink}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\tabcolsep}{6pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{Muted}NEXORA CPGE}
+\fancyhead[R]{\small\color{Muted}Rapport technique de soutenance}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\hypersetup{pdftitle={Nexora CPGE, rapport technique de soutenance}}
+\lstdefinelanguage{TypeScript}{
+  keywords={const,let,async,await,return,export,function,if,throw,new,for,of,type},
+  sensitive=true,morecomment=[l]{//},morestring=[b]',morestring=[b]"
+}
+\lstset{language=TypeScript,basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{Soft},keywordstyle=\color{Accent}\bfseries,
+  commentstyle=\color{CodeComment},stringstyle=\color{CodeComment},
+  breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false,
+  frame=none,xleftmargin=0.55em,xrightmargin=0.4em,aboveskip=5pt,belowskip=6pt,
+  literate={é}{{\'e}}1 {è}{{\`e}}1 {à}{{\`a}}1 {û}{{\^u}}1 {ô}{{\^o}}1 {ç}{{\c c}}1 {’}{{'}}1}
+\newcommand{\repo}{https://github.com/achraflm/Nexora-cpge}
+\newcommand{\revision}{f2d19a3a9467d30ba968672da9f420f8a04d9c79}
+\newcommand{\Source}[3]{{\small\color{Muted}Source \href{\repo/blob/\revision/#1\#L#2-L#3}{\nolinkurl{#1}}, lignes #2 à #3.}\par}
+\newcommand{\Extrait}[4]{\Source{#2}{#3}{#4}\lstinputlisting[firstnumber=#3,numbers=left,numberstyle=\tiny\color{Muted},numbersep=4pt]{extraits/#1.txt}}
+\newcommand{\Capture}[2]{\par\noindent\includegraphics[width=\linewidth]{captures/#1.png}\par{\small\color{Muted}#2}\par}
+\newcommand{\DeuxCaptures}[4]{%
+  \noindent\begin{minipage}[t]{0.485\linewidth}\Capture{#1}{#2}\end{minipage}\hfill
+  \begin{minipage}[t]{0.485\linewidth}\Capture{#3}{#4}\end{minipage}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+\begin{titlepage}
+  \vspace*{13mm}
+  {\color{Accent}\rule{42mm}{2pt}}\par\vspace{6mm}
+  {\large\color{Accent}\bfseries RAPPORT TECHNIQUE DE SOUTENANCE\par}
+  \vspace{4mm}
+  {\fontsize{38}{42}\selectfont\bfseries Nexora CPGE\par}
+  \vspace{5mm}
+  {\Large Plateforme de préparation\\au Concours national commun\par}
+  \vspace{7mm}
+  {\large Fonctionnalités, architecture et extraits d’implémentation\par}
+  \vspace{11mm}
+  \Capture{tableau-de-bord}{Tableau de bord du compte fictif utilisé pour la démonstration.}
+  \vfill
+  \href{\repo/tree/codex/nexora-soutenance}{Dépôt Nexora CPGE — branche de soutenance}\par
+  {\small\color{Muted}Les captures proviennent de l’application exécutée localement avec des données fictives.}
+\end{titlepage}
+
+\tableofcontents
+\vspace{7mm}
+
+\section*{Résumé}
+\addcontentsline{toc}{section}{Résumé}
+Nexora CPGE accompagne la préparation aux concours. Un étudiant peut retrouver
+ses ressources, consulter un sujet, enregistrer son travail et suivre son
+activité. Les outils d’administration et d’assistance s’appuient sur le même
+système de comptes. Le rapport décrit ce parcours, puis suit une action depuis
+l’interface jusqu’à son enregistrement dans PostgreSQL.
+
+Les extraits sont reproduits à partir du code TypeScript du dépôt. Ils
+illustrent la session, le routage, l’enregistrement d’une tentative, le dépôt
+d’un travail, le calcul de la date locale et une réponse d’assistance.
+
+\clearpage
+\clearpage
+\section{Périmètre fonctionnel}
+
+La plateforme vise les classes préparatoires et la préparation du CNC
+marocain. Les parcours prennent en compte les filières MP, PSI et TSI et les
+niveaux SUP et SPE. Les contenus effectivement publiés varient selon les
+matières et les niveaux.
+
+\begin{tabularx}{\linewidth}{@{}p{0.25\linewidth}Y@{}}
+\toprule
+\textbf{Parcours} & \textbf{Action proposée à l’utilisateur}\\
+\midrule
+Comptes et tableau de bord & Se connecter, consulter son profil et suivre son activité.\\[3pt]
+Cours et TD & Rechercher des ressources publiées, consulter un document et travailler sur des exercices.\\[3pt]
+Annales et problèmes & Parcourir les sujets, consulter les documents disponibles et retrouver ses problèmes enregistrés.\\[3pt]
+Copies et pochettes & Déposer un travail rattaché à une ressource, puis retrouver ses copies et notes personnelles.\\[3pt]
+Assistance & Ouvrir une demande, signaler un erratum et suivre les réponses.\\[3pt]
+Administration & Accéder à la gestion des comptes, des ressources et des demandes selon le rôle.\\
+\bottomrule
+\end{tabularx}
+
+\vspace{7mm}
+\DeuxCaptures{lecture-cours}{Fiche « Éléments de logique » avec rendu KaTeX.}
+             {annales}{Entrée vers les sujets de concours.}
+
+\subsection{Démonstration proposée}
+La démonstration commence par le tableau de bord d’un compte étudiant fictif.
+Elle passe ensuite par le catalogue et l’espace des pochettes. Le chapitre
+« Assistance et administration » montre une demande pédagogique d’exemple.
+Une copie existante permet de présenter le résultat visible du dépôt, puis
+d’expliquer ce que le service enregistre.
+
+\clearpage
+\section{Architecture et technologies}
+
+\begin{center}
+\begin{tikzpicture}[
+  stage/.style={draw=Accent!45,fill=Soft,rounded corners=4pt,minimum width=3.6cm,minimum height=1.3cm,align=center},
+  flow/.style={-{Latex[length=2mm]},draw=Accent,semithick},node distance=0.35cm]
+  \node[stage] (web) {\textbf{Interface Next.js}\\React et TypeScript};
+  \node[stage,right=of web] (gateway) {\textbf{Passerelle Express}\\Routage et quotas Redis};
+  \node[stage,right=of gateway] (services) {\textbf{Services métier}\\Prisma et PostgreSQL};
+  \draw[flow] (web) -- (gateway);
+  \draw[flow] (gateway) -- (services);
+\end{tikzpicture}
+\end{center}
+
+\begin{tabularx}{\linewidth}{@{}p{0.25\linewidth}Y@{}}
+\toprule
+\textbf{Couche} & \textbf{Rôle des technologies}\\
+\midrule
+Interface & Next.js organise les routes et React les composants. TypeScript décrit les contrats. Tailwind CSS met en forme l’interface. PDF.js affiche les documents PDF et KaTeX les expressions mathématiques.\\[3pt]
+Passerelle et services & Express route les requêtes vers les domaines identité, catalogue, copies, activité, assistance et QCM. Zod valide les données d’entrée.\\[3pt]
+Persistance & Prisma accède aux schémas PostgreSQL propres aux services. Les migrations définissent les tables, relations et contraintes. Redis sert aux quotas partagés de la passerelle.\\[3pt]
+Exécution locale & Node.js exécute l’application et ses services. Docker Compose fournit notamment PostgreSQL et Redis pour le développement.\\
+\bottomrule
+\end{tabularx}
+
+\subsection{Le dépôt}
+\texttt{frontend/} contient l’interface et les routes serveur Next.js.
+\texttt{backend/} contient la passerelle et les services Express.
+\texttt{shared/} centralise des définitions utilisées par plusieurs couches.
+\texttt{microservices/} contient une fondation NestJS autonome avec des
+contrôles de santé. La version présentée utilise les services Express pour
+les traitements métier.
+
+\subsection{La chaîne HTTP}
+La passerelle identifie le jeton présenté, applique les quotas avant et
+après l’authentification, puis transmet la requête au service cible.
+Le préfixe \texttt{/api} est réécrit à l’entrée du service.
+\Extrait{passerelle}{backend/gateway/src/app.ts}{30}{41}
+
+\clearpage
+\section{Connexion, catalogue et exercices}
+
+\subsection{Session et droits}
+À la connexion, la route serveur Next.js valide la requête et enregistre le
+jeton de rafraîchissement dans un cookie \texttt{HttpOnly}. Pour une page
+protégée, le serveur lit ce cookie et récupère une session via la passerelle.
+Le service métier applique ensuite ses règles de rôle et de propriété.
+L’interface de gestion des comptes s’appuie sur les routes réservées au rôle
+administrateur.
+
+\Extrait{session}{frontend/lib/server-auth.ts}{53}{61}
+
+\subsection{Catalogue et tentative}
+Le catalogue organise les ressources autour des matières, chapitres et
+leçons. Un étudiant peut consulter une ressource publiée et travailler sur
+les exercices associés. Pour enregistrer une tentative, la route contrôle le
+rôle, vérifie l’exercice et utilise une clé composée de l’étudiant, de
+l’exercice et d’un identifiant de requête. Une relance est comparée avec la
+tentative déjà enregistrée. Un événement métier est créé pour une résolution
+éligible, dans la même transaction.
+
+\Extrait{tentative}{backend/services/catalog-course-service/src/published-courses.ts}{94}{105}
+
+\clearpage
+\section{Dépôt de travaux et suivi}
+
+\subsection{Enregistrement d’une copie}
+Le service identifie chaque travail par la clé
+\nolinkurl{userId_kind_resourceId}. L’opération
+\texttt{upsert} crée une copie au premier dépôt et la met à jour lors d’un
+nouvel enregistrement. Le dépôt et l’événement associé appartiennent à une
+même transaction. Pour une révision ultérieure, l’étudiant retrouve le
+travail depuis les pochettes.
+
+\Extrait{depot}{backend/services/exam-submission-service/src/study-work.service.ts}{48}{61}
+
+Les copies déposées sont conservées par le serveur. L’organisation locale
+des pochettes et leurs pièces jointes utilisent IndexedDB dans le navigateur.
+
+\subsection{Compteurs et dates d’étude}
+Le service identifie un dépôt de TD, de problème ou d’annale à partir du type
+de travail. La clé de l’événement et \texttt{skipDuplicates} permettent un
+seul comptage par utilisateur, type et ressource. Une note de cours suit son
+propre parcours et ne compte pas comme copie soumise.
+\Extrait{evenement}{backend/services/exam-submission-service/src/student-activity.ts}{5}{14}
+
+Le tableau de bord agrège les événements métier et les consultations.
+Pour les séries d’étude, le fuseau \texttt{Africa/Casablanca} donne la date
+locale à partir d’un instant. Plusieurs actions le même jour alimentent
+l’activité sans ajouter une seconde journée à la série. Une interruption
+redémarre la série courante et le record reste disponible.
+
+\Extrait{calendrier}{backend/services/analytics-streak-service/src/streak.ts}{44}{46}
+
+\clearpage
+\section{Assistance et administration}
+
+L’étudiant peut ouvrir une demande pédagogique, signaler un erratum ou
+déclarer un problème technique. Le service conserve l’état de la demande et
+ses messages. Le contrôle d’accès vérifie que l’utilisateur est habilité à
+consulter le fil. Lors d’une réponse, la transaction contrôle que la demande
+est active, enregistre le message et crée une notification si la réponse
+provient de l’administration.
+
+\Extrait{ticket}{backend/services/admin-contact-service/src/ticket-service.ts}{21}{30}
+
+\vspace{5mm}
+\DeuxCaptures{assistance}{Demande pédagogique fictive dans l’espace étudiant.}
+             {administration}{Demandes reçues côté administration.}
+
+\vspace{4mm}
+\begin{center}
+  \begin{minipage}{0.68\linewidth}
+    \Capture{pochettes}{Pochettes et copie déposée avec le compte de démonstration.}
+  \end{minipage}
+\end{center}
+
+\clearpage
+\section{Vérifications, limites et suite}
+
+\begin{tabularx}{\linewidth}{@{}p{0.27\linewidth}Y@{}}
+\toprule
+\textbf{Vérification} & \textbf{Ce qu’elle couvre}\\
+\midrule
+Navigation en navigateur & Connexion avec des comptes fictifs, navigation étudiante, dépôt d’une copie vérifié dans les pochettes, création d’une demande et consultation côté administration.\\[3pt]
+Vérifications de code & Typage frontend et backend, tests unitaires exécutés et vérifications des limites d’accès et de validation.\\[3pt]
+Base PostgreSQL & Application des migrations sur une base neuve, chargement des comptes de démonstration et import des cours.\\[3pt]
+Intégration de l’activité & Enregistrement, reprise, déduplication et lecture des événements via le tableau de bord sur une base de test.\\
+\bottomrule
+\end{tabularx}
+
+\subsection{Limites à présenter}
+Le moteur du QCM adaptatif calcule notamment une difficulté et des échéances
+de révision. Les routes de session adaptative retournent encore HTTP~501.
+La consultation des annales fonctionne avec les documents disponibles.
+La gestion serveur de sessions chronométrées persistées reste une étape
+ultérieure. Certaines routes génériques du catalogue restent également
+à compléter.
+
+\subsection{Priorités pour la suite}
+La prochaine amélioration pédagogique consiste à raccorder le moteur de QCM
+à une session complète, du choix de la première question à l’enregistrement
+des réponses et de la prochaine révision. Les parcours de démonstration
+gagneraient aussi à être rejoués automatiquement sur une base d’essai.
+
+\subsection{Conclusion}
+Nexora CPGE réunit les ressources de préparation et le suivi du travail
+personnel dans un même espace. L’architecture associe un service métier à
+chaque responsabilité. Le dépôt d’une copie illustre cette organisation,
+de la requête authentifiée au compteur présenté à l’étudiant.
+
+\vfill
+\small\color{Muted}
+\href{\repo/tree/codex/nexora-soutenance}{Sources de la version de soutenance sur GitHub}
+\end{document}
