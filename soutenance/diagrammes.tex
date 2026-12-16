@@ -1,0 +1,75 @@
+\tikzset{
+  umlbox/.style={draw=Accent!72,fill=Soft,rounded corners=2pt,align=center,minimum height=8mm,inner sep=4pt,font=\small},
+  umledge/.style={draw=Ink!78,semithick},
+  umlflow/.style={umledge,-{Latex[length=2mm]}},
+  umlactor/.pic={\draw[umledge] (0,0.45) circle (.16);\draw[umledge] (0,.29)--(0,-.23) (-.24,.12)--(.24,.12) (0,-.23)--(-.20,-.53) (0,-.23)--(.20,-.53);},
+  multiplicity/.style={font=\scriptsize,fill=white,inner sep=1pt}
+}
+\newcommand{\UseCases}{%
+\begin{tikzpicture}[x=1cm,y=0.93cm]
+\draw[Accent!40,rounded corners] (1,-3.8) rectangle (12.1,0.8);
+\node[anchor=west,font=\small\bfseries] at (1.25,.48) {Nexora CPGE};
+\pic at (0,0.19) {umlactor}; \node[font=\small\bfseries] at (0,.97) {Étudiant};
+\pic at (13.4,0.19) {umlactor}; \node[font=\small\bfseries] at (13.4,.97) {Administrateur};
+\node[draw,ellipse,umlbox] (login) at (6.55,0) {Se connecter};
+\node[draw,ellipse,umlbox] (course) at (3.65,-1.05) {Consulter une ressource};
+\node[draw,ellipse,umlbox] (work) at (3.65,-2.15) {Déposer une copie};
+\node[draw,ellipse,umlbox] (help) at (3.65,-3.21) {Ouvrir une demande};
+\node[draw,ellipse,umlbox] (accounts) at (9.5,-1.05) {Gérer les comptes};
+\node[draw,ellipse,umlbox] (materials) at (9.5,-2.15) {Publier un support};
+\node[draw,ellipse,umlbox] (tickets) at (9.5,-3.21) {Traiter une demande};
+\foreach \uc in {course,work,help} {\draw[umledge] (.28,.12)--(\uc.west);}
+\foreach \uc in {accounts,materials,tickets} {\draw[umledge] (13.12,.12)--(\uc.east);}
+\draw[umledge] (.28,.12)--(login.west) (13.12,.12)--(login.east);
+\end{tikzpicture}}
+\newcommand{\DataClasses}{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \y/\domain in {0/auth,-1.55/catalog,-3.1/contact}
+  {\node[font=\scriptsize\bfseries,text=Accent,anchor=west] at (0,\y+.53) {\domain};}
+\node[umlbox] (user) at (1.18,0) {User};
+\node[umlbox] (student) at (4.5,.25) {Student};
+\node[umlbox] (admin) at (8,.25) {Administrator};
+\node[umlbox] (token) at (11.25,0) {RefreshToken};
+\draw[umledge] (user.north) -- ++(0,.83) -| (admin.north)
+ node[multiplicity,pos=.14,above]{1} node[multiplicity,pos=.94,right]{0..1};
+\draw[umledge] (user.east) -- (student.west)
+ node[multiplicity,near start,above]{1} node[multiplicity,near end,above]{0..1};
+\draw[umledge] (user.south) -- ++(0,-.55) -| (token.south)
+ node[multiplicity,pos=.14,below]{1} node[multiplicity,pos=.94,right]{0..*};
+\node[umlbox] (subject) at (1.18,-1.55) {Subject};
+\node[umlbox] (chapter) at (3.8,-1.55) {Chapter};
+\node[umlbox] (lesson) at (6.2,-1.55) {Lesson};
+\node[umlbox] (exercise) at (8.55,-1.55) {Exercise};
+\node[umlbox] (attempt) at (11.25,-1.55) {ExerciseAttempt};
+\foreach \leftnode/\rightnode in {subject/chapter,chapter/lesson,lesson/exercise,exercise/attempt}
+  {\draw[umledge] (\leftnode.east)--(\rightnode.west) node[multiplicity,near start,above]{1} node[multiplicity,near end,above]{0..*};}
+\node[umlbox] (ticket) at (1.45,-3.1) {ContactTicket};
+\node[umlbox] (message) at (5.8,-3.1) {ContactMessage};
+\node[umlbox] (notice) at (10.7,-3.1) {Notification};
+\draw[umledge] (ticket.east)--(message.west) node[multiplicity,near start,above]{1} node[multiplicity,near end,above]{0..*};
+\draw[umledge] (ticket.south)--++(0,-.65)-|(notice.south)
+ node[multiplicity,pos=.15,below]{1} node[multiplicity,pos=.94,right]{0..*};
+\end{tikzpicture}}
+\newcommand{\AdminSequence}{%
+\begin{tikzpicture}[x=1cm,y=.75cm]
+\foreach \x/\who in {0/Admin,3/Next.js,6/Express,9/Service contact,12/PostgreSQL}
+  {\node[umlbox,minimum width=2.25cm] at (\x,0) {\who};
+   \draw[umledge,densely dashed] (\x,-.43) -- (\x,-6.05);}
+\draw[umlflow] (0,-1) -- (3,-1) node[midway,above,font=\scriptsize] {POST /messages};
+\draw[umlflow] (3,-1.75) -- (6,-1.75) node[midway,above,font=\scriptsize] {JWT et requête};
+\draw[umlflow] (6,-2.5) -- (9,-2.5) node[midway,above,font=\scriptsize] {Routage et rôle};
+\draw[umlflow] (9,-3.25) -- (12,-3.25) node[midway,above,font=\scriptsize] {Ticket actif};
+\draw[umlflow] (9,-4) -- (12,-4) node[midway,above,font=\scriptsize] {Message + notification};
+\draw[umlflow,dashed] (12,-4.7) -- (9,-4.7) node[midway,above,font=\scriptsize] {Transaction validée};
+\draw[umlflow,dashed] (9,-5.45) -- (0,-5.45) node[midway,above,font=\scriptsize] {HTTP 201 et message créé, via la passerelle et Next.js};
+\end{tikzpicture}}
+\newcommand{\TicketStates}{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[circle,fill=Ink,inner sep=2.8pt] (start) at (0,0) {};
+\node[umlbox] (open) at (2.2,0) {OPEN};
+\node[umlbox] (progress) at (6.4,0) {IN\_PROGRESS};
+\node[umlbox] (resolved) at (10.8,0) {RESOLVED};
+\draw[umlflow] (start) -- (open) node[midway,above,font=\scriptsize]{Création};
+\draw[umlflow] (open) -- (progress) node[midway,above,font=\scriptsize]{Prise en charge};
+\draw[umlflow] (progress) -- (resolved) node[midway,above,font=\scriptsize]{Résolution};
+\end{tikzpicture}}

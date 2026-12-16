@@ -5,10 +5,14 @@
 | Diaporama | [presentation.tex](presentation.tex) | [Ouvrir le diaporama](output/pdf/presentation.pdf) |
 | Rapport technique | [rapport.tex](rapport.tex) | [Ouvrir le rapport](output/pdf/rapport.pdf) |
 
-Le diaporama suit un parcours étudiant et présente le back-office. Le rapport
-explique les choix techniques et contient des extraits du dépôt avec leur
-fichier et leurs numéros de ligne. Les captures viennent de la version de
-soutenance exécutée localement avec des comptes et des données fictifs.
+Le diaporama suit le parcours étudiant, le back-office, puis l’architecture.
+Le rapport contient quatre diagrammes UML, les extraits TypeScript référencés,
+un guide pour un oral de dix minutes et le dictionnaire des 35 tables Prisma.
+Les captures proviennent de la branche de soutenance exécutée avec des données fictives.
+
+La présentation reprend la navigation par section et la barre de progression
+de thèmes Beamer minimalistes. Elle se compile avec Beamer et TikZ.
+[Metropolis](https://ctan.org/pkg/beamertheme-metropolis) · [Focus](https://ctan.org/pkg/beamertheme-focus).
 
 ## Compiler
 
@@ -30,3 +34,24 @@ pdflatex -interaction=nonstopmode -halt-on-error -output-directory=output/pdf ra
 
 Les images sont dans [captures/](captures/) et les extraits TypeScript dans
 [extraits/](extraits/).
+
+## Essayer les accès administrateur
+
+Démarrer Nexora avec une base de démonstration. Depuis la racine du dépôt,
+indiquer l’origine du frontend et deux comptes de test. Remplacer les valeurs
+entre chevrons par les mots de passe locaux. Le script vérifie les accès aux
+listes et ferme les sessions.
+
+```powershell
+$env:NEXORA_ORIGIN = 'http://localhost:3000'
+$env:NEXORA_ADMIN_EMAIL = 'admin.demo@example.test'
+$env:NEXORA_ADMIN_PASSWORD = '<mot-de-passe-admin>'
+$env:NEXORA_STUDENT_EMAIL = 'amina.demo@example.test'
+$env:NEXORA_STUDENT_PASSWORD = '<mot-de-passe-etudiant>'
+node soutenance/code/verifier-admin.mjs
+```
+
+## Actualiser le dictionnaire
+
+Depuis la racine du dépôt sur la branche de soutenance, exécuter
+`node soutenance/code/generer-dictionnaire.mjs` puis recompiler le rapport.

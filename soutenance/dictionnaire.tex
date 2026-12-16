@@ -1,0 +1,485 @@
+% Généré à partir des schémas Prisma de la branche de soutenance.
+\subsection{Schéma auth (4 tables)}
+\noindent{\small Schéma source\enspace\nolinkurl{backend/services/auth-user-service/prisma/schema.prisma}}\par
+\par\medskip\noindent\textbf{User}\enspace Table SQL \texttt{\detokenize{users}}.\par\nopagebreak[4]
+\begin{longtable}{@{}p{.34\linewidth}p{.35\linewidth}p{.21\linewidth}@{}}
+\toprule Champ & Type Prisma / type natif & Attributs \\ \midrule \endhead
+\texttt{\detokenize{id}} & \texttt{\detokenize{String / Uuid}} & PK, défaut \\
+\texttt{\detokenize{firstName}} & \texttt{\detokenize{String}} & requis \\
+\texttt{\detokenize{lastName}} & \texttt{\detokenize{String}} & requis \\
+\texttt{\detokenize{email}} & \texttt{\detokenize{String}} & unique \\
+\texttt{\detokenize{passwordHash}} & \texttt{\detokenize{String}} & requis \\
+\texttt{\detokenize{role}} & \texttt{\detokenize{Role}} & défaut \\
+\texttt{\detokenize{username}} & \texttt{\detokenize{String?}} & nullable \\
+\texttt{\detokenize{bio}} & \texttt{\detokenize{String}} & défaut \\
+\texttt{\detokenize{avatarUrl}} & \texttt{\detokenize{String?}} & nullable \\
+\texttt{\detokenize{badge}} & \texttt{\detokenize{String?}} & nullable \\
+\texttt{\detokenize{targetConcours}} & \texttt{\detokenize{String[]}} & défaut \\
+\texttt{\detokenize{notifyAnswers}} & \texttt{\detokenize{Boolean}} & défaut \\
+\texttt{\detokenize{notifyAnnales}} & \texttt{\detokenize{Boolean}} & défaut \\
+\texttt{\detokenize{notifyReminders}} & \texttt{\detokenize{Boolean}} & défaut \\
+\texttt{\detokenize{deactivatedAt}} & \texttt{\detokenize{DateTime?}} & nullable \\
+\texttt{\detokenize{sessionVersion}} & \texttt{\detokenize{Int}} & défaut \\
+\texttt{\detokenize{createdAt}} & \texttt{\detokenize{DateTime}} & défaut \\
+\texttt{\detokenize{updatedAt}} & \texttt{\detokenize{DateTime}} & horodatage automatique \\
+\bottomrule\end{longtable}
+\par\medskip\noindent\textbf{Student}\enspace Table SQL \texttt{\detokenize{students}}.\par\nopagebreak[4]
+{\raggedright FK \nolinkurl{userId} vers \nolinkurl{User.id}.\par}
+\begin{longtable}{@{}p{.34\linewidth}p{.35\linewidth}p{.21\linewidth}@{}}
+\toprule Champ & Type Prisma / type natif & Attributs \\ \midrule \endhead
+\texttt{\detokenize{userId}} & \texttt{\detokenize{String / Uuid}} & PK \\
+\texttt{\detokenize{filiere}} & \texttt{\detokenize{Filiere}} & requis \\
+\texttt{\detokenize{enrolledYear}} & \texttt{\detokenize{StudyYear}} & requis \\
+\texttt{\detokenize{cpgeCenter}} & \texttt{\detokenize{String}} & requis \\
+\texttt{\detokenize{accessAllYears}} & \texttt{\detokenize{Boolean}} & défaut \\
+\bottomrule\end{longtable}
+\par\medskip\noindent\textbf{Administrator}\enspace Table SQL \texttt{\detokenize{administrators}}.\par\nopagebreak[4]
+{\raggedright FK \nolinkurl{userId} vers \nolinkurl{User.id}.\par}
+\begin{longtable}{@{}p{.34\linewidth}p{.35\linewidth}p{.21\linewidth}@{}}
+\toprule Champ & Type Prisma / type natif & Attributs \\ \midrule \endhead
+\texttt{\detokenize{userId}} & \texttt{\detokenize{String / Uuid}} & PK \\
+\texttt{\detokenize{privilegeLevel}} & \texttt{\detokenize{Int}} & défaut \\
+\texttt{\detokenize{assignedSubjects}} & \texttt{\detokenize{String[]}} & requis \\
+\texttt{\detokenize{department}} & \texttt{\detokenize{String?}} & nullable \\
+\bottomrule\end{longtable}
+\par\medskip\noindent\textbf{RefreshToken}\enspace Table SQL \texttt{\detokenize{refresh_tokens}}.\par\nopagebreak[4]
+{\raggedright Index \nolinkurl{[userId]}. FK \nolinkurl{userId} vers \nolinkurl{User.id}.\par}
+\begin{longtable}{@{}p{.34\linewidth}p{.35\linewidth}p{.21\linewidth}@{}}
+\toprule Champ & Type Prisma / type natif & Attributs \\ \midrule \endhead
+\texttt{\detokenize{id}} & \texttt{\detokenize{String / Uuid}} & PK, défaut \\
+\texttt{\detokenize{userId}} & \texttt{\detokenize{String / Uuid}} & requis \\
+\texttt{\detokenize{tokenHash}} & \texttt{\detokenize{String}} & unique \\
+\texttt{\detokenize{expiresAt}} & \texttt{\detokenize{DateTime}} & requis \\
+\texttt{\detokenize{revokedAt}} & \texttt{\detokenize{DateTime?}} & nullable \\
+\texttt{\detokenize{sessionVersion}} & \texttt{\detokenize{Int}} & défaut \\
+\texttt{\detokenize{createdAt}} & \texttt{\detokenize{DateTime}} & défaut \\
+\bottomrule\end{longtable}
+\subsection{Schéma catalog (13 tables)}
+\noindent{\small Schéma source\enspace\nolinkurl{backend/services/catalog-course-service/prisma/schema.prisma}}\par
+\par\medskip\noindent\textbf{ExternalResource}\enspace Table SQL \texttt{\detokenize{external_resources}}.\par\nopagebreak[4]
+{\raggedright Index \nolinkurl{[subject, level, type]}.\par}
+\begin{longtable}{@{}p{.34\linewidth}p{.35\linewidth}p{.21\linewidth}@{}}
+\toprule Champ & Type Prisma / type natif & Attributs \\ \midrule \endhead
+\texttt{\detokenize{id}} & \texttt{\detokenize{String / Uuid}} & PK, défaut \\
+\texttt{\detokenize{subject}} & \texttt{\detokenize{SubjectCode}} & requis \\
+\texttt{\detokenize{level}} & \texttt{\detokenize{StudyLevel}} & requis \\
+\texttt{\detokenize{type}} & \texttt{\detokenize{ExternalResourceType}} & requis \\
+\texttt{\detokenize{category}} & \texttt{\detokenize{String}} & requis \\
+\texttt{\detokenize{title}} & \texttt{\detokenize{String}} & requis \\
+\texttt{\detokenize{sourceUrl}} & \texttt{\detokenize{String}} & unique \\
+\texttt{\detokenize{sourceName}} & \texttt{\detokenize{String}} & requis \\
+\texttt{\detokenize{orderIndex}} & \texttt{\detokenize{Int}} & requis \\
+\texttt{\detokenize{localPdfUrl}} & \texttt{\detokenize{String?}} & nullable \\
+\texttt{\detokenize{pdfSourceUrl}} & \texttt{\detokenize{String?}} & nullable \\
+\texttt{\detokenize{downloadStatus}} & \texttt{\detokenize{String}} & défaut \\
+\bottomrule\end{longtable}
+\par\medskip\noindent\textbf{Subject}\enspace Table SQL \texttt{\detokenize{subjects}}.\par\nopagebreak[4]
+\begin{longtable}{@{}p{.34\linewidth}p{.35\linewidth}p{.21\linewidth}@{}}
+\toprule Champ & Type Prisma / type natif & Attributs \\ \midrule \endhead
+\texttt{\detokenize{id}} & \texttt{\detokenize{Int}} & PK, défaut \\
+\texttt{\detokenize{code}} & \texttt{\detokenize{SubjectCode}} & unique \\
+\texttt{\detokenize{name}} & \texttt{\detokenize{String}} & requis \\
+\texttt{\detokenize{coeffMP}} & \texttt{\detokenize{Float}} & requis \\
+\texttt{\detokenize{coeffPSI}} & \texttt{\detokenize{Float}} & requis \\
+\texttt{\detokenize{coeffTSI}} & \texttt{\detokenize{Float}} & requis \\
+\bottomrule\end{longtable}
+\par\medskip\noindent\textbf{EducationalResource}\enspace Table SQL \texttt{\detokenize{educational_resources}}.\par\nopagebreak[4]
+{\raggedright Index \nolinkurl{[status, track, subjectId, type, createdAt]}. FK \nolinkurl{subjectId} vers \nolinkurl{Subject.id}.\par}
+\begin{longtable}{@{}p{.34\linewidth}p{.35\linewidth}p{.21\linewidth}@{}}
+\toprule Champ & Type Prisma / type natif & Attributs \\ \midrule \endhead
+\texttt{\detokenize{id}} & \texttt{\detokenize{String / Uuid}} & PK, défaut \\
+\texttt{\detokenize{title}} & \texttt{\detokenize{String / VarChar(200)}} & requis \\
+\texttt{\detokenize{description}} & \texttt{\detokenize{String / VarChar(4000)}} & défaut \\
+\texttt{\detokenize{track}} & \texttt{\detokenize{ResourceTrack}} & requis \\
+\texttt{\detokenize{level}} & \texttt{\detokenize{StudyLevel}} & requis \\
+\texttt{\detokenize{subjectId}} & \texttt{\detokenize{Int}} & requis \\
+\texttt{\detokenize{type}} & \texttt{\detokenize{ExternalResourceType}} & requis \\
+\texttt{\detokenize{status}} & \texttt{\detokenize{PublicationStatus}} & défaut \\
+\texttt{\detokenize{allowDownload}} & \texttt{\detokenize{Boolean}} & défaut \\
+\texttt{\detokenize{importedBy}} & \texttt{\detokenize{String / Uuid}} & requis \\
+\texttt{\detokenize{createdAt}} & \texttt{\detokenize{DateTime}} & défaut \\
+\texttt{\detokenize{updatedAt}} & \texttt{\detokenize{DateTime}} & horodatage automatique \\
+\texttt{\detokenize{originalName}} & \texttt{\detokenize{String}} & requis \\
+\texttt{\detokenize{format}} & \texttt{\detokenize{String}} & requis \\
+\texttt{\detokenize{mime}} & \texttt{\detokenize{String}} & requis \\
+\texttt{\detokenize{bytes}} & \texttt{\detokenize{Int}} & requis \\
+\texttt{\detokenize{storageKey}} & \texttt{\detokenize{String}} & unique \\
+\texttt{\detokenize{companions}} & \texttt{\detokenize{Json}} & défaut \\
+\texttt{\detokenize{sourceHash}} & \texttt{\detokenize{String}} & requis \\
+\texttt{\detokenize{revision}} & \texttt{\detokenize{Int}} & défaut \\
+\texttt{\detokenize{conversion}} & \texttt{\detokenize{ConversionStatus}} & défaut \\
+\texttt{\detokenize{conversionError}} & \texttt{\detokenize{String?}} & nullable \\
+\texttt{\detokenize{convertedAt}} & \texttt{\detokenize{DateTime?}} & nullable \\
+\texttt{\detokenize{outputKey}} & \texttt{\detokenize{String?}} & nullable \\
+\bottomrule\end{longtable}
+\par\medskip\noindent\textbf{ChapterMaterial}\enspace Table SQL \texttt{\detokenize{chapter_materials}}.\par\nopagebreak[4]
+{\raggedright Index \nolinkurl{[status, subject, level, chapterTitle]}.\par}
+\begin{longtable}{@{}p{.34\linewidth}p{.35\linewidth}p{.21\linewidth}@{}}
+\toprule Champ & Type Prisma / type natif & Attributs \\ \midrule \endhead
+\texttt{\detokenize{id}} & \texttt{\detokenize{String / Uuid}} & PK, défaut \\
+\texttt{\detokenize{subject}} & \texttt{\detokenize{SubjectCode}} & requis \\
+\texttt{\detokenize{level}} & \texttt{\detokenize{StudyLevel}} & requis \\
+\texttt{\detokenize{chapterTitle}} & \texttt{\detokenize{String}} & requis \\
+\texttt{\detokenize{type}} & \texttt{\detokenize{ExternalResourceType}} & requis \\
+\texttt{\detokenize{title}} & \texttt{\detokenize{String / VarChar(200)}} & requis \\
+\texttt{\detokenize{format}} & \texttt{\detokenize{ChapterMaterialFormat}} & requis \\
+\texttt{\detokenize{status}} & \texttt{\detokenize{PublicationStatus}} & défaut \\
+\texttt{\detokenize{latex}} & \texttt{\detokenize{String?}} & nullable \\
+\texttt{\detokenize{pdf}} & \texttt{\detokenize{Bytes?}} & nullable \\
+\texttt{\detokenize{fileName}} & \texttt{\detokenize{String? / VarChar(200)}} & nullable \\
+\texttt{\detokenize{revision}} & \texttt{\detokenize{Int}} & défaut \\
+\texttt{\detokenize{createdAt}} & \texttt{\detokenize{DateTime}} & défaut \\
+\texttt{\detokenize{updatedAt}} & \texttt{\detokenize{DateTime}} & horodatage automatique \\
+\bottomrule\end{longtable}
+\par\medskip\noindent\textbf{Chapter}\enspace Table SQL \texttt{\detokenize{chapters}}.\par\nopagebreak[4]
+{\raggedright Index \nolinkurl{[subjectId, studyLevel]}. FK \nolinkurl{subjectId} vers \nolinkurl{Subject.id}.\par}
+\begin{longtable}{@{}p{.34\linewidth}p{.35\linewidth}p{.21\linewidth}@{}}
+\toprule Champ & Type Prisma / type natif & Attributs \\ \midrule \endhead
+\texttt{\detokenize{id}} & \texttt{\detokenize{String / Uuid}} & PK, défaut \\
+\texttt{\detokenize{subjectId}} & \texttt{\detokenize{Int}} & requis \\
+\texttt{\detokenize{studyLevel}} & \texttt{\detokenize{StudyLevel}} & requis \\
+\texttt{\detokenize{domainName}} & \texttt{\detokenize{String}} & requis \\
+\texttt{\detokenize{title}} & \texttt{\detokenize{String}} & requis \\
+\texttt{\detokenize{targetFilieres}} & \texttt{\detokenize{String[]}} & requis \\
+\texttt{\detokenize{orderIndex}} & \texttt{\detokenize{Int}} & requis \\
+\bottomrule\end{longtable}
+\par\medskip\noindent\textbf{ClassicProblem}\enspace Table SQL \texttt{\detokenize{classic_problems}}.\par\nopagebreak[4]
+{\raggedright Index \nolinkurl{[state, subjectId, level]}. FK \nolinkurl{subjectId} vers \nolinkurl{Subject.id}. FK \nolinkurl{chapterId} vers \nolinkurl{Chapter.id}.\par}
+\begin{longtable}{@{}p{.34\linewidth}p{.35\linewidth}p{.21\linewidth}@{}}
+\toprule Champ & Type Prisma / type natif & Attributs \\ \midrule \endhead
+\texttt{\detokenize{id}} & \texttt{\detokenize{String / Uuid}} & PK, défaut \\
+\texttt{\detokenize{title}} & \texttt{\detokenize{String / VarChar(200)}} & requis \\
+\texttt{\detokenize{subjectId}} & \texttt{\detokenize{Int}} & requis \\
+\texttt{\detokenize{chapterId}} & \texttt{\detokenize{String? / Uuid}} & nullable \\
+\texttt{\detokenize{level}} & \texttt{\detokenize{StudyLevel}} & requis \\
+\texttt{\detokenize{tracks}} & \texttt{\detokenize{String[]}} & requis \\
+\texttt{\detokenize{chapterLabel}} & \texttt{\detokenize{String}} & requis \\
+\texttt{\detokenize{difficulty}} & \texttt{\detokenize{String}} & requis \\
+\texttt{\detokenize{problemType}} & \texttt{\detokenize{String}} & requis \\
+\texttt{\detokenize{correctionStatus}} & \texttt{\detokenize{String}} & défaut \\
+\texttt{\detokenize{state}} & \texttt{\detokenize{String}} & défaut \\
+\texttt{\detokenize{metadata}} & \texttt{\detokenize{Json}} & requis \\
+\texttt{\detokenize{revision}} & \texttt{\detokenize{Int}} & défaut \\
+\texttt{\detokenize{createdAt}} & \texttt{\detokenize{DateTime}} & défaut \\
+\texttt{\detokenize{updatedAt}} & \texttt{\detokenize{DateTime}} & horodatage automatique \\
+\bottomrule\end{longtable}
+\par\medskip\noindent\textbf{ClassicProgress}\enspace Table SQL \texttt{\detokenize{classic_progress}}.\par\nopagebreak[4]
+{\raggedright PK composite \nolinkurl{[problemId, userId]}. Index \nolinkurl{[userId, updatedAt]}. FK \nolinkurl{problemId} vers \nolinkurl{ClassicProblem.id}.\par}
+\begin{longtable}{@{}p{.34\linewidth}p{.35\linewidth}p{.21\linewidth}@{}}
+\toprule Champ & Type Prisma / type natif & Attributs \\ \midrule \endhead
+\texttt{\detokenize{problemId}} & \texttt{\detokenize{String / Uuid}} & requis \\
+\texttt{\detokenize{userId}} & \texttt{\detokenize{String / Uuid}} & requis \\
+\texttt{\detokenize{status}} & \texttt{\detokenize{String}} & défaut \\
+\texttt{\detokenize{favorite}} & \texttt{\detokenize{Boolean}} & défaut \\
+\texttt{\detokenize{saved}} & \texttt{\detokenize{Boolean}} & défaut \\
+\texttt{\detokenize{notes}} & \texttt{\detokenize{String}} & défaut \\
+\texttt{\detokenize{bookmarks}} & \texttt{\detokenize{Json}} & défaut \\
+\texttt{\detokenize{lastAttemptedAt}} & \texttt{\detokenize{DateTime?}} & nullable \\
+\texttt{\detokenize{completedAt}} & \texttt{\detokenize{DateTime?}} & nullable \\
+\texttt{\detokenize{masteredAt}} & \texttt{\detokenize{DateTime?}} & nullable \\
+\texttt{\detokenize{updatedAt}} & \texttt{\detokenize{DateTime}} & horodatage automatique \\
+\bottomrule\end{longtable}
+\par\medskip\noindent\textbf{ClassicReview}\enspace Table SQL \texttt{\detokenize{classic_reviews}}.\par\nopagebreak[4]
+{\raggedright Index \nolinkurl{[problemId, createdAt]}. FK \nolinkurl{problemId} vers \nolinkurl{ClassicProblem.id}.\par}
+\begin{longtable}{@{}p{.34\linewidth}p{.35\linewidth}p{.21\linewidth}@{}}
+\toprule Champ & Type Prisma / type natif & Attributs \\ \midrule \endhead
+\texttt{\detokenize{id}} & \texttt{\detokenize{String / Uuid}} & PK, défaut \\
+\texttt{\detokenize{problemId}} & \texttt{\detokenize{String / Uuid}} & requis \\
+\texttt{\detokenize{actorId}} & \texttt{\detokenize{String / Uuid}} & requis \\
+\texttt{\detokenize{fromState}} & \texttt{\detokenize{String}} & requis \\
+\texttt{\detokenize{toState}} & \texttt{\detokenize{String}} & requis \\
+\texttt{\detokenize{note}} & \texttt{\detokenize{String}} & requis \\
+\texttt{\detokenize{createdAt}} & \texttt{\detokenize{DateTime}} & défaut \\
+\bottomrule\end{longtable}
+\par\medskip\noindent\textbf{Lesson}\enspace Table SQL \texttt{\detokenize{lessons}}.\par\nopagebreak[4]
+{\raggedright FK \nolinkurl{chapterId} vers \nolinkurl{Chapter.id}.\par}
+\begin{longtable}{@{}p{.34\linewidth}p{.35\linewidth}p{.21\linewidth}@{}}
+\toprule Champ & Type Prisma / type natif & Attributs \\ \midrule \endhead
+\texttt{\detokenize{id}} & \texttt{\detokenize{String / Uuid}} & PK, défaut \\
+\texttt{\detokenize{chapterId}} & \texttt{\detokenize{String / Uuid}} & requis \\
+\texttt{\detokenize{title}} & \texttt{\detokenize{String}} & requis \\
+\texttt{\detokenize{contentLatex}} & \texttt{\detokenize{String}} & requis \\
+\texttt{\detokenize{coursePdfUrl}} & \texttt{\detokenize{String?}} & nullable \\
+\texttt{\detokenize{summarySheetUrl}} & \texttt{\detokenize{String?}} & nullable \\
+\texttt{\detokenize{estimatedDurationMin}} & \texttt{\detokenize{Int}} & requis \\
+\texttt{\detokenize{orderIndex}} & \texttt{\detokenize{Int}} & requis \\
+\texttt{\detokenize{editorial}} & \texttt{\detokenize{Json?}} & nullable \\
+\bottomrule\end{longtable}
+\par\medskip\noindent\textbf{Exercise}\enspace Table SQL \texttt{\detokenize{exercises}}.\par\nopagebreak[4]
+{\raggedright FK \nolinkurl{lessonId} vers \nolinkurl{Lesson.id}.\par}
+\begin{longtable}{@{}p{.34\linewidth}p{.35\linewidth}p{.21\linewidth}@{}}
+\toprule Champ & Type Prisma / type natif & Attributs \\ \midrule \endhead
+\texttt{\detokenize{id}} & \texttt{\detokenize{String / Uuid}} & PK, défaut \\
+\texttt{\detokenize{ref}} & \texttt{\detokenize{String}} & unique \\
+\texttt{\detokenize{lessonId}} & \texttt{\detokenize{String / Uuid}} & requis \\
+\texttt{\detokenize{annaleSource}} & \texttt{\detokenize{String?}} & nullable \\
+\texttt{\detokenize{difficulty}} & \texttt{\detokenize{Int}} & requis \\
+\texttt{\detokenize{statementLatex}} & \texttt{\detokenize{String}} & requis \\
+\texttt{\detokenize{hintsLatex}} & \texttt{\detokenize{String[]}} & requis \\
+\texttt{\detokenize{solutionLatex}} & \texttt{\detokenize{String}} & requis \\
+\texttt{\detokenize{statementPdfUrl}} & \texttt{\detokenize{String?}} & nullable \\
+\texttt{\detokenize{corrPdfUrl}} & \texttt{\detokenize{String?}} & nullable \\
+\texttt{\detokenize{editorial}} & \texttt{\detokenize{Json?}} & nullable \\
+\bottomrule\end{longtable}
+\par\medskip\noindent\textbf{ExerciseAttempt}\enspace Table SQL \texttt{\detokenize{exercise_attempts}}.\par\nopagebreak[4]
+{\raggedright Index \nolinkurl{[userId]}. Unique \nolinkurl{[userId, exerciseId, requestId]}. FK \nolinkurl{exerciseId} vers \nolinkurl{Exercise.id}.\par}
+\begin{longtable}{@{}p{.34\linewidth}p{.35\linewidth}p{.21\linewidth}@{}}
+\toprule Champ & Type Prisma / type natif & Attributs \\ \midrule \endhead
+\texttt{\detokenize{id}} & \texttt{\detokenize{String / Uuid}} & PK, défaut \\
+\texttt{\detokenize{exerciseId}} & \texttt{\detokenize{String / Uuid}} & requis \\
+\texttt{\detokenize{userId}} & \texttt{\detokenize{String / Uuid}} & requis \\
+\texttt{\detokenize{usedMode}} & \texttt{\detokenize{ExerciseMode}} & requis \\
+\texttt{\detokenize{hintUsed}} & \texttt{\detokenize{Boolean}} & défaut \\
+\texttt{\detokenize{resolutionStatus}} & \texttt{\detokenize{ResolutionStatus}} & requis \\
+\texttt{\detokenize{timeSpentSec}} & \texttt{\detokenize{Int}} & requis \\
+\texttt{\detokenize{attemptedAt}} & \texttt{\detokenize{DateTime}} & défaut \\
+\texttt{\detokenize{requestId}} & \texttt{\detokenize{String? / Uuid}} & nullable \\
+\bottomrule\end{longtable}
+\par\medskip\noindent\textbf{StudentActivityEvent}\enspace Table SQL \texttt{\detokenize{student_activity_events}}.\par\nopagebreak[4]
+{\raggedright PK composite \nolinkurl{[userId, type, resourceId]}.\par}
+\begin{longtable}{@{}p{.34\linewidth}p{.35\linewidth}p{.21\linewidth}@{}}
+\toprule Champ & Type Prisma / type natif & Attributs \\ \midrule \endhead
+\texttt{\detokenize{userId}} & \texttt{\detokenize{String / Uuid}} & requis \\
+\texttt{\detokenize{type}} & \texttt{\detokenize{StudentActivityType}} & requis \\
+\texttt{\detokenize{resourceId}} & \texttt{\detokenize{String / Uuid}} & requis \\
+\texttt{\detokenize{subjectCode}} & \texttt{\detokenize{SubjectCode}} & requis \\
+\texttt{\detokenize{occurredAt}} & \texttt{\detokenize{DateTime}} & requis \\
+\bottomrule\end{longtable}
+\par\medskip\noindent\textbf{ReferenceBook}\enspace Table SQL \texttt{\detokenize{reference_books}}.\par\nopagebreak[4]
+{\raggedright FK \nolinkurl{subjectId} vers \nolinkurl{Subject.id}.\par}
+\begin{longtable}{@{}p{.34\linewidth}p{.35\linewidth}p{.21\linewidth}@{}}
+\toprule Champ & Type Prisma / type natif & Attributs \\ \midrule \endhead
+\texttt{\detokenize{id}} & \texttt{\detokenize{String / Uuid}} & PK, défaut \\
+\texttt{\detokenize{subjectId}} & \texttt{\detokenize{Int}} & requis \\
+\texttt{\detokenize{title}} & \texttt{\detokenize{String}} & requis \\
+\texttt{\detokenize{authors}} & \texttt{\detokenize{String}} & requis \\
+\texttt{\detokenize{edition}} & \texttt{\detokenize{String?}} & nullable \\
+\texttt{\detokenize{targetFilieres}} & \texttt{\detokenize{String[]}} & requis \\
+\texttt{\detokenize{studyLevel}} & \texttt{\detokenize{BookLevel}} & requis \\
+\texttt{\detokenize{summaryAndAdvice}} & \texttt{\detokenize{String}} & requis \\
+\texttt{\detokenize{resourcePdfUrl}} & \texttt{\detokenize{String?}} & nullable \\
+\bottomrule\end{longtable}
+\subsection{Schéma exam (5 tables)}
+\noindent{\small Schéma source\enspace\nolinkurl{backend/services/exam-submission-service/prisma/schema.prisma}}\par
+\par\medskip\noindent\textbf{CncExam}\enspace Table SQL \texttt{\detokenize{cnc_exams}}.\par\nopagebreak[4]
+{\raggedright Index \nolinkurl{[year, filiere, epreuve]}.\par}
+\begin{longtable}{@{}p{.34\linewidth}p{.35\linewidth}p{.21\linewidth}@{}}
+\toprule Champ & Type Prisma / type natif & Attributs \\ \midrule \endhead
+\texttt{\detokenize{id}} & \texttt{\detokenize{String / Uuid}} & PK, défaut \\
+\texttt{\detokenize{kind}} & \texttt{\detokenize{ExamKind}} & requis \\
+\texttt{\detokenize{year}} & \texttt{\detokenize{Int?}} & nullable \\
+\texttt{\detokenize{filiere}} & \texttt{\detokenize{Filiere}} & requis \\
+\texttt{\detokenize{epreuve}} & \texttt{\detokenize{Epreuve}} & requis \\
+\texttt{\detokenize{title}} & \texttt{\detokenize{String}} & requis \\
+\texttt{\detokenize{durationMinutes}} & \texttt{\detokenize{Int}} & requis \\
+\texttt{\detokenize{statementPdfUrl}} & \texttt{\detokenize{String}} & requis \\
+\texttt{\detokenize{solutionPdfUrl}} & \texttt{\detokenize{String?}} & nullable \\
+\texttt{\detokenize{gradingSchemeUrl}} & \texttt{\detokenize{String?}} & nullable \\
+\texttt{\detokenize{juryReportUrl}} & \texttt{\detokenize{String?}} & nullable \\
+\bottomrule\end{longtable}
+\par\medskip\noindent\textbf{ExamSession}\enspace Table SQL \texttt{\detokenize{exam_sessions}}.\par\nopagebreak[4]
+{\raggedright Index \nolinkurl{[userId]}. FK \nolinkurl{examId} vers \nolinkurl{CncExam.id}.\par}
+\begin{longtable}{@{}p{.34\linewidth}p{.35\linewidth}p{.21\linewidth}@{}}
+\toprule Champ & Type Prisma / type natif & Attributs \\ \midrule \endhead
+\texttt{\detokenize{id}} & \texttt{\detokenize{String / Uuid}} & PK, défaut \\
+\texttt{\detokenize{userId}} & \texttt{\detokenize{String / Uuid}} & requis \\
+\texttt{\detokenize{examId}} & \texttt{\detokenize{String / Uuid}} & requis \\
+\texttt{\detokenize{timed}} & \texttt{\detokenize{Boolean}} & défaut \\
+\texttt{\detokenize{startedAt}} & \texttt{\detokenize{DateTime}} & défaut \\
+\texttt{\detokenize{deadlineAt}} & \texttt{\detokenize{DateTime?}} & nullable \\
+\texttt{\detokenize{submittedAt}} & \texttt{\detokenize{DateTime?}} & nullable \\
+\bottomrule\end{longtable}
+\par\medskip\noindent\textbf{WrittenSubmission}\enspace Table SQL \texttt{\detokenize{written_submissions}}.\par\nopagebreak[4]
+{\raggedright Index \nolinkurl{[userId]}. FK \nolinkurl{examId} vers \nolinkurl{CncExam.id}. FK \nolinkurl{sessionId} vers \nolinkurl{ExamSession.id}.\par}
+\begin{longtable}{@{}p{.34\linewidth}p{.35\linewidth}p{.21\linewidth}@{}}
+\toprule Champ & Type Prisma / type natif & Attributs \\ \midrule \endhead
+\texttt{\detokenize{id}} & \texttt{\detokenize{String / Uuid}} & PK, défaut \\
+\texttt{\detokenize{userId}} & \texttt{\detokenize{String / Uuid}} & requis \\
+\texttt{\detokenize{examId}} & \texttt{\detokenize{String / Uuid}} & requis \\
+\texttt{\detokenize{sessionId}} & \texttt{\detokenize{String? / Uuid}} & unique \\
+\texttt{\detokenize{writtenContentLatex}} & \texttt{\detokenize{String?}} & nullable \\
+\texttt{\detokenize{uploadedScanUrl}} & \texttt{\detokenize{String?}} & nullable \\
+\texttt{\detokenize{selfGrade}} & \texttt{\detokenize{Float?}} & nullable \\
+\texttt{\detokenize{personalNotes}} & \texttt{\detokenize{String?}} & nullable \\
+\texttt{\detokenize{submittedAt}} & \texttt{\detokenize{DateTime}} & défaut \\
+\bottomrule\end{longtable}
+\par\medskip\noindent\textbf{StudyWork}\enspace Table SQL \texttt{\detokenize{study_work}}.\par\nopagebreak[4]
+{\raggedright PK composite \nolinkurl{[userId, kind, resourceId]}. Index \nolinkurl{[userId, updatedAt(sort: Desc)]}.\par}
+\begin{longtable}{@{}p{.34\linewidth}p{.35\linewidth}p{.21\linewidth}@{}}
+\toprule Champ & Type Prisma / type natif & Attributs \\ \midrule \endhead
+\texttt{\detokenize{userId}} & \texttt{\detokenize{String / Uuid}} & requis \\
+\texttt{\detokenize{kind}} & \texttt{\detokenize{StudyWorkKind}} & requis \\
+\texttt{\detokenize{resourceId}} & \texttt{\detokenize{String / VarChar(500)}} & requis \\
+\texttt{\detokenize{title}} & \texttt{\detokenize{String? / VarChar(240)}} & nullable \\
+\texttt{\detokenize{latex}} & \texttt{\detokenize{String / Text}} & requis \\
+\texttt{\detokenize{transcriptionStatus}} & \texttt{\detokenize{StudyWorkTranscriptionStatus?}} & nullable \\
+\texttt{\detokenize{photo}} & \texttt{\detokenize{Bytes?}} & nullable \\
+\texttt{\detokenize{photoType}} & \texttt{\detokenize{String? / VarChar(16)}} & nullable \\
+\texttt{\detokenize{correction}} & \texttt{\detokenize{Json?}} & nullable \\
+\texttt{\detokenize{updatedAt}} & \texttt{\detokenize{DateTime}} & horodatage automatique \\
+\bottomrule\end{longtable}
+\par\medskip\noindent\textbf{StudentActivityEvent}\enspace Table SQL \texttt{\detokenize{student_activity_events}}.\par\nopagebreak[4]
+{\raggedright PK composite \nolinkurl{[userId, type, resourceId]}.\par}
+\begin{longtable}{@{}p{.34\linewidth}p{.35\linewidth}p{.21\linewidth}@{}}
+\toprule Champ & Type Prisma / type natif & Attributs \\ \midrule \endhead
+\texttt{\detokenize{userId}} & \texttt{\detokenize{String / Uuid}} & requis \\
+\texttt{\detokenize{type}} & \texttt{\detokenize{StudentActivityType}} & requis \\
+\texttt{\detokenize{resourceId}} & \texttt{\detokenize{String / VarChar(500)}} & requis \\
+\texttt{\detokenize{occurredAt}} & \texttt{\detokenize{DateTime}} & requis \\
+\bottomrule\end{longtable}
+\subsection{Schéma analytics (4 tables)}
+\noindent{\small Schéma source\enspace\nolinkurl{backend/services/analytics-streak-service/prisma/schema.prisma}}\par
+\par\medskip\noindent\textbf{UserStreak}\enspace Table SQL \texttt{\detokenize{user_streaks}}.\par\nopagebreak[4]
+\begin{longtable}{@{}p{.34\linewidth}p{.35\linewidth}p{.21\linewidth}@{}}
+\toprule Champ & Type Prisma / type natif & Attributs \\ \midrule \endhead
+\texttt{\detokenize{userId}} & \texttt{\detokenize{String / Uuid}} & PK \\
+\texttt{\detokenize{currentStreak}} & \texttt{\detokenize{Int}} & défaut \\
+\texttt{\detokenize{longestStreak}} & \texttt{\detokenize{Int}} & défaut \\
+\texttt{\detokenize{lastActiveDate}} & \texttt{\detokenize{DateTime? / Date}} & nullable \\
+\texttt{\detokenize{freezeTokens}} & \texttt{\detokenize{Int}} & défaut \\
+\bottomrule\end{longtable}
+\par\medskip\noindent\textbf{DailyActivityLog}\enspace Table SQL \texttt{\detokenize{daily_activity_logs}}.\par\nopagebreak[4]
+{\raggedright Unique \nolinkurl{[userId, activityDate, subjectCode]}.\par}
+\begin{longtable}{@{}p{.34\linewidth}p{.35\linewidth}p{.21\linewidth}@{}}
+\toprule Champ & Type Prisma / type natif & Attributs \\ \midrule \endhead
+\texttt{\detokenize{id}} & \texttt{\detokenize{String / Uuid}} & PK, défaut \\
+\texttt{\detokenize{userId}} & \texttt{\detokenize{String / Uuid}} & requis \\
+\texttt{\detokenize{activityDate}} & \texttt{\detokenize{DateTime / Date}} & requis \\
+\texttt{\detokenize{subjectCode}} & \texttt{\detokenize{SubjectCode}} & requis \\
+\texttt{\detokenize{lessonsRead}} & \texttt{\detokenize{Int}} & défaut \\
+\texttt{\detokenize{exercisesSolved}} & \texttt{\detokenize{Int}} & défaut \\
+\texttt{\detokenize{problemsWritten}} & \texttt{\detokenize{Int}} & défaut \\
+\texttt{\detokenize{qcmCompleted}} & \texttt{\detokenize{Int}} & défaut \\
+\texttt{\detokenize{studyMinutes}} & \texttt{\detokenize{Int}} & défaut \\
+\bottomrule\end{longtable}
+\par\medskip\noindent\textbf{RecentDocument}\enspace Table SQL \texttt{\detokenize{recent_documents}}.\par\nopagebreak[4]
+{\raggedright PK composite \nolinkurl{[userId, section, documentId, part]}. Index \nolinkurl{[userId, openedAt(sort: Desc)]}.\par}
+\begin{longtable}{@{}p{.34\linewidth}p{.35\linewidth}p{.21\linewidth}@{}}
+\toprule Champ & Type Prisma / type natif & Attributs \\ \midrule \endhead
+\texttt{\detokenize{userId}} & \texttt{\detokenize{String / Uuid}} & requis \\
+\texttt{\detokenize{section}} & \texttt{\detokenize{DocumentSection}} & requis \\
+\texttt{\detokenize{documentId}} & \texttt{\detokenize{String}} & requis \\
+\texttt{\detokenize{part}} & \texttt{\detokenize{DocumentPart}} & requis \\
+\texttt{\detokenize{title}} & \texttt{\detokenize{String}} & requis \\
+\texttt{\detokenize{subjectCode}} & \texttt{\detokenize{SubjectCode}} & requis \\
+\texttt{\detokenize{openedAt}} & \texttt{\detokenize{DateTime}} & requis \\
+\bottomrule\end{longtable}
+\par\medskip\noindent\textbf{ActivityReceipt}\enspace Table SQL \texttt{\detokenize{activity_receipts}}.\par\nopagebreak[4]
+{\raggedright PK composite \nolinkurl{[userId, key]}.\par}
+\begin{longtable}{@{}p{.34\linewidth}p{.35\linewidth}p{.21\linewidth}@{}}
+\toprule Champ & Type Prisma / type natif & Attributs \\ \midrule \endhead
+\texttt{\detokenize{userId}} & \texttt{\detokenize{String / Uuid}} & requis \\
+\texttt{\detokenize{key}} & \texttt{\detokenize{String}} & requis \\
+\bottomrule\end{longtable}
+\subsection{Schéma contact (3 tables)}
+\noindent{\small Schéma source\enspace\nolinkurl{backend/services/admin-contact-service/prisma/schema.prisma}}\par
+\par\medskip\noindent\textbf{ContactTicket}\enspace Table SQL \texttt{\detokenize{contact_messages}}.\par\nopagebreak[4]
+{\raggedright Index \nolinkurl{[userId]}. Index \nolinkurl{[status]}.\par}
+\begin{longtable}{@{}p{.34\linewidth}p{.35\linewidth}p{.21\linewidth}@{}}
+\toprule Champ & Type Prisma / type natif & Attributs \\ \midrule \endhead
+\texttt{\detokenize{id}} & \texttt{\detokenize{String / Uuid}} & PK, défaut \\
+\texttt{\detokenize{userId}} & \texttt{\detokenize{String / Uuid}} & requis \\
+\texttt{\detokenize{category}} & \texttt{\detokenize{TicketCategory}} & requis \\
+\texttt{\detokenize{targetEntityRef}} & \texttt{\detokenize{String?}} & nullable \\
+\texttt{\detokenize{messageBody}} & \texttt{\detokenize{String}} & requis \\
+\texttt{\detokenize{title}} & \texttt{\detokenize{String}} & défaut \\
+\texttt{\detokenize{status}} & \texttt{\detokenize{TicketStatus}} & défaut \\
+\texttt{\detokenize{adminReply}} & \texttt{\detokenize{String?}} & nullable \\
+\texttt{\detokenize{repliedBy}} & \texttt{\detokenize{String? / Uuid}} & nullable \\
+\texttt{\detokenize{createdAt}} & \texttt{\detokenize{DateTime}} & défaut \\
+\texttt{\detokenize{updatedAt}} & \texttt{\detokenize{DateTime}} & horodatage automatique \\
+\texttt{\detokenize{resolvedAt}} & \texttt{\detokenize{DateTime?}} & nullable \\
+\bottomrule\end{longtable}
+\par\medskip\noindent\textbf{ContactMessage}\enspace Table SQL \texttt{\detokenize{contact_thread_messages}}.\par\nopagebreak[4]
+{\raggedright Index \nolinkurl{[ticketId, createdAt, id]}. FK \nolinkurl{ticketId} vers \nolinkurl{ContactTicket.id}.\par}
+\begin{longtable}{@{}p{.34\linewidth}p{.35\linewidth}p{.21\linewidth}@{}}
+\toprule Champ & Type Prisma / type natif & Attributs \\ \midrule \endhead
+\texttt{\detokenize{id}} & \texttt{\detokenize{String / Uuid}} & PK, défaut \\
+\texttt{\detokenize{ticketId}} & \texttt{\detokenize{String / Uuid}} & requis \\
+\texttt{\detokenize{senderId}} & \texttt{\detokenize{String / Uuid}} & requis \\
+\texttt{\detokenize{senderRole}} & \texttt{\detokenize{ContactRole}} & requis \\
+\texttt{\detokenize{content}} & \texttt{\detokenize{String}} & requis \\
+\texttt{\detokenize{createdAt}} & \texttt{\detokenize{DateTime}} & défaut \\
+\texttt{\detokenize{readAt}} & \texttt{\detokenize{DateTime?}} & nullable \\
+\bottomrule\end{longtable}
+\par\medskip\noindent\textbf{Notification}\enspace Table SQL \texttt{\detokenize{notifications}}.\par\nopagebreak[4]
+{\raggedright Index \nolinkurl{[userId, readAt]}. FK \nolinkurl{ticketId} vers \nolinkurl{ContactTicket.id}.\par}
+\begin{longtable}{@{}p{.34\linewidth}p{.35\linewidth}p{.21\linewidth}@{}}
+\toprule Champ & Type Prisma / type natif & Attributs \\ \midrule \endhead
+\texttt{\detokenize{id}} & \texttt{\detokenize{String / Uuid}} & PK, défaut \\
+\texttt{\detokenize{userId}} & \texttt{\detokenize{String / Uuid}} & requis \\
+\texttt{\detokenize{ticketId}} & \texttt{\detokenize{String / Uuid}} & requis \\
+\texttt{\detokenize{message}} & \texttt{\detokenize{String}} & requis \\
+\texttt{\detokenize{readAt}} & \texttt{\detokenize{DateTime?}} & nullable \\
+\texttt{\detokenize{createdAt}} & \texttt{\detokenize{DateTime}} & défaut \\
+\bottomrule\end{longtable}
+\subsection{Schéma qcm (6 tables)}
+\noindent{\small Schéma source\enspace\nolinkurl{backend/services/adaptive-qcm-service/prisma/schema.prisma}}\par
+\par\medskip\noindent\textbf{QcmQuestion}\enspace Table SQL \texttt{\detokenize{qcm_questions}}.\par\nopagebreak[4]
+{\raggedright Index \nolinkurl{[chapterId, difficultyLevel]}.\par}
+\begin{longtable}{@{}p{.34\linewidth}p{.35\linewidth}p{.21\linewidth}@{}}
+\toprule Champ & Type Prisma / type natif & Attributs \\ \midrule \endhead
+\texttt{\detokenize{id}} & \texttt{\detokenize{String / Uuid}} & PK, défaut \\
+\texttt{\detokenize{lessonId}} & \texttt{\detokenize{String / Uuid}} & requis \\
+\texttt{\detokenize{chapterId}} & \texttt{\detokenize{String / Uuid}} & requis \\
+\texttt{\detokenize{questionLatex}} & \texttt{\detokenize{String}} & requis \\
+\texttt{\detokenize{difficultyLevel}} & \texttt{\detokenize{Int}} & requis \\
+\texttt{\detokenize{targetTimeSec}} & \texttt{\detokenize{Int}} & requis \\
+\texttt{\detokenize{explanationLatex}} & \texttt{\detokenize{String}} & requis \\
+\bottomrule\end{longtable}
+\par\medskip\noindent\textbf{QcmChoice}\enspace Table SQL \texttt{\detokenize{qcm_choices}}.\par\nopagebreak[4]
+{\raggedright FK \nolinkurl{questionId} vers \nolinkurl{QcmQuestion.id}.\par}
+\begin{longtable}{@{}p{.34\linewidth}p{.35\linewidth}p{.21\linewidth}@{}}
+\toprule Champ & Type Prisma / type natif & Attributs \\ \midrule \endhead
+\texttt{\detokenize{id}} & \texttt{\detokenize{String / Uuid}} & PK, défaut \\
+\texttt{\detokenize{questionId}} & \texttt{\detokenize{String / Uuid}} & requis \\
+\texttt{\detokenize{labelLatex}} & \texttt{\detokenize{String}} & requis \\
+\texttt{\detokenize{isCorrect}} & \texttt{\detokenize{Boolean}} & requis \\
+\texttt{\detokenize{feedback}} & \texttt{\detokenize{String?}} & nullable \\
+\bottomrule\end{longtable}
+\par\medskip\noindent\textbf{QcmMastery}\enspace Table SQL \texttt{\detokenize{qcm_mastery}}.\par\nopagebreak[4]
+{\raggedright PK composite \nolinkurl{[userId, chapterId]}.\par}
+\begin{longtable}{@{}p{.34\linewidth}p{.35\linewidth}p{.21\linewidth}@{}}
+\toprule Champ & Type Prisma / type natif & Attributs \\ \midrule \endhead
+\texttt{\detokenize{userId}} & \texttt{\detokenize{String / Uuid}} & requis \\
+\texttt{\detokenize{chapterId}} & \texttt{\detokenize{String / Uuid}} & requis \\
+\texttt{\detokenize{masteryScore}} & \texttt{\detokenize{Float}} & défaut \\
+\texttt{\detokenize{updatedAt}} & \texttt{\detokenize{DateTime}} & horodatage automatique \\
+\bottomrule\end{longtable}
+\par\medskip\noindent\textbf{QcmSession}\enspace Table SQL \texttt{\detokenize{qcm_sessions}}.\par\nopagebreak[4]
+{\raggedright Index \nolinkurl{[userId]}.\par}
+\begin{longtable}{@{}p{.34\linewidth}p{.35\linewidth}p{.21\linewidth}@{}}
+\toprule Champ & Type Prisma / type natif & Attributs \\ \midrule \endhead
+\texttt{\detokenize{id}} & \texttt{\detokenize{String / Uuid}} & PK, défaut \\
+\texttt{\detokenize{userId}} & \texttt{\detokenize{String / Uuid}} & requis \\
+\texttt{\detokenize{chapterId}} & \texttt{\detokenize{String / Uuid}} & requis \\
+\texttt{\detokenize{currentDifficulty}} & \texttt{\detokenize{Int}} & défaut \\
+\texttt{\detokenize{score}} & \texttt{\detokenize{Float?}} & nullable \\
+\texttt{\detokenize{weakLessonsJson}} & \texttt{\detokenize{Json?}} & nullable \\
+\texttt{\detokenize{startedAt}} & \texttt{\detokenize{DateTime}} & défaut \\
+\texttt{\detokenize{endedAt}} & \texttt{\detokenize{DateTime?}} & nullable \\
+\bottomrule\end{longtable}
+\par\medskip\noindent\textbf{QcmAnswer}\enspace Table SQL \texttt{\detokenize{qcm_answers}}.\par\nopagebreak[4]
+{\raggedright FK \nolinkurl{sessionId} vers \nolinkurl{QcmSession.id}. FK \nolinkurl{questionId} vers \nolinkurl{QcmQuestion.id}.\par}
+\begin{longtable}{@{}p{.34\linewidth}p{.35\linewidth}p{.21\linewidth}@{}}
+\toprule Champ & Type Prisma / type natif & Attributs \\ \midrule \endhead
+\texttt{\detokenize{id}} & \texttt{\detokenize{String / Uuid}} & PK, défaut \\
+\texttt{\detokenize{sessionId}} & \texttt{\detokenize{String / Uuid}} & requis \\
+\texttt{\detokenize{questionId}} & \texttt{\detokenize{String / Uuid}} & requis \\
+\texttt{\detokenize{choiceId}} & \texttt{\detokenize{String / Uuid}} & requis \\
+\texttt{\detokenize{isCorrect}} & \texttt{\detokenize{Boolean}} & requis \\
+\texttt{\detokenize{timeSpentSec}} & \texttt{\detokenize{Int}} & requis \\
+\texttt{\detokenize{masteryAfter}} & \texttt{\detokenize{Float}} & requis \\
+\texttt{\detokenize{answeredAt}} & \texttt{\detokenize{DateTime}} & défaut \\
+\bottomrule\end{longtable}
+\par\medskip\noindent\textbf{QcmSpacedRepetition}\enspace Table SQL \texttt{\detokenize{qcm_spaced_repetition}}.\par\nopagebreak[4]
+{\raggedright PK composite \nolinkurl{[userId, questionId]}. Index \nolinkurl{[userId, nextReviewDate]}.\par}
+\begin{longtable}{@{}p{.34\linewidth}p{.35\linewidth}p{.21\linewidth}@{}}
+\toprule Champ & Type Prisma / type natif & Attributs \\ \midrule \endhead
+\texttt{\detokenize{userId}} & \texttt{\detokenize{String / Uuid}} & requis \\
+\texttt{\detokenize{questionId}} & \texttt{\detokenize{String / Uuid}} & requis \\
+\texttt{\detokenize{step}} & \texttt{\detokenize{Int}} & défaut \\
+\texttt{\detokenize{intervalDays}} & \texttt{\detokenize{Int}} & requis \\
+\texttt{\detokenize{easeFactor}} & \texttt{\detokenize{Float}} & défaut \\
+\texttt{\detokenize{nextReviewDate}} & \texttt{\detokenize{DateTime / Date}} & requis \\
+\bottomrule\end{longtable}

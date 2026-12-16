@@ -1,0 +1,4 @@
+  try {
+    const session = await getSession()
+    if (!session) return json({ message: 'Connexion requise.' }, 401)
+    if (!self && session.user.role !== 'ADMIN') return json({ message: 'Administration uniquement.' }, 403)

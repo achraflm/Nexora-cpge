@@ -1,9 +1,9 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[T1]{fontenc}
 \usepackage[french]{babel}
-\usepackage{lmodern,graphicx,geometry,xcolor,booktabs,tabularx,array,listings,fancyhdr,tikz,xurl}
+\usepackage{lmodern,graphicx,geometry,xcolor,booktabs,tabularx,longtable,array,listings,fancyhdr,tikz,xurl,float}
 \usepackage[colorlinks=true,linkcolor=Ink,urlcolor=Accent]{hyperref}
-\usetikzlibrary{arrows.meta,positioning}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
 \geometry{left=23mm,right=23mm,top=23mm,bottom=24mm,headheight=15pt}
 \definecolor{Ink}{HTML}{12233D}
 \definecolor{Accent}{HTML}{235DD7}
@@ -15,6 +15,7 @@
 \setlength{\parskip}{5pt}
 \setlength{\emergencystretch}{2em}
 \setlength{\tabcolsep}{6pt}
+\setcounter{tocdepth}{1}
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\small\color{Muted}NEXORA CPGE}
@@ -34,15 +35,19 @@
   literate={é}{{\'e}}1 {è}{{\`e}}1 {à}{{\`a}}1 {û}{{\^u}}1 {ô}{{\^o}}1 {ç}{{\c c}}1 {’}{{'}}1}
 \newcommand{\repo}{https://github.com/achraflm/Nexora-cpge}
 \newcommand{\revision}{f2d19a3a9467d30ba968672da9f420f8a04d9c79}
-\newcommand{\Source}[3]{{\small\color{Muted}Source \href{\repo/blob/\revision/#1\#L#2-L#3}{\nolinkurl{#1}}, lignes #2 à #3.}\par}
+\newcommand{\Source}[3]{\par\noindent{\small\color{Muted}Source \href{\repo/blob/\revision/#1\#L#2-L#3}{\nolinkurl{#1}}, lignes #2 à #3.}\par}
 \newcommand{\Extrait}[4]{\Source{#2}{#3}{#4}\lstinputlisting[firstnumber=#3,numbers=left,numberstyle=\tiny\color{Muted},numbersep=4pt]{extraits/#1.txt}}
 \newcommand{\Capture}[2]{\par\noindent\includegraphics[width=\linewidth]{captures/#1.png}\par{\small\color{Muted}#2}\par}
 \newcommand{\DeuxCaptures}[4]{%
   \noindent\begin{minipage}[t]{0.485\linewidth}\Capture{#1}{#2}\end{minipage}\hfill
   \begin{minipage}[t]{0.485\linewidth}\Capture{#3}{#4}\end{minipage}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\input{diagrammes}
+\newcommand{\Diagramme}[2]{%
+  \begin{figure}[H]\centering\resizebox{0.96\linewidth}{!}{#1}\caption{#2}\end{figure}}
 
 \begin{document}
+\hypersetup{pageanchor=false}
 \begin{titlepage}
   \vspace*{13mm}
   {\color{Accent}\rule{42mm}{2pt}}\par\vspace{6mm}
@@ -52,13 +57,14 @@
   \vspace{5mm}
   {\Large Plateforme de préparation\\au Concours national commun\par}
   \vspace{7mm}
-  {\large Fonctionnalités, architecture et extraits d’implémentation\par}
+  {\large Parcours, administration, UML et dictionnaire PostgreSQL\par}
   \vspace{11mm}
   \Capture{tableau-de-bord}{Tableau de bord du compte fictif utilisé pour la démonstration.}
   \vfill
   \href{\repo/tree/codex/nexora-soutenance}{Dépôt Nexora CPGE — branche de soutenance}\par
   {\small\color{Muted}Les captures proviennent de l’application exécutée localement avec des données fictives.}
 \end{titlepage}
+\hypersetup{pageanchor=true}
 
 \tableofcontents
 \vspace{7mm}
@@ -71,9 +77,10 @@ activité. Les outils d’administration et d’assistance s’appuient sur le m
 système de comptes. Le rapport décrit ce parcours, puis suit une action depuis
 l’interface jusqu’à son enregistrement dans PostgreSQL.
 
-Les extraits sont reproduits à partir du code TypeScript du dépôt. Ils
-illustrent la session, le routage, l’enregistrement d’une tentative, le dépôt
-d’un travail, le calcul de la date locale et une réponse d’assistance.
+Le rapport contient quatre diagrammes UML, un dictionnaire des 35 tables
+déclarées par les schémas Prisma et des extraits TypeScript référencés.
+Le chapitre d’administration suit les contrôles d’accès depuis la page
+jusqu’au service et fournit un script Node.js à exécuter sur une instance locale.
 
 \clearpage
 \clearpage
@@ -101,12 +108,27 @@ Administration & Accéder à la gestion des comptes, des ressources et des deman
 \DeuxCaptures{lecture-cours}{Fiche « Éléments de logique » avec rendu KaTeX.}
              {annales}{Entrée vers les sujets de concours.}
 
-\subsection{Démonstration proposée}
-La démonstration commence par le tableau de bord d’un compte étudiant fictif.
-Elle passe ensuite par le catalogue et l’espace des pochettes. Le chapitre
-« Assistance et administration » montre une demande pédagogique d’exemple.
-Une copie existante permet de présenter le résultat visible du dépôt, puis
-d’expliquer ce que le service enregistre.
+\subsection{Cas d’utilisation}
+\Diagramme{\UseCases}{Cas d’utilisation des comptes étudiant et administrateur.}
+
+\subsection{Comportements visibles}
+\begin{description}
+\item[Lecture.] Un chapitre peut donner accès à une fiche rendue avec KaTeX,
+à un support PDF et à une partie TD. L’interface affiche les contenus du
+chapitre quand ils sont disponibles. Les annales disposent d’un parcours de
+sélection par concours et session.
+\item[Travail personnel.] Une copie enregistrée côté serveur apparaît dans
+les pochettes de l’étudiant. Les pochettes et leurs pièces jointes locales
+s’appuient sur le stockage IndexedDB du navigateur.
+\item[Bibliothèque.] Un problème publié peut être consulté et associé à une
+progression, à des notes et à des favoris. La publication dépend de la
+validation de sa provenance et de ses droits d’utilisation.
+\item[Activité.] Le tableau de bord regroupe des consultations, des
+résolutions et des dépôts. La série d’étude avance par jour civil à Casablanca.
+\item[Assistance.] Un étudiant ouvre une demande et retrouve son fil de
+messages. L’administration dispose de filtres et peut prendre en charge la
+demande, répondre puis marquer la demande résolue.
+\end{description}
 
 \clearpage
 \section{Architecture et technologies}
@@ -147,6 +169,76 @@ La passerelle identifie le jeton présenté, applique les quotas avant et
 après l’authentification, puis transmet la requête au service cible.
 Le préfixe \texttt{/api} est réécrit à l’entrée du service.
 \Extrait{passerelle}{backend/gateway/src/app.ts}{30}{41}
+
+\clearpage
+\section{Modèle de données PostgreSQL}
+
+Le schéma Prisma de chaque service déclare ses entités et relations.
+PostgreSQL regroupe ces tables dans six schémas. Ainsi,
+\nolinkurl{catalog.student_activity_events} et
+\nolinkurl{exam.student_activity_events} sont deux tables distinctes.
+Leurs événements sont consolidés par le service d’activité via les API
+internes. Les identifiants utilisateur que les domaines partagent
+correspondent au compte du domaine identité.
+
+\begin{tabularx}{\linewidth}{@{}p{.20\linewidth}p{.09\linewidth}Y@{}}
+\toprule
+\textbf{Schéma} & \textbf{Tables} & \textbf{Responsabilité}\\
+\midrule
+\texttt{auth} & 4 & Comptes, profils étudiant et administrateur, jetons de rafraîchissement.\\
+\texttt{catalog} & 13 & Matières, chapitres, leçons, exercices, supports, problèmes et progression.\\
+\texttt{exam} & 5 & Copies et événements de dépôt, modèles des épreuves et des sessions de concours.\\
+\texttt{analytics} & 4 & Séries, journaux par matière, documents récents et reçus d’activité.\\
+\texttt{contact} & 3 & Demandes, messages des fils et notifications.\\
+\texttt{qcm} & 6 & Questions, choix, maîtrise, sessions, réponses et révisions. Les routes de session restent à raccorder.\\
+\bottomrule
+\end{tabularx}
+
+\subsection{Relations structurantes}
+\Diagramme{\DataClasses}{Diagramme de classes UML de trois schémas. Les liens représentent des relations déclarées.}
+
+\clearpage
+\subsection{Clés et invariants métier}
+\begin{description}
+\item[Identité.] L’adresse électronique est unique. Le profil étudiant et
+le profil administrateur utilisent l’identifiant du compte comme clé.
+Un compte peut avoir plusieurs jetons de rafraîchissement.
+\item[Catalogue.] Une matière regroupe des chapitres, un chapitre des leçons
+et une leçon des exercices. La tentative distingue étudiant, exercice et
+identifiant de requête pour traiter les relances.
+\item[Copies.] \nolinkurl{study_work} utilise la clé composée
+\nolinkurl{userId, kind, resourceId}. Un nouveau dépôt de la même copie
+met à jour cette entrée. L’événement de soumission porte la clé
+\nolinkurl{userId, type, resourceId}.
+\item[Assistance.] Une demande possède des messages et des notifications.
+Le nom physique de la demande est \nolinkurl{contact_messages}. Les
+messages du fil utilisent \nolinkurl{contact_thread_messages}.
+\end{description}
+L’annexe précise les champs, les types Prisma, les clés primaires, les
+contraintes d’unicité, les index et les relations déclarées.
+
+\subsection{Exemple de lecture d’un dépôt}
+Pour une copie de TD, l’identifiant de ressource représente la référence
+du chapitre ou de l’exercice auquel le travail est rattaché. Le type
+\texttt{td}, la référence et le compte forment ensemble la clé du dépôt.
+Si l’étudiant revient modifier la copie, l’enregistrement garde la même clé.
+Le service conserve aussi la date du dépôt. L’événement métier garde une
+clé distincte qui permet de compter une soumission par type et ressource.
+
+\subsection{Contraintes et index dans les parcours d’administration}
+L’index sur le statut d’une demande facilite la récupération des demandes
+ouvertes ou en cours. Pour les messages, l’index combine l’identifiant de
+la demande, l’horodatage et l’identifiant du message. Ce dernier départage
+les messages à la même date lorsque le service pagine l’historique.
+Les références de l’auteur et du destinataire sont des identifiants
+utilisateur utilisés par le service contact pour vérifier la visibilité.
+
+\vspace{4mm}
+\begin{center}
+\begin{minipage}{0.80\linewidth}
+  \Capture{pochettes}{La copie « TD de soutenance » apparaît après son dépôt.}
+\end{minipage}
+\end{center}
 
 \clearpage
 \section{Connexion, catalogue et exercices}
@@ -206,25 +298,114 @@ redémarre la série courante et le record reste disponible.
 \clearpage
 \section{Assistance et administration}
 
-L’étudiant peut ouvrir une demande pédagogique, signaler un erratum ou
-déclarer un problème technique. Le service conserve l’état de la demande et
-ses messages. Le contrôle d’accès vérifie que l’utilisateur est habilité à
-consulter le fil. Lors d’une réponse, la transaction contrôle que la demande
-est active, enregistre le message et crée une notification si la réponse
-provient de l’administration.
+\subsection{Écrans du back-office}
+\begin{tabularx}{\linewidth}{@{}p{.22\linewidth}Y@{}}
+\toprule \textbf{Rubrique} & \textbf{Action implémentée}\\ \midrule
+Comptes & Rechercher et filtrer la liste paginée, consulter un compte, créer
+un compte, modifier le profil et changer l’état actif.\\[3pt]
+Messages & Filtrer par catégorie ou statut, consulter le fil, répondre,
+prendre en charge et résoudre une demande.\\[3pt]
+Cours et TD & Ajouter un support à un chapitre et modifier le support
+à travers les routes réservées aux administrateurs.\\[3pt]
+Problèmes classiques & Consulter les fiches et leur état éditorial.
+Les contrôles de publication portent sur le programme, la provenance,
+le document et les droits de diffusion.\\
+\bottomrule
+\end{tabularx}
+
+\Capture{administration-comptes}{Écran Comptes ouvert avec le profil d’administration fictif.}
+
+Le composant React inclut les filtres et la page dans la requête. Il annule
+la requête précédente lors d’un changement de filtre afin que la liste
+affichée corresponde à la recherche courante.
+\Extrait{admin-ui}{frontend/components/AdminAccounts.tsx}{41}{57}
+
+\subsection{Protection à trois niveaux}
+La page \nolinkurl{/admin} demande une session de rôle \texttt{ADMIN}
+avant de rendre l’interface. Les routes serveur Next.js contrôlent
+ensuite le rôle pour les opérations concernant les autres comptes.
+Le service identité applique à son tour \texttt{requireUser('ADMIN')}.
+Les réponses de la liste sont paginées et passent par \texttt{toPublicUser}.
+
+\Extrait{admin-page}{frontend/app/admin/page.tsx}{1}{8}
+\Extrait{admin-proxy}{frontend/app/api/users/[[...path]]/route.ts}{22}{25}
+
+\subsection{Création, modification et désactivation d’un compte}
+Les routes de création et de mise à jour valident les données avec Zod
+avant d’appeler le service. Le changement d’état utilise une transaction
+sérialisable. Désactiver un compte incrémente sa version de session
+et révoque ses jetons de rafraîchissement actifs. Le service protège
+le dernier administrateur actif et retourne HTTP~409 selon le cas.
+
+\Extrait{admin-routes}{backend/services/auth-user-service/src/routes.ts}{66}{85}
+\Extrait{admin-status}{backend/services/auth-user-service/src/users.service.ts}{100}{114}
+
+\subsection{Contrats de l’API administrateur}
+Le navigateur appelle les routes Next.js sous \nolinkurl{/api}. La
+passerelle transmet ensuite la requête au service propriétaire. Une liste
+renvoie les données et les informations de pagination. Une réponse créée
+dans un fil renvoie le message enregistré.
+
+\noindent\begin{tabularx}{\linewidth}{@{}p{.47\linewidth}Y@{}}
+\toprule \textbf{Route frontend} & \textbf{Contrat observé dans le code}\\ \midrule
+\texttt{GET} \nolinkurl{/api/users} & Liste filtrée des comptes et métadonnées de pagination.\\
+\texttt{POST} \nolinkurl{/api/users} & Création validée et réponse HTTP~201.\\
+\texttt{PATCH} \nolinkurl{/api/users/:id/status} & Corps avec le booléen \texttt{active}.\\
+\texttt{GET} \nolinkurl{/api/contact/admin/tickets} & Liste filtrée des demandes.\\
+\texttt{POST} \nolinkurl{/api/contact/admin/tickets/:id/messages} & Corps avec le champ \texttt{text}.\\
+\texttt{PATCH} \nolinkurl{/api/contact/admin/tickets/:id/status} & Corps avec le nouvel état \texttt{status}.\\
+\bottomrule
+\end{tabularx}
+
+\clearpage
+\subsection{Traiter une demande et notifier l’étudiant}
+L’étudiant ouvre une demande pédagogique, signale un erratum ou déclare
+un problème technique. Le service conserve son état et les messages du fil.
+Lors d’une réponse, une transaction contrôle que la demande est active,
+enregistre le message et crée une notification pour l’étudiant lorsque la
+réponse provient de l’administration.
+
+\Diagramme{\AdminSequence}{Séquence UML d’une réponse administrateur.}
 
 \Extrait{ticket}{backend/services/admin-contact-service/src/ticket-service.ts}{21}{30}
 
-\vspace{5mm}
+\clearpage
+\subsection{Cycle de vie de la demande}
+Les changements d’état suivent la progression
+\texttt{OPEN}, \texttt{IN\_PROGRESS}, puis \texttt{RESOLVED}.
+Une demande résolue refuse les nouvelles réponses. Un changement
+concurrent ou une transition non autorisée retourne HTTP~409.
+\Diagramme{\TicketStates}{Diagramme d’états UML d’une demande de contact.}
+\Extrait{ticket-statut}{backend/services/admin-contact-service/src/ticket-service.ts}{39}{49}
+
 \DeuxCaptures{assistance}{Demande pédagogique fictive dans l’espace étudiant.}
              {administration}{Demandes reçues côté administration.}
 
-\vspace{4mm}
-\begin{center}
-  \begin{minipage}{0.68\linewidth}
-    \Capture{pochettes}{Pochettes et copie déposée avec le compte de démonstration.}
-  \end{minipage}
-\end{center}
+\clearpage
+\subsection{Essayer la partie admin avec Node.js}
+Le script \nolinkurl{code/verifier-admin.mjs} ouvre des sessions locales avec
+deux comptes de démonstration. Il vérifie successivement les réponses
+HTTP~401 sans session, HTTP~403 avec un compte étudiant et HTTP~200 pour
+l’administrateur. Il lit la liste des comptes et des demandes, puis ferme
+les sessions. Les mots de passe sont lus dans les variables d’environnement.
+
+\begin{lstlisting}[language={}]
+node soutenance/code/verifier-admin.mjs
+\end{lstlisting}
+Renseigner les variables \nolinkurl{NEXORA_ADMIN_EMAIL},
+\nolinkurl{NEXORA_ADMIN_PASSWORD}, \nolinkurl{NEXORA_STUDENT_EMAIL}
+et \nolinkurl{NEXORA_STUDENT_PASSWORD}. La variable
+\nolinkurl{NEXORA_ORIGIN} permet d’indiquer le port local de Nexora.
+Les commandes PowerShell figurent dans \nolinkurl{soutenance/README.md}.
+
+\lstinputlisting[firstline=33,lastline=52]{code/verifier-admin.mjs}
+\begin{tabularx}{\linewidth}{@{}p{.30\linewidth}Y@{}}
+\toprule \textbf{Profil} & \textbf{Résultat observé sur la version locale}\\ \midrule
+Sans session & Accès à \nolinkurl{/api/users} refusé avec HTTP~401.\\
+Étudiant & Liste des comptes et demandes côté administration refusées avec HTTP~403.\\
+Administrateur & Page d’administration, liste paginée des comptes et liste des demandes accessibles avec HTTP~200.\\
+\bottomrule
+\end{tabularx}
 
 \clearpage
 \section{Vérifications, limites et suite}
@@ -259,6 +440,45 @@ Nexora CPGE réunit les ressources de préparation et le suivi du travail
 personnel dans un même espace. L’architecture associe un service métier à
 chaque responsabilité. Le dépôt d’une copie illustre cette organisation,
 de la requête authentifiée au compteur présenté à l’étudiant.
+
+\clearpage
+\section{Guide de présentation orale}
+\begin{tabularx}{\linewidth}{@{}p{.13\linewidth}p{.26\linewidth}Y@{}}
+\toprule \textbf{Temps} & \textbf{Écran ou support} & \textbf{Message à transmettre}\\ \midrule
+1 min & Ouverture & Situer le CNC et le parcours de préparation de l’étudiant.\\[3pt]
+3 min & Tableau de bord, cours et pochettes & Ouvrir un chapitre, montrer l’accès au TD puis retrouver la copie déposée.\\[3pt]
+2 min & Comptes et Messages & Montrer les filtres de la liste puis la demande dans le fil. Expliquer le rôle administrateur.\\[3pt]
+3 min & Architecture et UML & Suivre une requête de Next.js à PostgreSQL. Expliquer la clé de dépôt et la transaction de réponse.\\[3pt]
+1 min & Vérifications et suite & Présenter un contrôle vérifié et situer les routes de session adaptative.\\
+\bottomrule
+\end{tabularx}
+
+\paragraph{Ouverture proposée}
+« Nexora rassemble la préparation au CNC dans un espace étudiant. Je vais
+ouvrir un cours, retrouver une copie déposée, puis montrer comment
+l’administration traite une demande. »
+
+\paragraph{Trois questions à préparer}
+\begin{enumerate}
+\item Pourquoi vérifier le rôle dans plusieurs couches ? La page filtre
+l’accès à l’interface. Les routes serveur et métier protègent les données
+même quand une requête est envoyée directement.
+\item Pourquoi une clé composée pour une copie ? Elle représente un travail
+du même étudiant sur la même ressource pour le même type. Elle permet de
+mettre à jour le dépôt et de dédupliquer les événements rejoués.
+\item Quelles données suivent l’étudiant ? Les copies persistent côté serveur.
+La disposition des pochettes et leurs pièces jointes locales résident dans
+IndexedDB.
+\end{enumerate}
+
+\clearpage
+\appendix
+\section{Dictionnaire des tables}
+Les types portent la notation Prisma. Le suffixe \texttt{?} indique un
+champ nullable. \texttt{[]} désigne une collection. PK signifie clé
+primaire et FK clé étrangère déclarée dans le schéma. Les propriétés de
+navigation Prisma sont représentées par les FK correspondantes.
+{\small\input{dictionnaire}}
 
 \vfill
 \small\color{Muted}

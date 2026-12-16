@@ -1,0 +1,11 @@
+export async function changeTicketStatus(id: string, actor: AuthUser, status: TicketStatus) {
+  const ticket = await getTicket(id, actor)
+  if (status === ticket.status) return ticket
+  if (!((ticket.status === 'OPEN' && status === 'IN_PROGRESS') ||
+    (ticket.status === 'IN_PROGRESS' && status === 'RESOLVED'))) {
+    throw new HttpError(409, 'Transition de statut non autorisée.')
+  }
+  const changed = await repository.updateTicketStatus(ticket.id, ticket.status, status)
+  if (!changed.count) throw new HttpError(409, 'Le statut a déjà changé.')
+  return getTicket(id, actor)
+}
