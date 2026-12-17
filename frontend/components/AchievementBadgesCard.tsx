@@ -1,13 +1,15 @@
 'use client'
 
-import { CalendarCheck, ChevronRight, Layers3, PenLine, Sigma, type LucideIcon } from 'lucide-react'
+import * as React from 'react'
+import { ChevronRight } from 'lucide-react'
+import { CourseIcon, FormulaPracticeIcon, ProblemsIcon, RegularityIcon } from '@/components/ui/nexora-icons'
 
 export interface AchievementItem {
   id: string
   title: string
   detail: string
   progress: number
-  icon: LucideIcon
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number; size?: number }>
 }
 
 const ACHIEVEMENTS_DATA: AchievementItem[] = [
@@ -16,28 +18,28 @@ const ACHIEVEMENTS_DATA: AchievementItem[] = [
     title: 'Algèbre linéaire',
     detail: 'Réduction et espaces euclidiens',
     progress: 85,
-    icon: Layers3,
+    icon: CourseIcon,
   },
   {
     id: 'regularite-de-fer',
     title: 'Objectif régularité',
     detail: '12 jours sur un objectif de 20',
     progress: 60,
-    icon: CalendarCheck,
+    icon: RegularityIcon,
   },
   {
     id: 'redacteur-capstone',
     title: 'Rédaction soignée',
     detail: 'Démonstrations et raisonnement',
     progress: 75,
-    icon: PenLine,
+    icon: ProblemsIcon,
   },
   {
     id: 'maitrise-des-formules',
     title: 'Maîtrise des formules',
     detail: 'Analyse, algèbre et mécanique',
     progress: 92,
-    icon: Sigma,
+    icon: FormulaPracticeIcon,
   },
 ]
 
@@ -77,8 +79,8 @@ export function AchievementBadgesCard({
             key={item.id}
             className="flex items-start gap-3 py-2.5 first:pt-0 last:pb-0"
           >
-            <div className="grid size-8 shrink-0 place-items-center rounded-lg bg-blue-500/8 text-blue-700 dark:bg-blue-400/10 dark:text-blue-300">
-              <item.icon className="size-4" strokeWidth={1.75} aria-hidden="true" />
+            <div className="grid size-8 shrink-0 place-items-center rounded-lg border border-slate-200/80 bg-slate-50/90 text-[#1e3a8a] dark:border-white/10 dark:bg-white/[0.04] dark:text-[#93b8ff]">
+              <item.icon className="size-4" strokeWidth={1.65} aria-hidden="true" />
             </div>
 
             {/* Title, Detail & Progress */}

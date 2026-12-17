@@ -1,0 +1,356 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[french]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,graphicx,tikz,booktabs,tabularx,listings}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric}
+\definecolor{Ink}{HTML}{10213B}
+\definecolor{Accent}{HTML}{1953C1}
+\definecolor{Mint}{HTML}{87EAD7}
+\definecolor{Deep}{HTML}{112747}
+\definecolor{Soft}{HTML}{EFF5FF}
+\definecolor{Muted}{HTML}{465A75}
+\definecolor{Hairline}{HTML}{CBD9ED}
+\input{diagrammes}
+
+\setbeamercolor{normal text}{fg=Ink,bg=white}
+\setbeamercolor{frametitle}{fg=white,bg=Deep}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamersize{text margin left=0.72cm,text margin right=0.72cm}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,leftskip=.72cm,rightskip=.72cm,sep=0pt]{frametitle}
+    \vspace{.17cm}{\scriptsize\bfseries\color{Mint}\insertsectionhead\strut}\par
+    \usebeamerfont{frametitle}\insertframetitle\strut\par\vspace{.17cm}
+  \end{beamercolorbox}}
+\setbeamertemplate{footline}{%
+  \pgfmathsetlengthmacro{\progresswidth}{\paperwidth*min(1,\insertframenumber/max(1,\inserttotalframenumber))}%
+  \hbox to \paperwidth{\color{Accent}\rule{\progresswidth}{1.1pt}\color{Hairline}\leaders\hrule height 1.1pt\hfill}%
+  \vskip.09cm
+  \hbox to \paperwidth{\hspace{.72cm}\scriptsize\color{Muted}Nexora CPGE\hfill\insertframenumber\,/\,\inserttotalframenumber\hspace{.72cm}}\vspace{.14cm}}
+\hypersetup{pdftitle={Nexora CPGE - Soutenance},pdfsubject={Parcours et architecture de la plateforme},colorlinks=false}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\point}[2]{{\bfseries\color{Accent}#1}\par#2\par\vspace{.21cm}}
+\newcommand{\intro}[1]{{\color{Muted}#1}\par\vspace{.28cm}}
+\newcommand{\shot}[1]{%
+  \begingroup\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{.35pt}%
+  \fcolorbox{Hairline}{white}{\includegraphics[width=.99\linewidth,height=5.34cm,keepaspectratio]{captures/#1.png}}\endgroup}
+\newcommand{\screenframe}[5]{%
+  \begin{frame}[t]{#1}
+    \vspace{.22cm}
+    \begin{columns}[T,onlytextwidth]
+      \begin{column}{.69\textwidth}
+        \shot{#2}\par\vspace{.10cm}{\scriptsize\color{Muted}#3}
+      \end{column}
+      \begin{column}{.28\textwidth}
+        \vspace{.10cm}\small #4
+      \end{column}
+    \end{columns}
+    \note{#5}
+  \end{frame}}
+\newcommand{\routes}[3]{%
+  \rowcolor{Soft}\rule{0pt}{3ex}\textbf{#1}&\textbf{#2}&\textbf{#3}\\[-.1ex]}
+\newcommand{\stages}[4]{%
+ \resizebox{.98\linewidth}{!}{\begin{tikzpicture}[node distance=.22cm,
+   stage/.style={draw=Hairline,fill=Soft,rounded corners=3pt,minimum width=3.30cm,minimum height=1.15cm,align=center,font=\small},
+   link/.style={-{Latex[length=1.8mm]},Accent,semithick}]
+  \node[stage] (first) {#1};
+  \node[stage,right=of first] (second) {#2};
+  \node[stage,right=of second] (third) {#3};
+  \node[stage,right=of third] (fourth) {#4};
+  \draw[link] (first)--(second);
+  \draw[link] (second)--(third);
+  \draw[link] (third)--(fourth);
+ \end{tikzpicture}}}
+\usepackage{colortbl}
+\lstset{basicstyle=\ttfamily\scriptsize,backgroundcolor=\color{Soft},
+  keywordstyle=\bfseries\color{Accent},showstringspaces=false,breaklines=true,
+  columns=fullflexible,keepspaces=true,morekeywords={export,async,function,const,await,return},
+  xleftmargin=.19cm,xrightmargin=.08cm}
+
+\begin{document}
+{
+\setbeamercolor{background canvas}{bg=Deep}
+\setbeamercolor{normal text}{fg=white,bg=Deep}
+\begin{frame}[plain]
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.37\textwidth}
+      {\bfseries\small\color{Mint} SOUTENANCE DE PROJET}\par\vspace{.43cm}
+      {\color{white}\fontsize{37}{39}\selectfont\bfseries Nexora\\CPGE}\par\vspace{.35cm}
+      {\large\color{white!93!Deep} Préparer le CNC, du cours à la copie déposée}\par\vspace{.45cm}
+      {\small\color{Mint} Parcours étudiant et administration}
+    \end{column}
+    \begin{column}{.60\textwidth}
+      \shot{tableau-de-bord}
+    \end{column}
+  \end{columns}
+  \note{Situer le CNC dans la première phrase. Annoncer le parcours que le jury verra, puis le chemin des données.}
+\end{frame}
+}
+
+\section{Parcours étudiant}
+\begin{frame}[t]{De la connexion au suivi des révisions}
+\vspace{.33cm}
+\intro{Nexora regroupe des ressources de préparation et le suivi du travail des étudiants en CPGE.}
+\centering\stages{\textbf{Se connecter}\\Choisir son espace}
+{\textbf{Étudier}\\Ouvrir le cours ou le TD}
+{\textbf{Déposer}\\Retrouver sa copie}
+{\textbf{Suivre}\\Consulter son activité}
+\par\vspace{.62cm}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.46\textwidth}
+  \point{Public}{Filières MP, PSI et TSI, niveaux SUP et SPE. Les ressources disponibles varient selon la matière et le niveau.}
+\end{column}
+\begin{column}{.46\textwidth}
+  \point{Démonstration}{Ouvrir « Éléments de logique », retrouver « TD de soutenance », puis passer à la gestion des comptes et des demandes.}
+\end{column}
+\end{columns}
+\note{Compter une minute d’introduction. Montrer ensuite le site.}
+\end{frame}
+
+\screenframe{La connexion ouvre le bon espace}{connexion}
+  {Page de connexion avant saisie des identifiants.}
+  {\point{Étudiant}{Le profil donne accès à ses ressources, ses copies et son activité.}
+   \point{Administrateur}{Le rôle ADMIN donne accès au back-office.}
+   \point{Session}{Le serveur Next.js conserve le jeton de rafraîchissement dans un cookie HttpOnly.}}
+  {Situer le contrôle des rôles et garder les identifiants hors de l’écran.}
+
+\screenframe{Le tableau de bord aide à reprendre le travail}{tableau-de-bord}
+  {Tableau de bord avec des données fictives de démonstration.}
+  {\point{Reprendre}{L’historique retrouve les ressources ouvertes.}
+   \point{Suivre}{Consultations et événements métier alimentent les compteurs.}
+   \point{Calendrier}{Les jours sont calculés dans le fuseau de Casablanca.}}
+  {Montrer un document récent et la série d’étude. Les chiffres à l’écran proviennent du compte fictif.}
+
+\screenframe{Un chapitre donne accès au cours et au TD}{ressources}
+  {Liste des chapitres de mathématiques en niveau SUP.}
+  {\point{Se repérer}{Choisir le niveau et la matière, puis consulter les chapitres disponibles.}
+   \point{Travailler}{La partie cours présente la théorie. La partie TD donne accès aux exercices d’application.}}
+  {Ouvrir Éléments de logique depuis la liste des chapitres.}
+
+\screenframe{Lire les formules et passer aux exercices}{lecture-cours}
+  {Fiche « Éléments de logique » dans le lecteur intégré.}
+  {\point{Fiche interactive}{KaTeX rend les formules dans la fiche.}
+   \point{Documents}{PDF.js affiche les supports disponibles.}
+   \point{Travail personnel}{Le chapitre donne accès au TD et au dépôt.}}
+  {Lire un passage court et montrer les entrées Support PDF et Partie TD.}
+
+\screenframe{Les annales se parcourent par concours et session}{annales}
+  {Portail des concours et de leurs annales.}
+  {\point{Chercher}{Sélectionner le concours, la session et l’épreuve.}
+   \point{Consulter}{Ouvrir les énoncés et les corrigés disponibles.}
+   \point{Périmètre}{Les sessions chronométrées persistées côté serveur restent à développer.}}
+  {Montrer un sujet repéré à l’avance. La lecture des annales est le parcours présenté ici.}
+
+\screenframe{La bibliothèque organise les problèmes par matière}{problemes}
+  {Sélecteur de matières dans la bibliothèque de démonstration.}
+  {\point{Catalogue}{Une fiche publiée donne le sujet, sa provenance et les documents disponibles.}
+   \point{Travail personnel}{Un problème publié peut être enregistré ou annoté.}}
+  {Expliquer que les sujets apparaissent après publication. La capture montre la navigation et ses filtres.}
+
+\screenframe{Les pochettes réunissent les copies et les notes}{pochettes}
+  {La copie « TD de soutenance » apparaît dans « Copies déposées ».}
+  {\point{Copies déposées}{Le serveur conserve les travaux rattachés au compte et à la ressource.}
+   \point{Pochettes locales}{Le navigateur conserve l’organisation et les pièces jointes locales dans IndexedDB.}}
+  {Faire défiler le début de la liste et montrer le nom de la copie préparée.}
+
+\begin{frame}[t]{Un deuxième dépôt actualise la même copie}
+\vspace{.30cm}
+\intro{Le service identifie un travail par le compte, le type de copie et la référence de la ressource.}
+\centering\stages{\textbf{Front-end}\\Dépôt d’un travail}
+{\textbf{Next.js}\\\code{/api/study-work}}
+{\textbf{Service copies}\\Transaction Prisma}
+{\textbf{PostgreSQL}\\Copie et événement}
+\par\vspace{.55cm}
+\begin{columns}[T,onlytextwidth]
+  \begin{column}{.46\textwidth}
+    \point{Clé de la copie}{\code{userId}, \code{kind} et \code{resourceId} permettent de créer ou de mettre à jour le même travail.}
+  \end{column}
+  \begin{column}{.46\textwidth}
+    \point{Conséquence sur le suivi}{La clé de l’événement évite de compter deux fois une même soumission après une relance.}
+  \end{column}
+\end{columns}
+\note{Donner un exemple de dépôt de TD, puis d’enregistrement d’une version corrigée pour la même référence.}
+\end{frame}
+
+\screenframe{L’étudiant retrouve ses échanges dans un seul fil}{assistance}
+  {Demande pédagogique créée avec le compte fictif.}
+  {\point{Créer}{Déposer une demande ou signaler un erratum.}
+   \point{Retrouver}{Consulter l’état de la demande et ses messages.}
+   \point{Être informé}{Une réponse administrative crée une notification.}}
+  {Présenter le même ticket côté administrateur à la prochaine partie.}
+
+\section{Administration}
+\begin{frame}[t]{Le back-office couvre quatre opérations métier}
+\vspace{.25cm}
+\intro{L’administration accède à des rubriques protégées par le rôle ADMIN.}
+\begin{tabularx}{\linewidth}{@{}p{.18\linewidth}p{.30\linewidth}X@{}}
+\routes{Rubrique}{Action à montrer}{Donnée touchée}
+\addlinespace[.18cm]
+Comptes & Rechercher et filtrer, puis ouvrir un compte. & Profil, rôle et état actif.\\[.24cm]
+Demandes & Consulter le fil et la progression d’un ticket. & Demande, messages et notification.\\[.24cm]
+Cours et TD & Ajouter un support à un chapitre. & Titre, matière, niveau, format et publication.\\[.24cm]
+Bibliothèque & Consulter l’état éditorial d’une fiche. & Provenance des documents et droits de diffusion.\\
+\end{tabularx}
+\note{Pendant la démonstration, montrer la liste et les filtres puis passer à la messagerie.}
+\end{frame}
+
+\screenframe{La liste des comptes répond aux filtres}{administration-comptes}
+  {Recherche, filtres, pagination et actions disponibles avec un compte fictif.}
+  {\point{Chercher}{Le back-office envoie le texte, le rôle, l’état et la page à l’API.}
+   \point{Gérer}{Créer ou modifier le compte, activer ou désactiver son accès.}
+   \point{Contrôle}{Le service protège le dernier administrateur actif.}}
+  {Montrer les filtres depuis la barre de recherche. Éviter de modifier un compte pendant l’oral si le scénario ne le prévoit pas.}
+
+\begin{frame}[t]{Désactiver un compte révoque ses sessions}
+\vspace{.35cm}
+\intro{Le changement d’état est une opération du service identité.}
+\centering\stages{\textbf{Page Admin}\\Session ADMIN}
+{\textbf{Route Next.js}\\Contrôle du rôle}
+{\textbf{Service identité}\\Validation de \code{active}}
+{\textbf{PostgreSQL}\\Transaction sérialisable}
+\par\vspace{.55cm}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.46\textwidth}
+  \point{Règle métier}{La désactivation incrémente la version de session et révoque les jetons de rafraîchissement actifs.}
+\end{column}
+\begin{column}{.46\textwidth}
+  \point{Dernier administrateur}{La règle garantit qu’il reste au moins un administrateur actif. Un conflit reçoit HTTP 409.}
+\end{column}
+\end{columns}
+\note{Les routes de lecture ont été essayées avec les deux rôles. La règle de désactivation est tirée du service TypeScript.}
+\end{frame}
+
+\screenframe{Les demandes entrantes sont visibles dans le back-office}{administration}
+  {La même demande apparaît dans la liste de l’administration.}
+  {\point{Filtrer}{Rechercher une demande selon son statut, sa catégorie et l’étudiant.}
+   \point{Traiter}{Consulter l’historique, répondre et mettre à jour l’état.}
+   \point{Suivre}{L’étudiant retrouve la réponse dans son espace.}}
+  {Montrer la demande fictive « Question sur le chapitre Suites et raisonnement ».}
+
+\begin{frame}[t]{Une réponse enregistre le message et la notification}
+\vspace{.19cm}
+\centering\resizebox{!}{4.55cm}{\AdminSequence}
+\par\vspace{.22cm}
+{\small Le service vérifie que la demande est accessible et active. La réponse et sa notification sont écrites dans la même transaction.}
+\note{Suivre uniquement la création du message et de la notification. Le retour HTTP 201 correspond au message enregistré.}
+\end{frame}
+
+\begin{frame}[t]{Une demande suit trois états}
+\vspace{.52cm}
+\centering\resizebox{.92\linewidth}{!}{\TicketStates}
+\par\vspace{.70cm}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.45\textwidth}
+  \point{Prendre en charge}{L’administration fait passer la demande ouverte à l’état en cours.}
+\end{column}
+\begin{column}{.45\textwidth}
+  \point{Résoudre}{Une demande résolue conserve son historique. Une nouvelle réponse ou une transition interdite reçoit HTTP 409.}
+\end{column}
+\end{columns}
+\note{Lire les libellés fonctionnels à l’oral. Les états techniques servent de repères pour le rapport.}
+\end{frame}
+
+\section{Architecture et données}
+\begin{frame}[t]{Une requête traverse quatre couches}
+\vspace{.34cm}
+\centering\stages{\textbf{Interface}\\React et TypeScript}
+{\textbf{Serveur Next.js}\\Cookie et route API}
+{\textbf{Passerelle Express}\\JWT, Redis et routage}
+{\textbf{Service métier}\\Prisma et PostgreSQL}
+\par\vspace{.52cm}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.46\textwidth}
+  \point{Navigateur et serveur}{Le navigateur appelle une route du site. Next.js retrouve la session et transmet le jeton d’accès.}
+  \point{Passerelle}{Express applique les quotas partagés dans Redis et dirige la requête vers le domaine propriétaire.}
+\end{column}
+\begin{column}{.46\textwidth}
+  \point{Règle métier}{Le service valide les entrées et vérifie l’accès avant de lire ou écrire les données.}
+  \point{Persistance}{Prisma exécute la requête sur le schéma PostgreSQL du service.}
+\end{column}
+\end{columns}
+\note{Prendre la liste des comptes comme exemple. Montrer où le rôle se vérifie.}
+\end{frame}
+
+\begin{frame}[t]{35 tables structurent six domaines}
+\vspace{.22cm}
+\begin{tabularx}{\linewidth}{@{}p{.18\linewidth}p{.06\linewidth}X@{}}
+\rowcolor{Soft}\rule{0pt}{3ex}\textbf{Schéma}&\textbf{Nb}&\textbf{Principales données}\\[.16cm]
+\code{auth} & 4 & Comptes, profils étudiant et administrateur, jetons de rafraîchissement.\\[.18cm]
+\code{catalog} & 13 & Matières, chapitres, leçons, exercices, tentatives et ressources.\\[.18cm]
+\code{exam} & 5 & Copies, événements de dépôt et modèles de sessions de concours.\\[.18cm]
+\code{analytics} & 4 & Activité quotidienne, séries d’étude, documents récents et reçus.\\[.18cm]
+\code{contact} & 3 & Demandes, messages dans le fil et notifications.\\[.18cm]
+\code{qcm} & 6 & Questions, réponses, maîtrise et modèles de session adaptative.\\
+\end{tabularx}
+\par\vspace{.37cm}{\small\color{Muted}Le dictionnaire du rapport donne les noms SQL, les champs, les types et les contraintes déclarées.}
+\note{Le nombre correspond aux modèles Prisma déclarés. Les routes de session du QCM restent à raccorder.}
+\end{frame}
+
+\begin{frame}[t]{Les relations entre comptes, contenus et demandes}
+\vspace{.12cm}
+\centering\resizebox{!}{5.47cm}{\DataClasses}
+\note{Lire une chaîne du catalogue. Une matière a plusieurs chapitres et une leçon plusieurs exercices. Une demande possède ses messages et notifications.}
+\end{frame}
+
+\begin{frame}[t]{Trois clés relient la base au comportement du site}
+\vspace{.30cm}
+\begin{tabularx}{\linewidth}{@{}p{.27\linewidth}p{.32\linewidth}X@{}}
+\routes{Table}{Clé ou contrainte}{Pourquoi}
+\addlinespace[.15cm]
+\code{study_work} & \code{userId}, \code{kind}, \code{resourceId} & Identifier le travail déjà déposé pour le mettre à jour.\\[.25cm]
+\code{exercise_attempts} & Unicité de \code{userId}, \code{exerciseId}, \code{requestId} & Reconnaître une tentative rejouée après une relance.\\[.25cm]
+\code{daily_activity_logs} & Unicité de \code{userId}, \code{activityDate}, \code{subjectCode} & Grouper l’activité par jour et par matière.\\
+\end{tabularx}
+\par\vspace{.45cm}
+{\color{Muted}Ces règles correspondent aux clés et contraintes du modèle Prisma.}
+\note{Expliquer une ligne seulement, de préférence la copie montrée dans les pochettes.}
+\end{frame}
+
+\begin{frame}[t]{Le rôle administrateur est vérifié dans le code}
+\vspace{.28cm}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.57\textwidth}
+\lstinputlisting[firstline=5,lastline=8]{extraits/admin-page.txt}
+\lstinputlisting[firstline=1,lastline=3]{extraits/admin-routes.txt}
+{\scriptsize\color{Muted}Extraits de \code{app/admin/page.tsx} et du routeur du service identité.}
+\end{column}
+\begin{column}{.37\textwidth}
+\point{Page}{La session ADMIN est requise avant le rendu du back-office.}
+\point{Service}{La route de liste exige le rôle, valide les filtres et renvoie les comptes paginés.}
+\end{column}
+\end{columns}
+\note{Lire requireSession puis requireUser. Le rapport donne les extraits complets et leurs numéros de ligne.}
+\end{frame}
+
+\section{Vérification}
+\begin{frame}[t]{Les réponses de l’API confirment les droits}
+\vspace{.32cm}
+\begin{tabularx}{\linewidth}{@{}p{.21\linewidth}p{.13\linewidth}X@{}}
+\routes{Profil}{Statut}{Vérification exécutée}
+\addlinespace[.15cm]
+Sans session & \textcolor{Accent}{\textbf{401}} & La liste des comptes exige une connexion.\\[.22cm]
+Étudiant & \textcolor{Accent}{\textbf{403}} & Les listes des comptes et des demandes administratives sont refusées.\\[.22cm]
+Administrateur & \textcolor{Accent}{\textbf{200}} & Le back-office et les deux listes répondent.\\
+\end{tabularx}
+\par\vspace{.54cm}
+\point{Essai local reproductible}{\code{node soutenance/code/verifier-admin.mjs}}
+{\small\color{Muted}Les identifiants fictifs sont lus dans les variables d’environnement.}
+\note{Le test couvre l’accès en lecture pour les deux rôles. Les instructions se trouvent dans le README du dossier.}
+\end{frame}
+
+\begin{frame}[t]{Ce que le projet permet de montrer}
+\vspace{.44cm}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.48\textwidth}
+\point{Parcours étudiant}{Ouvrir un cours, retrouver une copie persistée et suivre une demande.}
+\point{Parcours administrateur}{Filtrer les comptes et consulter les demandes reçues.}
+\end{column}
+\begin{column}{.45\textwidth}
+\point{Traçabilité}{Relier la clé d’une copie et la commande d’administration au code et aux données.}
+\point{Suite}{Raccorder les sessions du QCM adaptatif et développer la persistance des sessions chronométrées de concours.}
+\end{column}
+\end{columns}
+\note{Conclusion proposée : nous avons montré les parcours disponibles et les règles qui les relient aux données.}
+\end{frame}
+\end{document}

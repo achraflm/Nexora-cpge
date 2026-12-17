@@ -1,0 +1,9 @@
+export const getSession = cache(async () => {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value
+  if (!token) return null
+  const response = await gateway('/auth/session', { method: 'POST', body: JSON.stringify({ refreshToken: token }) })
+  if (response.status === 401 || response.status === 400) return null
+  if (!response.ok) throw new Error('Le service de connexion est momentanément indisponible.')
+  const session = await response.json()
+  return { user: publicProfile(session.user), accessToken: session.accessToken as string }
+})

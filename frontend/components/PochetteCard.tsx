@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { motion, useReducedMotion } from 'framer-motion'
-import { FilePdf, FileText, Sparkle } from '@phosphor-icons/react'
+import { FilePdf, FileText } from '@phosphor-icons/react'
 import type { ReactNode } from 'react'
 
 export const pochetteGrid = 'grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3'
@@ -25,29 +25,25 @@ type CardProps = {
   | { href?: never; onOpen: () => void; openId: string; actions: ReactNode }
 )
 
-const actionStyle = 'flex size-11 shrink-0 items-center justify-center rounded-2xl border border-white/80 bg-white/70 text-slate-800 shadow-lg backdrop-blur-md transition-all duration-200 group-hover:scale-110 group-hover:border-indigo-400 group-hover:bg-indigo-600 group-hover:text-white dark:border-white/30 dark:bg-white/15 dark:text-white'
-
 export function PochetteCard(props: CardProps) {
   const reducedMotion = useReducedMotion()
   const { actions, coverBadge, coverTitle, date, description, detail, formatLabel, gradient, href, meshOrbs, onOpen, openId, subjectLabel, subtitle, tag, title } = props
   const openLabel = 'Ouvrir ' + title
-  const sparkle = <Sparkle size={18} weight="fill" aria-hidden="true" className="text-amber-500 dark:text-amber-300 group-hover:text-white" />
   const CoverIcon = href ? FileText : FilePdf
   return (
     <motion.div
       whileHover={reducedMotion ? undefined : { y: -6, scale: 1.01 }}
       transition={{ duration: 0.25 }}
-      onClick={onOpen}
       className="group relative h-[380px] w-full cursor-pointer select-none rounded-3xl"
     >
-      {actions && <div className="absolute right-4 top-3 z-30 flex gap-2">{actions}</div>}
+      <div className="pointer-events-none absolute top-3 left-4 z-30 flex items-center gap-1.5 rounded-full bg-black/35 px-2.5 py-0.5 font-mono text-[11px] font-bold text-white backdrop-blur-sm">
+        <span className="size-1.5 rounded-full bg-emerald-400" aria-hidden="true" />{tag}
+      </div>
+      {actions && <div className="absolute right-4 top-3 z-40 flex gap-2">{actions}</div>}
       <div className="absolute inset-0 z-0 overflow-hidden rounded-3xl shadow-xl transition-shadow group-hover:shadow-2xl"
         style={{ clipPath: 'url(#folder-tab-back)', background: gradient }}>
         <div className="pointer-events-none absolute -top-12 -right-8 size-44 rounded-full opacity-60 blur-3xl" style={{ backgroundColor: meshOrbs[0] }} />
         <div className="pointer-events-none absolute top-16 -left-10 size-48 rounded-full opacity-45 blur-2xl" style={{ backgroundColor: meshOrbs[1] }} />
-        <div className="absolute top-1 right-5 flex items-center gap-1.5 font-mono text-xs font-bold text-white/90">
-          <span className="size-1.5 rounded-full bg-emerald-400" aria-hidden="true" />{tag}
-        </div>
       </div>
       <div className="pointer-events-none absolute inset-x-0 top-6 bottom-0 z-10">
         <div className="absolute top-4 left-6 right-8 h-[170px] rotate-[-1.5deg] rounded-xl border border-slate-200/90 bg-white/95 p-3 shadow-md transition-transform duration-300 group-hover:-translate-y-4 group-hover:-rotate-3 dark:border-white/10 dark:bg-slate-800/90">
@@ -78,7 +74,7 @@ export function PochetteCard(props: CardProps) {
           <span className="rounded-full border border-white/80 bg-white/70 px-2.5 py-0.5 font-mono text-xs font-bold text-slate-900 dark:border-white/15 dark:bg-white/10 dark:text-white">{subjectLabel}</span>
           <span className="text-right font-mono text-xs font-medium text-slate-700 dark:text-slate-300">{date}</span>
         </div>
-        <div className="flex items-end justify-between gap-3 pt-4">
+        <div className="pt-4">
           <div className="min-w-0">
             <h3 title={title} className="line-clamp-2 break-words text-lg font-bold tracking-tight text-slate-900 transition-colors group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-300">{title}</h3>
             <div className="mt-1 flex items-center gap-1.5 font-mono text-xs font-semibold text-slate-700 dark:text-slate-300">
@@ -86,13 +82,15 @@ export function PochetteCard(props: CardProps) {
               {detail}
             </div>
           </div>
-          {href ? <span className={actionStyle} aria-hidden="true">{sparkle}</span> :
-            <button id={openId} type="button" aria-label={openLabel} className={actionStyle + ' cursor-pointer'}
-              onClick={event => { event.stopPropagation(); onOpen?.() }}>{sparkle}</button>}
         </div>
       </div>
-      {href && <Link href={href} aria-label={openLabel}
-        className="absolute inset-0 z-30 rounded-3xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-400" />}
+      {href ? (
+        <Link href={href} aria-label={openLabel}
+          className="absolute inset-0 z-30 rounded-3xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-400" />
+      ) : (
+        <button id={openId} type="button" aria-label={openLabel} onClick={onOpen}
+          className="absolute inset-0 z-30 cursor-pointer rounded-3xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-400" />
+      )}
     </motion.div>
   )
 }

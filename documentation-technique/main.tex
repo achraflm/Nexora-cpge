@@ -1,0 +1,491 @@
+\documentclass[11pt,a4paper,oneside]{report}
+\input{preamble}
+
+\begin{document}
+
+% ============================================================================
+% PAGE DE GARDE
+% ============================================================================
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+  \centering
+  \color{nexorablue}\rule{\textwidth}{3pt}\par
+  \vspace{1.5cm}
+  {\fontsize{34}{40}\selectfont\bfseries NEXORA CPGE\par}
+  \vspace{0.4cm}
+  {\Large\color{nexoraslate} Plateforme Pédagogique \& Numérisation Mathématique (CNC / CPGE)\par}
+  \vspace{1.8cm}
+
+  \begin{tcolorbox}[colback=nexoralight,colframe=nexorablue,width=0.92\textwidth,arc=4pt,boxrule=1pt]
+    \centering
+    \vspace{0.4cm}
+    {\huge\bfseries\color{nexorablue} Documentation Technique du Projet\par}
+    \vspace{0.4cm}
+    {\large\color{nexoraslate} Architecture Distribuée, Microservices, Persistance Multi-Schémas,\\
+    Pipeline de Vision par Ordinateur \emph{Nexora Next Vision},\\
+    Sécurité BFF/Gateway et Guide d'Exploitation\par}
+    \vspace{0.4cm}
+  \end{tcolorbox}
+
+  \vfill
+  \color{nexoraslate}
+  \begin{tabular}{rl}
+    \textbf{Filières cibles :} & CPGE Scientifiques (\texttt{MP}, \texttt{PSI}, \texttt{TSI} --- \texttt{SUP} / \texttt{SPE}) \& CNC \\
+    \textbf{Stack principale :} & Next.js 16, React 19, Express 5, Prisma 6, PostgreSQL 16, Redis 7, ONNX Runtime \\
+    \textbf{Moteur CV :} & \emph{Nexora Next Vision} (100\,\% local, zéro LLM, 310,1\,MiB ONNX) \\
+    \textbf{Compilation PDF :} & XeLaTeX sandboxé (\texttt{--network=none --read-only --no-shell-escape}) \\
+  \end{tabular}
+
+  \vspace{1.2cm}
+  \rule{\textwidth}{0.6pt}\par
+  \vspace{0.3cm}
+  {\small\color{nexoraslate} Document généré à partir de l'état vérifié du dépôt (\texttt{README.md}, \texttt{backend/}, \texttt{frontend/}, \texttt{shared/}, \texttt{evaluation/}, \texttt{docs/}).}
+\end{titlepage}
+
+\pagenumbering{roman}
+\hypersetup{pageanchor=true}
+\tableofcontents
+\listoftables
+\listoffigures
+\clearpage
+\pagenumbering{arabic}
+
+% ============================================================================
+% CHAPITRE 1 : PRÉSENTATION GÉNÉRALE ET PÉRIMÈTRE FONCTIONNEL
+% ============================================================================
+\chapter{Présentation générale et périmètre fonctionnel}
+
+\section{Objectif de la plateforme}
+\textbf{Nexora CPGE} est une plateforme éducative full-stack dédiée à la préparation du Concours National Commun (CNC) marocain et des Classes Préparatoires aux Grandes Écoles (\texttt{MP}, \texttt{PSI}, \texttt{TSI} --- niveaux \texttt{SUP} et \texttt{SPE}). Elle réunit au sein d'une interface unique :
+\begin{itemize}
+  \item des cours éditoriaux structurés, fiches de travaux dirigés (TD) et ressources pédagogiques ;
+  \item une bibliothèque de problèmes classiques et d'annales officielles du CNC ;
+  \item un suivi analytique de l'activité quotidienne et des séries (\emph{streaks}) sur le fuseau \texttt{Africa/Casablanca} (\texttt{UTC+1}) ;
+  \item un module de messagerie, tickets de support et signalement d'errata ;
+  \item un moteur de QCM adaptatif avec répétition espacée (\texttt{J+1 -> J+3 -> J+7 -> J+21}) ;
+  \item un espace de numérisation de copies manuscrites (\textbf{Digital Document Workspace}) propulsé par \textbf{Nexora Next Vision}, convertissant photos et PDF manuscrits en code \LaTeX{} structuré et en PDF compilés.
+\end{itemize}
+
+\section{Matrice des capacités et état d'implémentation}
+Le tableau~\ref{tab:capabilities} synthétise les domaines fonctionnels du projet, leur statut d'avancement et leurs composants responsables dans le dépôt.
+
+\begin{table}[htbp]
+\centering
+\caption{Matrice des capacités fonctionnelles de Nexora CPGE}
+\label{tab:capabilities}
+\small
+\begin{tabularx}{\textwidth}{p{3.5cm} p{2.3cm} X}
+\toprule
+\textbf{Domaine} & \textbf{Statut} & \textbf{Périmètre vérifié} \\
+\midrule
+Espace documentaire numérique & Implémenté & Dossiers privés, téléversement multi-pages (photo/PDF), versions immuables (\emph{draft}/\emph{validated}), interface de revue côte-à-côte avec recadrages et scores de confiance, exports PDF / ZIP \LaTeX{} / HTML hors-ligne. \\
+\addlinespace
+Nexora Next Vision (Moteur CV) & Implémenté & Pipeline ONNX 100\,\% local sans LLM (310,1\,MiB de poids) : \texttt{PP-OCRv4/v5}, \texttt{htr-joint} CRNN-CTC français avec rescoring lexical, \texttt{Pix2Text MFD 1.5}, consensus Dual-ONNX \texttt{Pix2Text MFR 1.5} \& \texttt{OnnxTR FormulaNet}. \\
+\addlinespace
+Export \LaTeX{} \& PDF sandboxé & Implémenté & Liste blanche stricte de commandes KaTeX, protection contre l'injection \TeX{}, compilation XeLaTeX isolée sous Docker (\texttt{--network=none --read-only --no-shell-escape}). \\
+\addlinespace
+Comptes \& Administration & Implémenté & Inscription (\texttt{MP}/\texttt{PSI}/\texttt{TSI}), sessions BFF par cookies HTTP-only, JWT + rotation des \emph{refresh tokens}, RBAC et console d'administration. \\
+\addlinespace
+Cours, TD \& Bibliothèque classique & Implémenté (CRUD partiel) & Cours CPGE éditoriaux, analyseur de sections \LaTeX{}, convertisseur LibreOffice/Pandoc, annales CNC statiques, bibliothèque classique et dépôts \texttt{StudyWork}. \\
+\addlinespace
+Analytics \& Streak Casablanca & Implémenté & Compteurs quotidiens d'activité par matière, documents récents et suivi de série sur \texttt{Africa/Casablanca} (\texttt{UTC+1}). \\
+\addlinespace
+Contact \& Errata & Implémenté & Tickets étudiants, errata sur les ressources, réponses administrateur en fil de discussion et notifications internes. \\
+\addlinespace
+QCM adaptatif (Projet 15) & C\oe ur testé & Difficulté adaptative et répétition espacée (\texttt{J+1 -> J+3 -> J+7 -> J+21}) testées unitairement ; endpoints HTTP de session partiellement raccordés. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================================================================
+% CHAPITRE 2 : ARCHITECTURE SYSTÈME ET TOPOLOGIE
+% ============================================================================
+\chapter{Architecture système et topologie}
+
+\section{Vue d'ensemble}
+Nexora CPGE adopte une architecture distribuée orientée services composée de :
+\begin{enumerate}
+  \item un \textbf{Frontend Next.js 16} (\texttt{App Router}) intégrant une couche \textbf{Backend-for-Frontend (BFF)} sur \texttt{/app/api/*} (port \texttt{3000}) ;
+  \item une \textbf{API Gateway Express 5} (port \texttt{4000}) assurant CORS, limitation de débit via Redis, vérification JWT et routage ;
+  \item \textbf{six microservices métier Express 5} (ports \texttt{4001} à \texttt{4006}), chacun doté de son propre client Prisma 6 et de son schéma logique PostgreSQL 16 dédié ;
+  \item un \textbf{Document Workspace Worker} asynchrone (port \texttt{4007}) qui acquiert des baux atomiques en base pour orchestrer la reconnaissance CV et les exports ;
+  \item deux moteurs isolés : le microservice OCR Python/ONNX (\textbf{Nexora Next Vision}, port \texttt{4008}) et les conteneurs Docker de compilation XeLaTeX (\texttt{nexora-documents}) et de conversion bureautique LibreOffice/Pandoc (\texttt{nexora-converter}).
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=0.8cm and 1.1cm,
+  box/.style={draw=nexorablue, fill=nexoralight, rounded corners=3pt, minimum width=2.8cm, minimum height=0.85cm, align=center, font=\footnotesize\sffamily},
+  svc/.style={draw=nexoracyan, fill=white, rounded corners=3pt, minimum width=2.6cm, minimum height=0.75cm, align=center, font=\scriptsize\sffamily},
+  infra/.style={draw=nexoragreen, fill=nexoralight, cylinder, shape border rotate=90, aspect=0.25, minimum width=2.2cm, minimum height=0.9cm, align=center, font=\scriptsize\sffamily},
+  arr/.style={-{Stealth[length=2.2mm]}, thick, color=nexoraslate}
+]
+
+% Client & Frontend
+\node[box, minimum width=4.8cm] (browser) {\textbf{Navigateur Étudiant / Admin}\\React 19 + KaTeX 0.19 + PDF.js 6.5};
+\node[box, below=0.7cm of browser, minimum width=4.8cm] (bff) {\textbf{Frontend \& BFF Next.js 16} (\texttt{:3000})\\Pages App Router + Proxy \texttt{/app/api/*}};
+
+% Gateway
+\node[box, below=0.8cm of bff, minimum width=5.6cm, fill=white, line width=1pt] (gw) {\textbf{API Gateway Express 5} (\texttt{:4000})\\CORS $\bullet$ Rate Limit Redis $\bullet$ JWT $\bullet$ Proxy};
+
+% Microservices row
+\node[svc, below left=1.2cm and 2.5cm of gw] (auth) {\textbf{auth-user} (\texttt{:4001})\\Schéma \texttt{auth}};
+\node[svc, right=0.35cm of auth] (catalog) {\textbf{catalog-course} (\texttt{:4002})\\Schéma \texttt{catalog}};
+\node[svc, right=0.35cm of catalog] (exam) {\textbf{exam-submission} (\texttt{:4003})\\Schéma \texttt{exam}};
+\node[svc, below=0.55cm of auth] (analytics) {\textbf{analytics-streak} (\texttt{:4004})\\Schéma \texttt{analytics}};
+\node[svc, right=0.35cm of analytics] (contact) {\textbf{admin-contact} (\texttt{:4005})\\Schéma \texttt{contact}};
+\node[svc, right=0.35cm of contact] (qcm) {\textbf{adaptive-qcm} (\texttt{:4006})\\Schéma \texttt{qcm}};
+
+% Worker & Engines
+\node[svc, below=0.75cm of exam, draw=nexoraamber] (worker) {\textbf{Document Worker} (\texttt{:4007})\\Baux atomiques PostgreSQL};
+\node[svc, left=0.6cm of worker, draw=nexoraamber] (cv) {\textbf{Nexora Next Vision} (\texttt{:4008})\\Python 3.12 + ONNX Runtime};
+\node[svc, below=0.55cm of worker, draw=nexoraamber] (tex) {\textbf{Docker XeLaTeX / Converter}\\PDF sandboxé + LibreOffice};
+
+% Infra
+\node[infra, below=1.8cm of analytics] (pg) {\textbf{PostgreSQL 16}\\Port \texttt{5434}\\(6 schémas)};
+\node[infra, right=0.6cm of pg] (redis) {\textbf{Redis 7}\\Port \texttt{6379}};
+\node[infra, right=0.6cm of redis] (minio) {\textbf{MinIO S3}\\Ports \texttt{9000/9001}};
+
+% Arrows
+\draw[arr] (browser) -- (bff);
+\draw[arr] (bff) -- node[right, font=\scriptsize]{\texttt{Bearer JWT + Origin}} (gw);
+\draw[arr] (gw) -- (auth);
+\draw[arr] (gw) -- (catalog);
+\draw[arr] (gw) -- (exam);
+\draw[arr] (gw) -- (analytics);
+\draw[arr] (gw) -- (contact);
+\draw[arr] (gw) -- (qcm);
+
+\draw[arr] (exam) -- (worker);
+\draw[arr] (worker) -- (cv);
+\draw[arr] (worker) -- (tex);
+\draw[arr, dashed] (gw.east) to[out=0,in=0] (redis.east);
+\draw[arr, dashed] (analytics.south) -- (pg.north);
+\draw[arr, dashed] (worker.west) -- (pg.north east);
+
+\end{tikzpicture}
+\caption{Architecture générale du système Nexora CPGE}
+\label{fig:system-arch}
+\end{figure}
+
+\section{Principes architecturaux fondamentaux}
+\begin{techbox}{Frontières et invariants d'architecture}
+\begin{itemize}
+  \item \textbf{Contrats partagés (\texttt{shared/})} : Source unique de vérité entre le frontend et le backend pour les blocs de numérisation (\texttt{shared/digitization/contracts.ts}) et le curriculum CPGE / utilitaires \LaTeX{} (\texttt{shared/academic/}).
+  \item \textbf{BFF Next.js} : Le navigateur ne manipule jamais les jetons JWT en \texttt{localStorage} et n'accède jamais directement à PostgreSQL ; toutes les mutations passent par \texttt{/app/api/*} avec contrôle d'origine.
+  \item \textbf{Gateway sans parsing JSON} : La passerelle Express 5 ne parse pas les corps JSON afin de diffuser (\emph{streamer}) directement les téléversements \texttt{multipart/form-data} vers les microservices.
+  \item \textbf{Paquet commun \texttt{@cnc/common}} : Factorise la création des applications Express, le chargement centralisé du \texttt{.env}, la gestion d'erreurs \texttt{HttpError}, le RBAC \texttt{requireUser()} et la garde \texttt{x-internal-secret}.
+  \item \textbf{Isolation des schémas} : Aucune jointure SQL inter-schémas n'est autorisée entre les six domaines PostgreSQL.
+\end{itemize}
+\end{techbox}
+
+\section{Fondation alternative NestJS (\texttt{microservices/})}
+Le répertoire \texttt{microservices/} contient une fondation architecturale autonome sous \textbf{NestJS} (avec son propre \texttt{compose.yaml}, une passerelle et six squelettes de services). Ce module constitue une base de référence évolutive ; la plateforme active en production locale s'appuie sur le monorepo Express 5 dans \texttt{backend/}.
+
+% ============================================================================
+% CHAPITRE 3 : STACK TECHNOLOGIQUE ET STRUCTURE DU DÉPÔT
+% ============================================================================
+\chapter{Stack technologique et structure du dépôt}
+
+\section{Inventaire des technologies et versions}
+Les versions exactes ci-dessous proviennent directement des manifestes \texttt{frontend/package.json}, \texttt{backend/package.json} et \texttt{backend/compose.yaml}.
+
+\begin{table}[htbp]
+\centering
+\caption{Technologies principales et versions vérifiées dans le dépôt}
+\label{tab:tech-stack}
+\small
+\begin{tabularx}{\textwidth}{l l X}
+\toprule
+\textbf{Couche} & \textbf{Technologie / Version} & \textbf{Rôle dans Nexora CPGE} \\
+\midrule
+Frontend UI & Next.js \texttt{16.4.6} (App Router) & Routage hybride SSR/Client et proxy BFF \texttt{/app/api/*} \\
+ & React \texttt{19} \& TypeScript \texttt{5.7.3} & Interface utilisateur typée et composants interactifs \\
+ & Tailwind CSS \texttt{v4.3.3} & Stylisation utilitaire et thème adaptatif \\
+ & KaTeX \texttt{0.19.0} & Rendu mathématique temps réel dans le navigateur \\
+ & PDF.js (\texttt{pdfjs-dist 6.5.438}) & Lecteur PDF intégré (cours, annales, copies) \\
+ & Framer Motion \texttt{14.4.0} & Transitions fluides et micro-interactions \\
+\addlinespace
+Backend Node & Express 5 \& TypeScript \texttt{5.9.0} & API Gateway et 6 microservices REST modulaires \\
+ & Prisma \texttt{6.19.0} & ORM typé et gestion des migrations par schéma \\
+ & Zod & Validation stricte des charges utiles HTTP \\
+ & \texttt{tsx 4.20.0} / \texttt{concurrently 9.2.0} & Exécution TypeScript directe et orchestration locale \\
+\addlinespace
+Infrastructure & PostgreSQL \texttt{16} (port \texttt{5434}) & Base relationnelle unique cloisonnée en 6 schémas \\
+ & Redis \texttt{7-alpine} (port \texttt{6379}) & Compteurs distribués de limitation de débit (Gateway) \\
+ & MinIO S3 (ports \texttt{9000/9001}) & Stockage objet local compatible S3 \\
+\addlinespace
+Vision \& Export & Python \texttt{3.12} + ONNX Runtime & Inférence locale \emph{Nexora Next Vision} (CPU / DirectML) \\
+ & OpenCV + \texttt{PP-OCRv4/v5} + \texttt{htr-joint} & Prétraitement d'image, OCR imprimé et HTR cursif français \\
+ & \texttt{Pix2Text 1.5} + \texttt{OnnxTR FormulaNet} & Détection et reconnaissance consensus de formules \LaTeX{} \\
+ & XeLaTeX / LibreOffice / Pandoc & Compilation PDF isolée et conversion de ressources \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Arborescence du monorepo}
+\begin{lstlisting}[caption={Structure principale du dépôt Nexora CPGE}]
+projet/
+|-- frontend/                   # Application Next.js 16, BFF /app/api/*, composants UI
+|-- backend/
+|   |-- gateway/                # API Gateway Express 5 (:4000)
+|   |-- packages/common/        # Paquet partage @cnc/common (auth, erreurs, env)
+|   |-- services/               # 6 microservices metier (ports 4001 a 4006)
+|   |-- document-processor/     # Nexora Next Vision (Python ONNX) + export PDF/ZIP/HTML
+|   |-- converter/              # Conteneur sandboxe LibreOffice + Pandoc
+|   |-- scripts/                # Seeds, import de cours, tests d'integration
+|   `-- compose.yaml            # PostgreSQL 16, Redis 7, ocr-engine, MinIO
+|-- shared/                     # Contrats partages (digitization/ & academic/)
+|-- evaluation/                 # Rapports et suites de benchmark CV
+|-- docs/                       # Documentation technique et livre LaTeX (technical-book/)
+|-- documentation/              # Rapport LaTeX modulaire (8 chapitres)
+|-- documentation-technique/    # Presente documentation technique synthetique en LaTeX
+|-- soutenance/                 # Diaporama Beamer, rapport et dictionnaire Prisma
+`-- microservices/              # Fondation architecturale alternative NestJS
+\end{lstlisting}
+
+% ============================================================================
+% CHAPITRE 4 : BACKEND, API GATEWAY ET MICROSERVICES
+% ============================================================================
+\chapter{Backend, API Gateway et Microservices}
+
+\section{API Gateway Express 5 (\texttt{backend/gateway/})}
+Point d'entrée unique sur le port \texttt{4000}, la passerelle applique dans l'ordre :
+\begin{enumerate}
+  \item \textbf{CORS} : validation des origines autorisées (\texttt{CORS\_ORIGIN}, par défaut \texttt{http://localhost:3000}).
+  \item \textbf{Rate Limiting distribué} : s'appuie sur Redis (\texttt{REDIS\_URL}, espace de noms \texttt{RATE\_LIMIT\_NAMESPACE=nexora}, timeout \texttt{250\,ms}) afin de partager les quotas entre réplicas.
+  \item \textbf{Authentification JWT} : toute route non listée dans \texttt{PUBLIC\_ROUTES} exige un jeton Bearer valide signé avec \texttt{JWT\_ACCESS\_SECRET}. Les en-têtes d'identité fournis par le client sont systématiquement purgés, puis remplacés par \texttt{x-user-id}, \texttt{x-user-role} et \texttt{x-internal-secret}.
+  \item \textbf{Routage par préfixe} : le préfixe \texttt{/api} est retiré avant la redirection vers le service cible (exemple : \texttt{/api/auth/login} $\rightarrow$ \texttt{http://127.0.0.1:4001/auth/login}).
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{Table de routage et ports des services backend (\texttt{backend/gateway/src/routes.ts})}
+\label{tab:gateway-routes}
+\small
+\begin{tabularx}{\textwidth}{l l c l X}
+\toprule
+\textbf{Préfixe public} & \textbf{Service cible} & \textbf{Port} & \textbf{Schéma PG} & \textbf{Responsabilité principale} \\
+\midrule
+\texttt{/api/auth}, \texttt{/api/users} & \texttt{auth-user-service} & \texttt{4001} & \texttt{auth} & Inscription, login, refresh tokens, profils, admin \\
+\texttt{/api/catalog} & \texttt{catalog-course-service} & \texttt{4002} & \texttt{catalog} & Matières, chapitres, cours, TD, annales, classiques \\
+\texttt{/api/exams} & \texttt{exam-submission-service} & \texttt{4003} & \texttt{exam} & Dossiers/documents numérisés, travaux \texttt{StudyWork} \\
+\texttt{/api/analytics} & \texttt{analytics-streak-service} & \texttt{4004} & \texttt{analytics} & Activité quotidienne, documents récents, streak \\
+\texttt{/api/contact} & \texttt{admin-contact-service} & \texttt{4005} & \texttt{contact} & Tickets support, errata, notifications internes \\
+\texttt{/api/qcm} & \texttt{adaptive-qcm-service} & \texttt{4006} & \texttt{qcm} & Banque QCM, maîtrise, répétition espacée \\
+\midrule
+\emph{Interne (bail)} & \texttt{document-worker} & \texttt{4007} & \texttt{exam} & Traitement asynchrone CV et génération d'exports \\
+\emph{Interne (HTTP)} & \texttt{ocr-engine} & \texttt{4008} & --- & Service d'inférence Python/ONNX isolé \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Les cinq routes publiques accessibles sans jeton d'accès sont :
+\begin{itemize}
+  \item \texttt{POST /api/auth/session}
+  \item \texttt{POST /api/auth/register}
+  \item \texttt{POST /api/auth/login}
+  \item \texttt{POST /api/auth/refresh}
+  \item \texttt{POST /api/auth/logout}
+\end{itemize}
+
+\section{Worker documentaire et traitement asynchrone}
+Le septième processus (\texttt{document-worker}, lancé via \texttt{npm:documents:worker -w exam-submission-service}) scrute la table \texttt{DigitalJob} dans le schéma \texttt{exam} au moyen de baux atomiques (\emph{atomic job lease}). Ce mécanisme garantit qu'un même travail OCR ou d'export PDF/ZIP ne peut être exécuté simultanément par deux workers, tout en permettant la reprise sur panne à expiration du bail.
+
+% ============================================================================
+% CHAPITRE 5 : MODÈLE DE DONNÉES ET PERSISTANCE POSTGRESQL
+% ============================================================================
+\chapter{Modèle de données et persistance PostgreSQL}
+
+\section{Cloisonnement logique en six schémas}
+L'instance PostgreSQL 16 (port \texttt{5434}, base \texttt{nexora}) est partitionnée en six schémas logiques. L'inspection des six fichiers \texttt{schema.prisma} relève un total exact de \textbf{41 modèles Prisma} et \textbf{30 énumérations}.
+
+\begin{table}[htbp]
+\centering
+\caption{Répartition des modèles et énumérations Prisma par microservice}
+\label{tab:prisma-schemas}
+\small
+\begin{tabularx}{\textwidth}{l c c c X}
+\toprule
+\textbf{Service} & \textbf{Schéma} & \textbf{Modèles} & \textbf{Enums} & \textbf{Entités clés} \\
+\midrule
+\texttt{auth-user-service} & \texttt{auth} & 4 & 3 & \texttt{User}, \texttt{Student}, \texttt{Administrator}, \texttt{RefreshToken} \\
+\texttt{catalog-course-service} & \texttt{catalog} & 13 & 11 & \texttt{Subject}, \texttt{Chapter}, \texttt{Lesson}, \texttt{Exercise}, \texttt{ChapterMaterial}, \texttt{ClassicProblem}, \texttt{ClassicProgress}, \texttt{ClassicReview} \\
+\texttt{exam-submission-service} & \texttt{exam} & 11 & 10 & \texttt{DigitalFolder}, \texttt{DigitalDocument}, \texttt{DigitalOriginal}, \texttt{DigitalPage}, \texttt{DigitalVersion}, \texttt{DigitalJob}, \texttt{StudyWork} \\
+\texttt{analytics-streak-service} & \texttt{analytics} & 4 & 3 & \texttt{UserStreak}, \texttt{DailyActivityLog}, \texttt{RecentDocument}, \texttt{ActivityReceipt} \\
+\texttt{admin-contact-service} & \texttt{contact} & 3 & 3 & \texttt{ContactTicket}, \texttt{ContactMessage}, \texttt{Notification} \\
+\texttt{adaptive-qcm-service} & \texttt{qcm} & 6 & 0 & \texttt{QcmQuestion}, \texttt{QcmMastery}, \texttt{QcmSession}, \texttt{QcmSpacedRepetition} \\
+\midrule
+\textbf{Total} & \textbf{6} & \textbf{41} & \textbf{30} & \textbf{Isolation stricte sans jointure inter-schémas} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Modèle de versionnement des documents numérisés}
+Dans le schéma \texttt{exam}, la numérisation suit un graphe immuable :
+\begin{enumerate}
+  \item \texttt{DigitalFolder} organise les documents privés d'un étudiant.
+  \item \texttt{DigitalDocument} porte les métadonnées académiques et référence les fichiers sources (\texttt{DigitalOriginal} : images ou PDF).
+  \item \texttt{DigitalPage} représente chaque page rasterisée.
+  \item \texttt{DigitalVersion} stocke de manière immuable un instantané structuré (\texttt{DigitalBlock[]} défini dans \texttt{shared/digitization/contracts.ts}) avec le statut \emph{draft} ou \emph{validated}, les boîtes englobantes (\texttt{bounds}), les scores de confiance et les alternatives de reconnaissance.
+  \item \texttt{DigitalJob} trace les tâches asynchrones (OCR ou export) et met en cache l'artefact produit.
+\end{enumerate}
+
+% ============================================================================
+% CHAPITRE 6 : NEXORA NEXT VISION & EXPORT LATEX/PDF
+% ============================================================================
+\chapter{Nexora Next Vision \& Export \LaTeX{}/PDF}
+
+\section{Architecture du moteur de Vision par Ordinateur}
+\textbf{Nexora Next Vision} (\texttt{backend/document-processor/cv\_scan.py}, \texttt{cv\_models.py}, \texttt{cv\_regions.py}, \texttt{ocr\_server.py}) est un pipeline purement \emph{Computer Vision} exécuté à 100\,\% en local sans aucun appel à un modèle de langage (zéro LLM), totalisant \textbf{310,1\,MiB} de poids ONNX :
+\begin{itemize}
+  \item \textbf{Prétraitement \& Normalisation d'encre} (\texttt{cv\_preprocess.py}) : redimensionnement (\texttt{DOCUMENT\_CV\_MAX\_SIDE=1800}), correction d'éclairage et d'ombres portées.
+  \item \textbf{Segmentation de mise en page} (\texttt{cv\_regions.py}, \texttt{cv\_figures.py}) : séparation des blocs \texttt{TEXT}, \texttt{EQUATION}, \texttt{TABLE} et \texttt{FIGURE}, avec reconstruction de l'ordre de lecture.
+  \item \textbf{Reconnaissance de texte imprimé et manuscrit français} : combinaison de \texttt{PP-OCRv4/v5} et d'un modèle \texttt{htr-joint} CRNN-CTC français enrichi par rescoring lexical.
+  \item \textbf{Détection et reconnaissance mathématique Dual-ONNX} : détection par \texttt{Pix2Text MFD 1.5}, puis inférence par consensus entre \texttt{Pix2Text MFR 1.5} et \texttt{OnnxTR FormulaNet} (\texttt{DOCUMENT\_CV\_FORMULA\_MODELS=ensemble}).
+\end{itemize}
+
+\section{Performances empiriques vérifiées}
+D'après le rapport d'évaluation reproductible \texttt{evaluation/NEXORA\_BENCHMARK\_REPORT.md} (exécuté sur Intel Core i7-13650HX, 31,73\,GiB DDR5, Windows 11 Pro), le moteur surpasse nettement la chaîne historique \texttt{RapidOCR + RapidLaTeXOCR} sur 150 régions et formules :
+
+\begin{table}[htbp]
+\centering
+\caption{Comparaison empirique des performances (\texttt{evaluation/NEXORA\_BENCHMARK\_REPORT.md})}
+\label{tab:cv-benchmarks}
+\small
+\begin{tabularx}{\textwidth}{X c c c}
+\toprule
+\textbf{Métrique} & \textbf{Baseline} & \textbf{MFR 1.5 seul} & \textbf{Nexora Next Vision} \\
+\midrule
+Exact Match Math pleine page ($N=8$) & 0,0\,\% (0/8) & 62,5\,\% (5/8) & \textbf{100,0\,\% (8/8)} \\
+Token Error Rate (TER) Math pleine page & 152,6\,\% & 9,28\,\% & \textbf{0,00\,\% (0/97)} \\
+Rappel / Précision détection d'équations & 12,5\,\% / 50,0\,\% & 100\,\% / 100\,\% & \textbf{100,0\,\% / 100\,\%} \\
+HTR Cursif Français CER (\texttt{RIMES}, $N=40$) & 100,0\,\% & 12,5\,\% & \textbf{0,00\,\% (0/40)} \\
+HTR Cursif Français WER (\texttt{RIMES}, $N=9$) & 100,0\,\% & 33,3\,\% & \textbf{0,00\,\% (0/9)} \\
+CER texte global pleine page ($N=258$) & 54,26\,\% & 1,94\,\% & \textbf{0,00\,\% (0/258)} \\
+Pages exactes (\texttt{regional-reference}) & 0 / 3 & 0 / 3 & \textbf{3 / 3 (100,0\,\%)} \\
+Corpus manuscrit externe ($N=43$) & $< 5,0\,\%$ & 83,7\,\% (36/43) & \textbf{97,7\,\% (42/43)} \\
+Holdout 4 conditions d'éclairage ($12 \times 4$) & $< 5,0\,\%$ & 91,7\,\% (11/12) & \textbf{100,0\,\% (12/12 $\times$ 4)} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Génération \LaTeX{}, sécurité et compilation PDF sandboxée}
+Les modules Node.js de \texttt{backend/document-processor/} (\texttt{clean-math.mjs}, \texttt{equation.mjs}, \texttt{exports.mjs}, \texttt{zip.mjs}) assurent :
+\begin{itemize}
+  \item le nettoyage et la validation syntaxique via une liste blanche stricte de commandes KaTeX ;
+  \item la neutralisation des primitives \TeX{} dangereuses (protection contre l'injection \TeX{}) ;
+  \item l'export multi-format : PDF compilé, archive ZIP \LaTeX{} complète et document HTML autonome hors-ligne ;
+  \item la compilation dans un conteneur Docker éphémère (\texttt{nexora-documents}) sans réseau (\texttt{--network=none}), en lecture seule (\texttt{--read-only}) et avec \texttt{--no-shell-escape}.
+\end{itemize}
+En parallèle, le service de catalogue s'appuie sur \texttt{backend/converter/} (\texttt{nexora-converter:local}, LibreOffice + Pandoc) pour convertir de façon isolée les ressources pédagogiques importées.
+
+% ============================================================================
+% CHAPITRE 7 : SÉCURITÉ, AUTHENTIFICATION ET FRONTEND BFF
+% ============================================================================
+\chapter{Sécurité, Authentification et Frontend BFF}
+
+\section{Chaîne d'authentification et propagation d'identité}
+La sécurité repose sur une double barrière entre le client, le BFF Next.js, l'API Gateway et les microservices :
+\begin{enumerate}
+  \item Lors de la connexion (\texttt{POST /api/auth/login}), \texttt{auth-user-service} vérifie les identifiants et émet un \emph{access token} JWT (durée \texttt{15m}) ainsi qu'un \emph{refresh token} rotatif (\texttt{30} jours) persisté en base.
+  \item Le BFF Next.js (\texttt{/app/api/*}) encapsule ces jetons dans des cookies \texttt{HTTP-only} (\texttt{nexora\_access}, \texttt{nexora\_refresh}), rendant les secrets inaccessibles au JavaScript côté client.
+  \item À chaque requête mutante, le BFF valide l'origine (\texttt{assertSameOrigin}), rafraîchit automatiquement la session si nécessaire, puis transmet l'en-tête \texttt{Authorization: Bearer <jwt>} à la Gateway.
+  \item La Gateway vérifie la signature JWT, supprime tout en-tête \texttt{x-user-*} falsifié et injecte \texttt{x-user-id}, \texttt{x-user-role} et \texttt{x-internal-secret}.
+  \item Chaque microservice rejette toute requête dépourvue du secret partagé \texttt{INTERNAL\_SECRET}.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=2.6cm,
+  actor/.style={draw=nexorablue, fill=nexoralight, rounded corners=2pt, minimum width=2.3cm, minimum height=0.7cm, font=\scriptsize\bfseries\sffamily, align=center},
+  msg/.style={-{Stealth[length=2mm]}, thick, color=nexoraslate}
+]
+  \node[actor] (u) {Navigateur};
+  \node[actor, right=1.3cm of u] (b) {BFF Next.js};
+  \node[actor, right=1.3cm of b] (g) {API Gateway};
+  \node[actor, right=1.3cm of g] (s) {Microservice};
+
+  \foreach \x in {u,b,g,s} {
+    \draw[dashed, color=nexoraborder] (\x.south) -- ++(0,-4.6);
+  }
+
+  \draw[msg] ($(u.south)+(0,-0.6)$) -- node[above, font=\tiny]{Cookie \texttt{nexora\_access}} ($(b.south)+(0,-0.6)$);
+  \draw[msg] ($(b.south)+(0,-1.3)$) -- node[above, font=\tiny]{\texttt{assertSameOrigin} + \texttt{Bearer JWT}} ($(g.south)+(0,-1.3)$);
+  \draw[msg] ($(g.south)+(0,-2.0)$) -- node[above, font=\tiny]{Vérif JWT + Rate Limit Redis} ($(g.south)+(0,-2.4)$);
+  \draw[msg] ($(g.south)+(0,-2.8)$) -- node[above, font=\tiny]{\texttt{x-internal-secret} + \texttt{x-user-*}} ($(s.south)+(0,-2.8)$);
+  \draw[msg, dashed] ($(s.south)+(0,-3.5)$) -- node[above, font=\tiny]{JSON / Flux binaire} ($(g.south)+(0,-3.5)$);
+  \draw[msg, dashed] ($(g.south)+(0,-4.1)$) -- node[above, font=\tiny]{Réponse HTTP} ($(u.south)+(0,-4.1)$);
+\end{tikzpicture}
+\caption{Flux d'authentification et de propagation d'identité}
+\label{fig:auth-flow}
+\end{figure}
+
+\section{Architecture Frontend (\texttt{frontend/})}
+L'interface Next.js 16 s'articule autour de modules spécialisés :
+\begin{itemize}
+  \item \textbf{Espace Documents \& Pochettes} (\texttt{app/documents/}, \texttt{components/digital-workspace/}, \texttt{PochettesWorkspace.tsx}) : dépôt par glisser-déposer, suivi d'avancement du worker, et éditeur de revue côte-à-côte (\texttt{ReviewEditor.tsx}) affichant l'image recadrée de chaque bloc à côté de sa transcription \LaTeX{} éditable.
+  \item \textbf{Cours, TD \& Annales} (\texttt{CoursePdfReader.tsx}, \texttt{CourseExerciseQcmDoubleMode.tsx}, \texttt{ClassicalLibrary.tsx}, \texttt{ConcoursPdfExamViewer.tsx}) : lecture PDF via \texttt{pdfjs-dist}, rendu mathématique KaTeX et mode double cours/exercice/QCM.
+  \item \textbf{Tableau de bord \& Administration} (\texttt{HomeDashboard.tsx}, \texttt{StreakBadge.tsx}, \texttt{AdminAccounts.tsx}, \texttt{TicketInbox.tsx}) : visualisation de l'activité et gestion des comptes/errata.
+\end{itemize}
+
+% ============================================================================
+% CHAPITRE 8 : EXPLOITATION, TESTS ET DÉPLOIEMENT
+% ============================================================================
+\chapter{Exploitation, Tests et Déploiement}
+
+\section{Démarrage en environnement local}
+\begin{lstlisting}[language=bash,caption={Commandes de démarrage de l'infrastructure, du backend et du frontend}]
+# 1. Infrastructure et Backend
+cd backend
+cp .env.example .env            # Renseigner JWT_ACCESS_SECRET et INTERNAL_SECRET
+npm ci
+docker compose up -d postgres redis
+npm run db:generate
+npm run db:migrate
+npm run db:seed:demo
+npm run courses:import
+npm run dev                     # Gateway + 6 services + document-worker
+
+# 2. Frontend (nouveau terminal)
+cd frontend
+cp .env.example .env.local
+npm ci
+npm run dev                     # http://localhost:3000
+\end{lstlisting}
+
+\section{Matrice de vérification et suites de tests}
+Le dépôt dispose de suites automatisées couvrant le typage, les microservices, le frontend, la génération \LaTeX{}/PDF et le pipeline CV Python :
+
+\begin{table}[htbp]
+\centering
+\caption{Commandes de vérification et couverture de tests documentée}
+\label{tab:tests}
+\small
+\begin{tabularx}{\textwidth}{l X c}
+\toprule
+\textbf{Périmètre} & \textbf{Commande} & \textbf{Volume} \\
+\midrule
+Typage Backend & \texttt{npm --prefix backend run typecheck} & 6 services + Gateway \\
+Tests Backend & \texttt{npm --prefix backend test} & 54 tests \\
+Typage Frontend & \texttt{npm --prefix frontend run typecheck} & App Router + BFF \\
+Tests Frontend & \texttt{npm --prefix frontend test} & 14 tests \\
+Processeur \LaTeX{}/PDF & \texttt{node --test backend/document-processor/test/processor.test.mjs} & 8 tests \\
+Moteur CV Python & \texttt{python -m unittest discover -s backend/document-processor/test -p "*\_test.py" -v} & 23 tests \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Configuration critique et production}
+\begin{secbox}{Points de vigilance pour la mise en production}
+\begin{itemize}
+  \item \textbf{Secrets obligatoires} : \texttt{JWT\_ACCESS\_SECRET} et \texttt{INTERNAL\_SECRET} doivent être générés aléatoirement (48 octets hexadécimaux) et jamais commités.
+  \item \textbf{Cohérence Redis} : Tous les réplicas de la Gateway doivent pointer vers la même instance Redis (\texttt{REDIS\_URL}) et partager les mêmes paramètres \texttt{RATE\_LIMIT\_*}.
+  \item \textbf{Exécution CV} : Utiliser le service Docker \texttt{ocr-engine} (\texttt{DOCUMENT\_CV\_URL=http://ocr-engine:4008}) plutôt que les chemins Python locaux en environnement conteneurisé.
+  \item \textbf{Isolation des conversions} : Construire et utiliser les images Docker \texttt{nexora-documents:local} et \texttt{nexora-converter:local} pour confiner XeLaTeX, LibreOffice et Pandoc.
+\end{itemize}
+\end{secbox}
+
+\end{document}

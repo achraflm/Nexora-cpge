@@ -1,0 +1,96 @@
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper, margin=2.2cm, headheight=15pt]{geometry}
+
+\usepackage{xcolor}
+\definecolor{nexorablue}{HTML}{1E3A8A}
+\definecolor{nexoraaccent}{HTML}{2563EB}
+\definecolor{nexoracyan}{HTML}{0284C7}
+\definecolor{nexoraslate}{HTML}{334155}
+\definecolor{nexoralight}{HTML}{F1F5F9}
+\definecolor{nexoraborder}{HTML}{CBD5E1}
+\definecolor{nexoragreen}{HTML}{15803D}
+\definecolor{nexoraamber}{HTML}{B45309}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{listings}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds,calc}
+
+\usepackage[colorlinks=true,linkcolor=nexorablue,urlcolor=nexoraaccent,citecolor=nexorablue,bookmarks=true,pdftitle={Nexora CPGE - Documentation Technique},pdfauthor={Nexora CPGE}]{hyperref}
+
+% En-têtes et pieds de page
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{nexoraslate}\textbf{Nexora CPGE} --- Documentation Technique}
+\fancyhead[R]{\small\color{nexoraslate}\leftmark}
+\fancyfoot[C]{\small\color{nexoraslate}Page \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.2pt}
+
+% Styles des chapitres et sections
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries\color{nexorablue}}
+  {\chaptername\ \thechapter}{10pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{-10pt}{20pt}
+
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{nexorablue}}
+  {\thesection}{0.8em}{}
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{nexoraslate}}
+  {\thesubsection}{0.8em}{}
+
+% Boîtes d'information
+\newtcolorbox{techbox}[1]{
+  colback=nexoralight,
+  colframe=nexorablue,
+  fonttitle=\bfseries,
+  title=#1,
+  breakable,
+  arc=3pt,
+  boxrule=0.8pt
+}
+
+\newtcolorbox{secbox}[1]{
+  colback=nexoralight,
+  colframe=nexoragreen,
+  fonttitle=\bfseries,
+  title=#1,
+  breakable,
+  arc=3pt,
+  boxrule=0.8pt
+}
+
+% Style des blocs de code
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{nexoralight},
+  frame=single,
+  rulecolor=\color{nexoraborder},
+  breaklines=true,
+  breakatwhitespace=true,
+  showstringspaces=false,
+  numbers=left,
+  numberstyle=\tiny\color{nexoraslate},
+  numbersep=6pt,
+  tabsize=2,
+  keepspaces=true,
+  columns=flexible
+}
+
+\setlist[itemize]{topsep=4pt, itemsep=2pt}
+\setlist[enumerate]{topsep=4pt, itemsep=2pt}
+\emergencystretch=2em

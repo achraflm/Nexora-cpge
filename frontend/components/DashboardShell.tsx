@@ -9,6 +9,7 @@ import { UserProfile, getStoredUser, logout } from '@/lib/auth'
 import { ResourceCatalog } from '@/components/ResourceCatalog'
 import { HomeDashboard, type DashboardData } from '@/components/HomeDashboard'
 import { studyActivityEvent, type DocumentReference } from '@/lib/study-activity'
+import { STUDY_SUB_KEYS, updateUrlParams } from '@/lib/url-navigation'
 
 function TabLoading() {
   return <p role="status" className="mx-auto max-w-[1440px] px-5 py-8">Ouverture de l’onglet…</p>
@@ -52,10 +53,10 @@ export default function DashboardShell({ initialUser, dashboard }: { initialUser
     setReference(undefined)
     setInitialDocument(document)
     setActiveTab(tabId)
-    const url = new URL(window.location.href)
-    if (tabId === 'dashboard') url.searchParams.delete('tab')
-    else url.searchParams.set('tab', tabId)
-    if (url.href !== window.location.href) window.history.pushState(null, '', url)
+    updateUrlParams(
+      { tab: tabId === 'dashboard' ? null : tabId },
+      { clearKeys: STUDY_SUB_KEYS },
+    )
   }
 
   function reportResource(reference: ResourceReference) {

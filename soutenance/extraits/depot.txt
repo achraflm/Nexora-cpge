@@ -1,0 +1,13 @@
+export async function saveStudyWork(key: StudyWorkKey, content: StudyWorkDeposit) {
+  const work = await prisma.$transaction(async tx => {
+    const saved = await tx.studyWork.upsert({
+      where: { userId_kind_resourceId: key },
+      update: content,
+      create: { ...key, ...content },
+      select: fullWorkFields,
+    })
+    await recordSubmission(tx, key, saved.updatedAt)
+    return saved
+  })
+  return publicWork(work)
+}

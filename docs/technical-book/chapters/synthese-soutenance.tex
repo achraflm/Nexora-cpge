@@ -1,0 +1,102 @@
+\chapter{Synthèse pour la soutenance}
+\label{ch:synthese-soutenance}
+
+\section{Contexte et objectif}
+
+Nexora CPGE est une plateforme web de préparation aux concours, en particulier
+au Concours national commun marocain. Elle prend en compte les filières MP,
+PSI et TSI et les niveaux SUP et SPE. L’objectif est de réunir les ressources
+de préparation, le travail personnel et le suivi des études dans un espace
+adapté au quotidien des étudiants.
+
+\emph{Ouverture proposée.} « Pour préparer un concours, il faut pouvoir
+retrouver ses ressources, s’entraîner et suivre son travail au fil des
+semaines. Nous avons construit Nexora CPGE pour réunir ces usages. Nous
+allons suivre le parcours d’un étudiant, de son tableau de bord à la
+consultation d’un sujet et au dépôt de son travail. »
+
+\section{Fonctionnalités présentées}
+
+\begin{description}
+\item[Comptes.] L’étudiant accède à un espace associé à son profil. Les rôles
+étudiant et administrateur permettent de distinguer l’usage pédagogique de la
+gestion des comptes.
+\item[Ressources.] Le catalogue donne accès aux cours, aux chapitres, aux
+TD, aux annales et aux problèmes classiques. Les ressources consultables
+dépendent de la filière, du niveau et du contenu publié.
+\item[Organisation du travail.] L’étudiant peut retrouver ou déposer ses
+travaux personnels et les organiser dans ses pochettes. La consultation des
+annales et de la bibliothèque fournit des sujets sur lesquels s’exercer.
+\item[Suivi.] Le tableau de bord donne une vue de l’activité, avec des
+indicateurs par matière et des séries de jours d’étude. Le découpage en
+journées suit le fuseau \texttt{Africa/Casablanca}.
+\item[Assistance.] L’étudiant peut ouvrir une demande ou signaler une erreur
+sur une ressource. L’administration répond dans le même fil et l’application
+gère les notifications associées.
+\end{description}
+
+\section{Comment la plateforme est construite}
+
+\textbf{Interface.} Next.js et React structurent les pages et les composants.
+TypeScript est utilisé pour définir les données échangées, Tailwind CSS pour
+la mise en forme, PDF.js pour la lecture des PDF et KaTeX pour l’affichage
+des formules.
+
+\textbf{Accès aux services.} Le serveur Next.js joue le rôle d’intermédiaire
+entre le navigateur et la passerelle Express. Lorsqu’un étudiant se connecte,
+la session est portée par un cookie \texttt{HttpOnly}. La passerelle contrôle
+le jeton JWT des routes protégées et transmet la requête au service concerné.
+Les quotas de requêtes sont partagés via Redis.
+
+\textbf{Données.} Le backend Express couvre six domaines, à savoir les comptes,
+le catalogue, les examens et copies, l’activité, l’assistance et les QCM.
+Les services utilisent Prisma pour accéder à leurs schémas PostgreSQL.
+Ainsi, les ressources du catalogue, les travaux déposés et le suivi de
+l’activité ont des responsabilités distinctes. La fondation NestJS est un
+projet autonome dont les interfaces métier restent à développer.
+
+\textbf{Exemple à expliquer.} Lorsqu’un étudiant enregistre un travail, le
+backend l’associe à son compte et à sa ressource. Le suivi d’activité
+s’appuie sur des événements métier et peut dédupliquer les relances pour
+éviter de comptabiliser plusieurs fois une même action. Le tableau de bord
+présente ensuite le travail par matière et par date.
+
+\section{Déroulé proposé}
+
+\begin{enumerate}
+\item \textbf{1 minute.} Présenter le besoin, le public et les usages réunis.
+\item \textbf{3 minutes.} Se connecter avec un compte étudiant, ouvrir le
+tableau de bord, puis consulter un cours ou une annale disponible.
+\item \textbf{2 minutes.} Montrer un travail déjà déposé ou effectuer un
+dépôt, puis illustrer l’organisation dans les pochettes. Présenter brièvement
+le fil de traitement d’une demande d’assistance.
+\item \textbf{2 minutes.} Expliquer une requête depuis le navigateur jusqu’au
+service métier, puis le rôle de PostgreSQL et de Redis.
+\item \textbf{2 minutes.} Rappeler les parcours démontrés, leurs limites et
+la prochaine amélioration prioritaire.
+\end{enumerate}
+
+Préparer en amont le compte de démonstration, une ressource accessible et
+un travail déjà enregistré afin de pouvoir passer d’un écran à l’autre sans
+attendre de charger des données pendant l’oral.
+
+\section{Limites et prochaines étapes}
+
+La lecture des ressources et le dépôt de travaux constituent des parcours à
+présenter. Certaines routes génériques du catalogue et les sessions de
+concours persistées côté serveur restent à développer. Le moteur des QCM
+adaptatifs est implémenté et testé, avec un suivi de la maîtrise et de la
+répétition espacée. Ses routes de session restent à raccorder pour offrir
+un parcours adaptatif complet.
+
+Le périmètre suffit pour la soutenance. La priorité avant l’oral est de
+rejouer la connexion, la consultation d’une ressource, le dépôt d’un travail
+et l’accès au tableau de bord sur la machine prévue. Pour la suite du projet,
+la priorité est de relier le moteur adaptatif à un parcours complet et de
+rendre les principaux scénarios de démonstration reproductibles par des tests.
+
+\emph{Conclusion proposée.} « Nexora CPGE permet de passer de la consultation
+d’une ressource au suivi du travail étudiant dans un même espace. La
+démonstration a montré ces parcours et la manière dont ils s’appuient sur
+des services distincts. La prochaine étape est de compléter le parcours de
+révision adaptative. »

@@ -9,6 +9,7 @@ import { MathFormula } from './MathFormula'
 import { StudyWorkDeposit } from './StudyWorkDeposit'
 import { studyCorrectionLink } from '@/lib/study-work'
 import type { DocumentReference } from '@/lib/study-activity'
+import { readSearchParams, updateUrlParams } from '@/lib/url-navigation'
 
 const control='rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-white/15 dark:bg-slate-900'
 function SourceDetails({source}:{source:ClassicSource}) {
@@ -130,8 +131,18 @@ const problemFormulas: Readonly<Partial<Record<string, string>>> = {
 
 export function ClassicalLibrary({onBackToDashboard,onReport,initialDocument}:{onBackToDashboard?:()=>void;onReport?:(item:{ref:string;title:string})=>void;initialDocument?:DocumentReference}) {
   const [all,setAll]=useState<ClassicProblem[]>([]),[selected,setSelected]=useState<ClassicProblem|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[reload,setReload]=useState(0)
-  const [subject,setSubject]=useState<keyof typeof CLASSIC_SUBJECTS|null>(null)
-  const [requested,setRequested]=useState(initialDocument?.section === 'problemes' ? initialDocument : undefined)
+  const [subject,setSubject]=useState<keyof typeof CLASSIC_SUBJECTS|null>(() => {
+    const param = readSearchParams().get('subject')
+    return param && param in CLASSIC_SUBJECTS ? (param as keyof typeof CLASSIC_SUBJECTS) : null
+  })
+  const [requested,setRequested]=useState<DocumentReference | undefined>(() => {
+    if (initialDocument?.section === 'problemes') return initialDocument
+    const params = readSearchParams()
+    const problemId = params.get('problem')
+    if (!problemId) return undefined
+    const partParam = params.get('part') === 'correction' ? 'correction' : 'statement'
+    return { section: 'problemes', documentId: problemId, part: partParam }
+  })
   const [part,setPart]=useState<'statement'|'correction'>('statement')
   const [unavailable,setUnavailable]=useState(false)
   useEffect(()=>{const abort=new AbortController();setLoading(true);setError('');classicRequest('','GET',undefined,abort.signal).then(data=>setAll(data.problems)).catch(e=>{if(e.name!=='AbortError')setError(e.message)}).finally(()=>{if(!abort.signal.aborted)setLoading(false)});return()=>abort.abort()},[reload])
@@ -139,14 +150,54 @@ export function ClassicalLibrary({onBackToDashboard,onReport,initialDocument}:{o
     if (loading || error || !requested) return
     const problem = all.find(item => item.id === requested.documentId && item.state === 'PUBLISHED' && item.metadata.statement.access === 'LOCAL' && item.metadata.statement.resourceId)
     if (problem && (requested.part === 'statement' || problem.correctionAvailable)) {
+      const nextPart = requested.part === 'correction' ? 'correction' : 'statement'
       setSubject(problem.subject.code)
       setSelected(problem)
-      setPart(requested.part === 'correction' ? 'correction' : 'statement')
+      setPart(nextPart)
+      updateUrlParams({ tab: 'problemes', subject: problem.subject.code, problem: problem.id, part: nextPart }, { replace: true })
     } else setUnavailable(true)
     setRequested(undefined)
   },[all,error,loading,requested])
-  function chooseSubject(value:typeof subject){setSubject(value);window.scrollTo({top:0,behavior:'instant'})}
-  if(selected)return <ProblemDetail key={selected.id} problem={selected} initialPart={part} onBack={()=>{setSelected(null);setPart('statement');setReload(x=>x+1)}} onReport={onReport?()=>onReport({ref:`CLASSIC-${selected.id}`,title:selected.title}):undefined}/>
+  useEffect(() => {
+    const syncFromUrl = () => {
+      const params = readSearchParams()
+      if (params.get('tab') !== 'problemes') return
+      const subjParam = params.get('subject')
+      const nextSubject = subjParam && subjParam in CLASSIC_SUBJECTS ? (subjParam as keyof typeof CLASSIC_SUBJECTS) : null
+      const problemId = params.get('problem')
+      const nextPart = params.get('part') === 'correction' ? 'correction' : 'statement'
+      setSubject(nextSubject)
+      setPart(nextPart)
+      if (!problemId) {
+        setSelected(null)
+        return
+      }
+      const found = all.find(item => item.id === problemId)
+      if (found) setSelected(found)
+      else setRequested({ section: 'problemes', documentId: problemId, part: nextPart })
+    }
+    window.addEventListener('popstate', syncFromUrl)
+    return () => window.removeEventListener('popstate', syncFromUrl)
+  }, [all])
+  function chooseSubject(value:typeof subject){
+    setSubject(value)
+    setSelected(null)
+    updateUrlParams({ tab: 'problemes', subject: value, problem: null, part: null })
+    window.scrollTo({top:0,behavior:'instant'})
+  }
+  function openProblem(problem: ClassicProblem) {
+    setSubject(problem.subject.code)
+    setSelected(problem)
+    setPart('statement')
+    updateUrlParams({ tab: 'problemes', subject: problem.subject.code, problem: problem.id, part: 'statement' })
+  }
+  function closeProblem() {
+    setSelected(null)
+    setPart('statement')
+    updateUrlParams({ tab: 'problemes', subject: subject ?? null, problem: null, part: null })
+    setReload(x=>x+1)
+  }
+  if(selected)return <ProblemDetail key={selected.id} problem={selected} initialPart={part} onBack={closeProblem} onReport={onReport?()=>onReport({ref:`CLASSIC-${selected.id}`,title:selected.title}):undefined}/>
   const available=all.filter(p=>p.state==='PUBLISHED' && p.metadata.statement.access==='LOCAL' && p.metadata.statement.resourceId)
   const problems=available.filter(p=>p.subject.code===subject)
   return <main className="mx-auto max-w-7xl space-y-7 p-4 text-slate-900 sm:p-8 dark:text-slate-100">
@@ -188,7 +239,7 @@ export function ClassicalLibrary({onBackToDashboard,onReport,initialDocument}:{o
         ) : (
           <div aria-hidden="true" className={`flex h-28 items-center justify-center ${background} ${color}`}><Icon size={52} weight="duotone"/></div>
         )}
-        <div className="flex flex-1 flex-col gap-4 p-6"><p className="text-xs font-semibold text-blue-500">{p.level==='SUP'?'Sup':'Spé'} · {p.tracks.join(' / ')}</p><h2 className="text-xl font-bold">{p.title}</h2><p className="text-sm text-slate-500 dark:text-slate-400">{p.chapterLabel}</p><p className="text-sm">{DIFFICULTIES[p.difficulty]} · {p.metadata.estimatedMinutes} min</p><p className="text-sm text-emerald-600 dark:text-emerald-400">Énoncé disponible sur le site{p.correctionAvailable?' · Corrigé disponible':''}</p><p className="text-sm">{PROGRESS_LABELS[p.progress?.status || 'NOT_STARTED']}{p.progress?.favorite?' · ★':''}</p><button className="ui-button-primary mt-auto" onClick={()=>setSelected(p)}>Lire le problème</button></div>
+        <div className="flex flex-1 flex-col gap-4 p-6"><p className="text-xs font-semibold text-blue-500">{p.level==='SUP'?'Sup':'Spé'} · {p.tracks.join(' / ')}</p><h2 className="text-xl font-bold">{p.title}</h2><p className="text-sm text-slate-500 dark:text-slate-400">{p.chapterLabel}</p><p className="text-sm">{DIFFICULTIES[p.difficulty]} · {p.metadata.estimatedMinutes} min</p><p className="text-sm text-emerald-600 dark:text-emerald-400">Énoncé disponible sur le site{p.correctionAvailable?' · Corrigé disponible':''}</p><p className="text-sm">{PROGRESS_LABELS[p.progress?.status || 'NOT_STARTED']}{p.progress?.favorite?' · ★':''}</p><button className="ui-button-primary mt-auto" onClick={()=>openProblem(p)}>Lire le problème</button></div>
       </article>
     })}</div>}
   </main>

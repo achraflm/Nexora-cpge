@@ -8,7 +8,6 @@ import { logout } from '@/lib/auth'
 import React, { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
-  Gear,
   Check,
   FolderOpen,
   User,
@@ -169,12 +168,12 @@ export function UserProfilePopover({
       ref={popoverRef}
       role="dialog"
       aria-label="Menu profil utilisateur"
-      className="absolute right-0 top-full mt-2 w-80 rounded-2xl border border-slate-200 bg-white p-5 text-slate-900 shadow-xl shadow-slate-900/10 backdrop-blur-2xl z-50 animate-in fade-in zoom-in-95 duration-150 select-none dark:border-white/10 dark:bg-[#121214] dark:text-white dark:shadow-2xl"
+      className="fixed inset-x-3 top-[66px] sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 max-w-[calc(100vw-24px)] rounded-2xl border border-slate-200 bg-white p-5 text-slate-900 shadow-xl shadow-slate-900/10 backdrop-blur-2xl z-50 animate-in fade-in zoom-in-95 duration-150 select-none dark:border-white/10 dark:bg-[#121214] dark:text-white dark:shadow-2xl"
     >
       {/* ------------------------------------------------------------- */}
-      {/* 1. HEADER : Avatar + Nom + Email + Settings gear icon         */}
+      {/* 1. HEADER : Avatar + Nom + Email                              */}
       {/* ------------------------------------------------------------- */}
-      <div className="flex items-center justify-between pb-4 border-b border-slate-200/80 dark:border-zinc-800/80">
+      <div className="flex items-center pb-4 border-b border-slate-200/80 dark:border-zinc-800/80">
         <div className="flex items-center gap-3 min-w-0">
           <div className="flex size-12 w-12 h-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-tr from-[#3978F6] to-indigo-600 text-base font-bold text-white shadow-xs overflow-hidden border border-white/15">
             {currentUser.avatarUrl ? (
@@ -196,16 +195,6 @@ export function UserProfilePopover({
             </p>
           </div>
         </div>
-
-        <button
-          type="button"
-          onClick={handleGoToSettings}
-          className="flex size-8 shrink-0 items-center justify-center rounded-xl text-slate-400 hover:text-slate-900 hover:bg-slate-100 dark:text-zinc-400 dark:hover:text-white dark:hover:bg-zinc-800 transition cursor-pointer"
-          title="Paramètres du compte"
-          aria-label="Accéder aux paramètres du compte"
-        >
-          <Gear size={17} weight="bold" />
-        </button>
       </div>
 
       {/* ------------------------------------------------------------- */}
@@ -252,12 +241,7 @@ export function UserProfilePopover({
             />
             <span className="font-semibold text-slate-900 dark:text-zinc-100">Mes Pochettes</span>
           </div>
-          <span className="flex items-center gap-1 text-[10px] font-mono text-slate-400 dark:text-zinc-400">
-            <span className="rounded-md bg-blue-500/10 border border-blue-500/20 px-1.5 py-0.5 text-[9.5px] font-bold text-blue-600 dark:bg-blue-500/15 dark:border-blue-500/30 dark:text-blue-300">
-              Ouvrir
-            </span>
-            <CaretRight size={12} />
-          </span>
+          <CaretRight size={12} className="text-slate-400 dark:text-zinc-400" />
         </button>
 
         <button

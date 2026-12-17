@@ -1,0 +1,61 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em}
+\pagestyle{empty}
+
+\begin{document}
+
+{\LARGE\bfseries Nexora CPGE\par}
+{\large Synthèse pour la soutenance\par}
+
+\section*{Contexte et objectif}
+Nexora CPGE est une plateforme pédagogique destinée aux étudiants des classes
+préparatoires, en particulier à ceux qui préparent le Concours national commun
+(CNC) au Maroc. Elle couvre les filières MP, PSI et TSI, aux niveaux SUP et SPE.
+Le projet réunit les ressources de préparation, le suivi du travail et la
+numérisation de documents scientifiques dans un même espace.
+
+\section*{Fonctionnalités réalisées}
+\begin{itemize}
+  \item \textbf{Préparation académique.} Les étudiants consultent les cours,
+  les TD, les annales et les problèmes classiques. Les contenus sont organisés
+  par filière, niveau, matière et chapitre. Les étudiants peuvent déposer leurs copies.
+  \item \textbf{Comptes, suivi et assistance.} L'application gère les rôles
+  étudiant et administrateur, affiche l'activité et les séries de jours d'étude,
+  et permet de transmettre des demandes d'assistance ou de signaler des errata.
+  \item \textbf{QCM adaptatif.} Le moteur ajuste la difficulté à partir des
+  réponses et planifie les révisions par répétition espacée. Le moteur est
+  implémenté et testé. Certaines routes de gestion des sessions restent
+  partiellement intégrées.
+  \item \textbf{Numérisation scientifique.} L'étudiant dépose une photo ou un PDF
+  dans un dossier privé. Un traitement en arrière-plan détecte les éléments de
+  la page et reconnaît le texte et les formules. L'étudiant compare le résultat
+  à l'original, le corrige et valide une version exportable en PDF, en archive
+  LaTeX ou en HTML.
+\end{itemize}
+
+\section*{Architecture et mise en œuvre}
+L'interface web utilise \textbf{Next.js, React, TypeScript et Tailwind CSS},
+avec KaTeX pour les formules et PDF.js pour la lecture des PDF. Le serveur
+Next.js gère la session via un cookie \texttt{HttpOnly} et transmet les requêtes
+à une passerelle \textbf{Express}. Celle-ci contrôle les jetons JWT et
+répartit les requêtes entre six services métier. Chaque service accède à son
+schéma \textbf{PostgreSQL} via \textbf{Prisma}. \textbf{Redis} sert à partager
+les quotas de requêtes de la passerelle.
+
+La chaîne de numérisation utilise \textbf{Python, OpenCV et ONNX Runtime}.
+Une file de tâches PostgreSQL permet de traiter les documents en arrière-plan.
+L'export PDF compile la version validée avec \textbf{XeLaTeX} dans un
+conteneur \textbf{Docker}. Le dossier \texttt{microservices/} contient
+également une fondation NestJS autonome pour une évolution de l'architecture.
+
+\smallskip
+\textbf{Dépôt du projet}\quad
+\href{https://github.com/achraflm/Nexora-cpge}{GitHub \texttt{achraflm/Nexora-cpge}}
+
+\end{document}

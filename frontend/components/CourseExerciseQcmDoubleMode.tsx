@@ -55,12 +55,12 @@ import GlassmorphicFolderCards, {
   getSubjectFoldersForLevel,
 } from '@/components/ui/glassmorphic-folder-cards'
 import {
-  BookOpen as LucideBookOpen,
-  NotebookPen,
   Shield as LucideShield,
 } from 'lucide-react'
+import { CourseIcon, TdIcon } from '@/components/ui/nexora-icons'
 import { ConcoursPdfExamViewer, type ExamViewerMode, type ConcoursExamItem } from './ConcoursPdfExamViewer'
 import { CONCOURS_ANNALES_DATABASE, type ConcoursEpreuveFull } from '@/lib/concours-annales-database'
+import { STUDY_SUB_KEYS, readSearchParams, updateUrlParams } from '@/lib/url-navigation'
 
 const DeferredCoursePdfReader = dynamic(() => import('./CoursePdfReader').then(m => m.CoursePdfReader), {
   loading: () => <p role="status" className="p-6">Ouverture du document…</p>,
@@ -306,16 +306,144 @@ export function CourseExerciseQcmDoubleMode({
     activeSubjectExams[0] ||
     CONCOURS_EXAMS_DATABASE[0]
 
-  useEffect(() => {
-    if (requestedCourse || requestedCoursePdf || requestedExam) return
-    if (initialSection === 'annales') {
+  const syncCourseStateFromUrl = () => {
+    const params = readSearchParams()
+    const tab = params.get('tab')
+    const view = params.get('view')
+    if (initialSection === 'annales' || tab === 'annales') {
       setCurrentFlow('concours')
-      setCurrentPage('concours')
-    } else if (initialSection === 'cours') {
-      setCurrentFlow('cours')
-      setCurrentPage('niveaux')
+      const concoursParam = params.get('concours') as ConcoursId | null
+      if (concoursParam && CONCOURS_LIST.some(c => c.id === concoursParam)) {
+        setSelectedConcoursId(concoursParam)
+      }
+      const yearParam = params.get('year')
+      setSelectedSessionYear(yearParam && /^\d{4}$/.test(yearParam) ? Number(yearParam) : null)
+      const examParam = params.get('exam')
+      if (view === 'exam' && examParam) {
+        const foundExam = CONCOURS_ANNALES_DATABASE.find(ep => ep.id === examParam)
+        if (foundExam) {
+          setSelectedConcoursId(foundExam.concoursId)
+          setSelectedConcoursExam(foundExam)
+          setExamInitialMode(params.get('mode') === 'concours' ? 'concours' : 'normal')
+          setExamInitialPart(params.get('part') === 'corrige' ? 'corrige' : 'enonce')
+          setCurrentPage('exam')
+          return
+        }
+      }
+      setSelectedConcoursExam(null)
+      setCurrentPage(view === 'concours_detail' ? 'concours_detail' : 'concours')
+      return
     }
-  }, [initialSection, requestedCourse, requestedCoursePdf, requestedExam])
+
+    setCurrentFlow('cours')
+    const levelParam = params.get('level')
+    const nextLevel: 'sup' | 'spe' = levelParam === 'sup' ? 'sup' : 'spe'
+    if (levelParam === 'sup' || levelParam === 'spe') setSelectedLevel(nextLevel)
+
+    const subjectParam = params.get('subject')
+    const validSubject = subjectParam && ['maths', 'physique', 'si', 'info'].includes(subjectParam)
+      ? (subjectParam as 'maths' | 'physique' | 'si' | 'info')
+      : undefined
+    if (validSubject) setSelectedSubjectId(validSubject)
+
+    const pdfParam = params.get('pdf')
+    if (pdfParam) {
+      const foundPdf = pdfCourseChapters
+        .flatMap(chapter => [chapter.course, chapter.td])
+        .find(doc => doc?.sourceUrl === pdfParam && doc.localPdfUrl)
+      if (foundPdf) {
+        setSelectedPdfDocument(foundPdf)
+        setSelectedChapterPdf(null)
+        setExercisePdf(null)
+        setCurrentPage('courses')
+        return
+      }
+    }
+    setSelectedPdfDocument(null)
+
+    const courseParam = params.get('course')
+    if ((view === 'cours' || view === 'td') && courseParam) {
+      const foundCourse = catalogCourses.find(c => c.id === courseParam)
+      if (foundCourse) {
+        setSelectedCourseId(foundCourse.id)
+        setSelectedSubjectId(foundCourse.subjectId)
+        setSelectedLevel(foundCourse.level ?? 'spe')
+        const matParam = params.get('mat')
+        const exParam = params.get('ex')
+        const exPartParam = params.get('exPart') === 'correction' ? 'correction' : 'statement'
+        const foundMat = matParam ? foundCourse.chapterMaterials?.find(m => m.id === matParam) ?? null : null
+        const foundEx = exParam ? foundCourse.exercises.find(e => e.id === exParam) : undefined
+        setSelectedChapterPdf(foundMat)
+        setExercisePdf(foundEx ? { exercise: foundEx, part: exPartParam } : null)
+        setCurrentPage(view)
+        return
+      }
+      // Keep the requested courseId while publishedCourses finishes loading
+      setSelectedCourseId(courseParam)
+      setCurrentPage(view)
+      return
+    }
+
+    setSelectedChapterPdf(null)
+    setExercisePdf(null)
+    if (view === 'courses') setCurrentPage('courses')
+    else if (view === 'matieres') setCurrentPage('matieres')
+    else setCurrentPage('niveaux')
+  }
+
+  useEffect(() => {
+    if (requestedCourse || requestedCoursePdf || requestedExam || requestedPublishedCourse) return
+    syncCourseStateFromUrl()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialSection, publishedCourses])
+
+  useEffect(() => {
+    const onPopState = () => {
+      syncCourseStateFromUrl()
+    }
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialSection, catalogCourses])
+
+  useEffect(() => {
+    if (requestedExam) {
+      updateUrlParams(
+        {
+          tab: 'annales',
+          view: 'exam',
+          concours: requestedExam.concoursId,
+          exam: requestedExam.id,
+          part: initialDocument?.part === 'correction' ? 'corrige' : 'enonce',
+          mode: 'normal',
+        },
+        { replace: true, clearKeys: STUDY_SUB_KEYS },
+      )
+    } else if (requestedCoursePdf) {
+      updateUrlParams(
+        {
+          tab: 'cours',
+          view: 'courses',
+          level: requestedCoursePdf.level === 'SUP' ? 'sup' : 'spe',
+          subject: requestedSubject ?? selectedSubjectId,
+          pdf: requestedCoursePdf.sourceUrl,
+        },
+        { replace: true, clearKeys: STUDY_SUB_KEYS },
+      )
+    } else if (requestedCourse) {
+      updateUrlParams(
+        {
+          tab: 'cours',
+          view: initialDocument?.part === 'td' ? 'td' : 'cours',
+          level: requestedCourse.level ?? 'spe',
+          subject: requestedCourse.subjectId,
+          course: requestedCourse.id,
+        },
+        { replace: true, clearKeys: STUDY_SUB_KEYS },
+      )
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [requestedExam, requestedCoursePdf, requestedCourse])
 
   const requestedExercisePart = recentExercise?.[2] === 'correction' ? 'correction' : 'statement'
   useEffect(() => {
@@ -324,22 +452,65 @@ export function CourseExerciseQcmDoubleMode({
     setSelectedSubjectId(requestedPublishedCourse.subjectId)
     setSelectedLevel(requestedPublishedCourse.level ?? 'spe')
     const part = requestedSupplement ? (requestedSupplement.type === 'TD' ? 'td' : 'course') : initialDocument?.part
-    setCurrentPage(part === 'td' ? 'td' : 'cours')
+    const nextView = part === 'td' ? 'td' : 'cours'
+    setCurrentPage(nextView)
     setActiveCourseMode('interactive')
     setSelectedChapterPdf(requestedSupplement ?? null)
     if (requestedExercise) {
       setExercisePdf({ exercise: requestedExercise, part: requestedExercisePart })
       markPdfUsed(requestedExercise.id)
     }
+    updateUrlParams(
+      {
+        tab: 'cours',
+        view: nextView,
+        level: requestedPublishedCourse.level ?? 'spe',
+        subject: requestedPublishedCourse.subjectId,
+        course: requestedPublishedCourse.id,
+        mat: requestedSupplement?.id ?? null,
+        ex: requestedExercise?.id ?? null,
+        exPart: requestedExercise ? requestedExercisePart : null,
+      },
+      { replace: true, clearKeys: STUDY_SUB_KEYS },
+    )
   }, [initialDocument?.part, requestedPublishedCourse, requestedExercise, requestedExercisePart, requestedSupplement])
 
-  // Navigation handlers
+  // Navigation handlers (URL-synchronized for full browser Back/Forward support)
+  const navigateToSectionPage = (page: 'niveaux' | 'matieres' | 'courses' | 'concours' | 'concours_detail') => {
+    setSelectedPdfDocument(null)
+    setSelectedChapterPdf(null)
+    setExercisePdf(null)
+    setSelectedConcoursExam(null)
+    setCurrentPage(page)
+    if (page === 'niveaux') {
+      updateUrlParams({ tab: 'cours' }, { clearKeys: STUDY_SUB_KEYS })
+    } else if (page === 'matieres') {
+      updateUrlParams({ tab: 'cours', view: 'matieres', level: selectedLevel }, { clearKeys: STUDY_SUB_KEYS })
+    } else if (page === 'courses') {
+      updateUrlParams(
+        { tab: 'cours', view: 'courses', level: selectedLevel, subject: selectedSubjectId },
+        { clearKeys: STUDY_SUB_KEYS },
+      )
+    } else if (page === 'concours') {
+      updateUrlParams({ tab: 'annales' }, { clearKeys: STUDY_SUB_KEYS })
+    } else if (page === 'concours_detail') {
+      updateUrlParams(
+        { tab: 'annales', view: 'concours_detail', concours: selectedConcoursId, year: selectedSessionYear ? String(selectedSessionYear) : null },
+        { clearKeys: STUDY_SUB_KEYS },
+      )
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
   const handleSelectLevel = (level: 'sup' | 'spe') => {
     setSelectedLevel(level)
     const firstCourse = catalogCourses.find(
       (c) => c.subjectId === selectedSubjectId && (c.level || 'spe') === level
     )
     if (firstCourse) setSelectedCourseId(firstCourse.id)
+    if (currentPage === 'matieres' || currentPage === 'courses') {
+      updateUrlParams({ level }, { replace: true })
+    }
   }
 
   const handleChooseLevelAndEnterMatieres = (level: 'sup' | 'spe') => {
@@ -349,6 +520,7 @@ export function CourseExerciseQcmDoubleMode({
     )
     if (firstCourse) setSelectedCourseId(firstCourse.id)
     setCurrentPage('matieres')
+    updateUrlParams({ tab: 'cours', view: 'matieres', level }, { clearKeys: STUDY_SUB_KEYS })
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -356,6 +528,19 @@ export function CourseExerciseQcmDoubleMode({
     setSelectedConcoursId(concoursId)
     setSelectedSessionYear(null)
     setCurrentPage('concours_detail')
+    updateUrlParams({ tab: 'annales', view: 'concours_detail', concours: concoursId }, { clearKeys: STUDY_SUB_KEYS })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const handleOpenConcoursExam = (ep: ConcoursEpreuveFull, mode: ExamViewerMode) => {
+    setSelectedConcoursExam(ep)
+    setExamInitialMode(mode)
+    setExamInitialPart('enonce')
+    setCurrentPage('exam')
+    updateUrlParams(
+      { tab: 'annales', view: 'exam', concours: ep.concoursId, exam: ep.id, part: 'enonce', mode },
+      { clearKeys: STUDY_SUB_KEYS },
+    )
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -371,6 +556,10 @@ export function CourseExerciseQcmDoubleMode({
     )
     if (firstExam) setSelectedExamId(firstExam.id)
     setCurrentPage('courses')
+    updateUrlParams(
+      { tab: 'cours', view: 'courses', level: selectedLevel, subject: subjectId },
+      { clearKeys: STUDY_SUB_KEYS },
+    )
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -381,18 +570,67 @@ export function CourseExerciseQcmDoubleMode({
     setExercisePdf(null)
     setSelectedChapterPdf(null)
     setPdfPage(1)
+    updateUrlParams(
+      { tab: 'cours', view: part, level: selectedLevel, subject: selectedSubjectId, course: courseId },
+      { clearKeys: STUDY_SUB_KEYS },
+    )
     window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const openPdfDocument = (document: CourseDocument) => {
+    setSelectedPdfDocument(document)
+    updateUrlParams(
+      { tab: 'cours', view: 'courses', level: selectedLevel, subject: selectedSubjectId, pdf: document.sourceUrl },
+      { clearKeys: STUDY_SUB_KEYS },
+    )
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const closePdfDocument = () => {
+    setSelectedPdfDocument(null)
+    updateUrlParams(
+      { tab: 'cours', view: 'courses', level: selectedLevel, subject: selectedSubjectId },
+      { clearKeys: STUDY_SUB_KEYS },
+    )
   }
 
   function openChapterPdf(item: ChapterMaterial) {
     setSelectedChapterPdf(item)
+    updateUrlParams(
+      { tab: 'cours', view: currentPage === 'td' ? 'td' : 'cours', level: selectedLevel, subject: selectedSubjectId, course: currentCourse.id, mat: item.id },
+      { clearKeys: STUDY_SUB_KEYS },
+    )
     window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  function closeChapterPdf() {
+    setSelectedChapterPdf(null)
+    updateUrlParams(
+      { tab: 'cours', view: currentPage === 'td' ? 'td' : 'cours', level: selectedLevel, subject: selectedSubjectId, course: currentCourse.id },
+      { clearKeys: STUDY_SUB_KEYS },
+    )
   }
 
   function openExercisePdf(exercise: CourseExercise, part: 'statement' | 'correction') {
     setExercisePdf({ exercise, part })
     markPdfUsed(exercise.id)
+    updateUrlParams(
+      { tab: 'cours', view: 'td', level: selectedLevel, subject: selectedSubjectId, course: currentCourse.id, ex: exercise.id, exPart: part },
+      { clearKeys: STUDY_SUB_KEYS },
+    )
     window.scrollTo({ top: 0, behavior: 'instant' })
+  }
+
+  function closeExercisePdf() {
+    const returnId = exercisePdf?.exercise.id
+    setExercisePdf(null)
+    updateUrlParams(
+      { tab: 'cours', view: 'td', level: selectedLevel, subject: selectedSubjectId, course: currentCourse.id },
+      { clearKeys: STUDY_SUB_KEYS },
+    )
+    if (returnId) {
+      requestAnimationFrame(() => document.getElementById(returnId)?.focus())
+    }
   }
   const exercisePdfUrl = exercisePdf?.part === 'statement'
     ? exercisePdf.exercise.published?.statementPdfUrl
@@ -587,10 +825,7 @@ export function CourseExerciseQcmDoubleMode({
               <div className="flex flex-wrap items-center gap-3">
                 <button
                   type="button"
-                  onClick={() => {
-                    setCurrentPage('concours')
-                    window.scrollTo({ top: 0, behavior: 'smooth' })
-                  }}
+                  onClick={() => navigateToSectionPage('concours')}
                   className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 shadow-sm transition hover:border-[#3978F6] hover:text-[#3978F6] dark:border-white/10 dark:bg-[#122240] dark:text-slate-200"
                 >
                   <ArrowLeft size={14} weight="bold" />
@@ -600,7 +835,7 @@ export function CourseExerciseQcmDoubleMode({
                 <nav className="flex items-center gap-1.5 text-xs font-semibold text-[#71809A] dark:text-[#91a9c8]">
                   <button
                     type="button"
-                    onClick={() => setCurrentPage('concours')}
+                    onClick={() => navigateToSectionPage('concours')}
                     className="hover:text-[#3978F6]"
                   >
                     Concours CPGE
@@ -620,10 +855,7 @@ export function CourseExerciseQcmDoubleMode({
                     <button
                       key={c.id}
                       type="button"
-                      onClick={() => {
-                        setSelectedConcoursId(c.id)
-                        setSelectedSessionYear(null)
-                      }}
+                      onClick={() => handleSelectConcours(c.id)}
                       className={`flex items-center gap-2 rounded-xl px-3 py-1.5 font-bold transition whitespace-nowrap text-xs ${
                         isActive
                           ? 'bg-white text-[#3978F6] shadow-sm dark:bg-[#1a2f55] dark:text-white'
@@ -1078,13 +1310,7 @@ export function CourseExerciseQcmDoubleMode({
                                 {/* Button 1: Normal Free Viewer */}
                                 <button
                                   type="button"
-                                  onClick={() => {
-                                    setSelectedConcoursExam(ep)
-                                    setExamInitialMode('normal')
-                                    setExamInitialPart('enonce')
-                                    setCurrentPage('exam')
-                                    window.scrollTo({ top: 0, behavior: 'smooth' })
-                                  }}
+                                  onClick={() => handleOpenConcoursExam(ep, 'normal')}
                                   className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white/90 px-3 py-2.5 text-xs font-bold text-slate-800 shadow-xs transition hover:border-[#3978F6] hover:bg-slate-50 hover:text-[#3978F6] active:scale-[0.98] dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10 dark:hover:text-white"
                                   title="Consulter le sujet en mode libre avec zoom, LaTeX et corrigé pas à pas"
                                 >
@@ -1095,13 +1321,7 @@ export function CourseExerciseQcmDoubleMode({
                                 {/* Button 2: Strict Concours Simulation */}
                                 <button
                                   type="button"
-                                  onClick={() => {
-                                    setSelectedConcoursExam(ep)
-                                    setExamInitialMode('concours')
-                                    setExamInitialPart('enonce')
-                                    setCurrentPage('exam')
-                                    window.scrollTo({ top: 0, behavior: 'smooth' })
-                                  }}
+                                  onClick={() => handleOpenConcoursExam(ep, 'concours')}
                                   className="flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#3978F6] to-[#1e54c9] px-3 py-2.5 text-xs font-bold text-white shadow-md shadow-blue-500/20 transition hover:from-[#2e6ce8] hover:to-[#1746ad] hover:shadow-lg active:scale-[0.98]"
                                   title={`Lancer l’épreuve en conditions réelles (${ep.durationHours}h) avec chronomètre officiel, anti-triche et brouillon virtuel`}
                                 >
@@ -1358,23 +1578,17 @@ export function CourseExerciseQcmDoubleMode({
             <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
-                onClick={() => {
-                  setCurrentPage('niveaux')
-                  window.scrollTo({ top: 0, behavior: 'smooth' })
-                }}
+                onClick={() => navigateToSectionPage('niveaux')}
                 className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 shadow-sm transition hover:border-[#3978F6] hover:text-[#3978F6] dark:border-white/10 dark:bg-[#122240] dark:text-slate-200"
               >
                 <ArrowLeft size={14} weight="bold" />
                 <span>Changer de Niveau (SUP / SPÉ)</span>
               </button>
 
-              <nav className="flex items-center gap-1.5 text-xs font-semibold text-[#71809A] dark:text-[#91a9c8]">
+              <nav className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs font-semibold text-[#71809A] dark:text-[#91a9c8]">
                 <button
                   type="button"
-                  onClick={() => {
-                    setCurrentPage('niveaux')
-                    window.scrollTo({ top: 0, behavior: 'smooth' })
-                  }}
+                  onClick={() => navigateToSectionPage('niveaux')}
                   className="hover:text-[#3978F6]"
                 >
                   Programme CPGE
@@ -1450,7 +1664,7 @@ export function CourseExerciseQcmDoubleMode({
             resourceId={selectedPdfDocument.sourceUrl} title={selectedPdfDocument.title} />} studyDocument={{
           section: 'cours', documentId: selectedPdfDocument.sourceUrl, part: selectedPdfDocument.type === 'TD' ? 'td' : 'course',
           title: selectedPdfDocument.title, subjectCode: selectedPdfDocument.subject as StudySubject,
-        }} onBack={() => setSelectedPdfDocument(null)} onReport={onReport && (() => onReport({
+        }} onBack={closePdfDocument} onReport={onReport && (() => onReport({
           ref: selectedPdfDocument.sourceUrl,
           title: selectedPdfDocument.title,
         }))} />
@@ -1458,19 +1672,19 @@ export function CourseExerciseQcmDoubleMode({
       {currentPage === 'courses' && !selectedPdfDocument && (
         <main className="relative mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8 animate-in fade-in duration-300">
           {/* Header & Back Button to Matières */}
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-slate-200/80 pb-5 dark:border-white/10">
-            <div className="flex items-center gap-3">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 pb-5 dark:border-white/10">
+            <div className="flex flex-wrap items-center gap-2.5 min-w-0">
               <button
                 type="button"
-                onClick={() => setCurrentPage('matieres')}
-                className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 shadow-sm transition hover:border-[#3978F6] hover:text-[#3978F6] dark:border-white/10 dark:bg-[#122240] dark:text-slate-200"
+                onClick={() => navigateToSectionPage('matieres')}
+                className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 shadow-sm transition hover:border-[#3978F6] hover:text-[#3978F6] dark:border-white/10 dark:bg-[#122240] dark:text-slate-200"
               >
                 <ArrowLeft size={14} weight="bold" />
                 <span>Retour aux Matières ({selectedLevel.toUpperCase()})</span>
               </button>
 
-              <nav className="flex items-center gap-1.5 text-xs font-semibold text-[#71809A] dark:text-[#91a9c8]">
-                <button type="button" onClick={() => setCurrentPage('matieres')} className="hover:text-[#3978F6]">
+              <nav className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs font-semibold text-[#71809A] dark:text-[#91a9c8]">
+                <button type="button" onClick={() => navigateToSectionPage('matieres')} className="hover:text-[#3978F6]">
                   Niveau {selectedLevel === 'sup' ? 'SUP' : 'SPÉ'}
                 </button>
                 <CaretRight size={12} weight="bold" />
@@ -1501,10 +1715,7 @@ export function CourseExerciseQcmDoubleMode({
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-2">
             {pdfChapters.map(chapter => {
               const c = publishedByTitle.get(chapter.course.title)
-              const openExistingPdf = (document: CourseDocument) => {
-                setSelectedPdfDocument(document)
-                window.scrollTo({ top: 0, behavior: 'smooth' })
-              }
+              const openExistingPdf = openPdfDocument
               if (!c) return <PdfCourseChapterCard key={chapter.id} chapter={chapter} onOpen={openExistingPdf} />
               const hasCourse = hasChapterPart(c, 'COURSE')
               const hasTd = hasChapterPart(c, 'TD')
@@ -1560,9 +1771,9 @@ export function CourseExerciseQcmDoubleMode({
                     type="button"
                     disabled={!hasCourse && !chapter.course.localPdfUrl}
                     onClick={() => hasCourse ? handleOpenCoursePart(c.id, 'cours') : openExistingPdf(chapter.course)}
-                    className="flex items-center justify-center gap-2 rounded-xl border border-[#3978F6]/40 bg-[#3978F6]/10 px-4 py-3 text-xs font-bold text-[#2866dc] transition hover:bg-[#3978F6] hover:text-white disabled:cursor-not-allowed disabled:opacity-50 dark:text-[#8db5ff]"
+                    className="flex items-center justify-center gap-2 rounded-xl border border-slate-300/90 bg-white px-4 py-3 text-xs font-semibold text-slate-800 transition hover:border-[#2563eb] hover:text-[#1d4ed8] disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/15 dark:bg-white/[0.04] dark:text-slate-100 dark:hover:border-blue-400/50 dark:hover:text-blue-300"
                   >
-                    <LucideBookOpen size={20} strokeWidth={1.8} className="shrink-0" aria-hidden="true" />
+                    <CourseIcon size={17} strokeWidth={1.65} className="shrink-0" />
                     <span>{hasCourse || chapter.course.localPdfUrl ? 'Ouvrir Partie Cours' : 'Cours · À ajouter'}</span>
                   </button>
 
@@ -1570,9 +1781,9 @@ export function CourseExerciseQcmDoubleMode({
                     type="button"
                     disabled={!hasTd && !chapter.td?.localPdfUrl}
                     onClick={() => hasTd ? handleOpenCoursePart(c.id, 'td') : chapter.td && openExistingPdf(chapter.td)}
-                    className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#3978F6] to-[#2563eb] px-4 py-3 text-xs font-bold text-white shadow-md transition hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="flex items-center justify-center gap-2 rounded-xl bg-[#1e3a8a] px-4 py-3 text-xs font-semibold text-white transition hover:bg-[#1d4ed8] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#2563eb] dark:hover:bg-[#3b82f6]"
                   >
-                    <NotebookPen size={20} strokeWidth={1.8} className="shrink-0" aria-hidden="true" />
+                    <TdIcon size={17} strokeWidth={1.65} className="shrink-0" />
                     <span>{hasTd || chapter.td?.localPdfUrl ? 'Ouvrir Partie TD' : 'TD · À ajouter'}</span>
                   </button>
                 </div>
@@ -1592,7 +1803,7 @@ export function CourseExerciseQcmDoubleMode({
           document={chapterMaterialPdf(selectedChapterPdf)}
           tools={<StudyWorkDeposit kind={selectedChapterPdf.type === 'TD' ? 'td' : 'cours'}
             resourceId={'supplement/' + selectedChapterPdf.id} title={selectedChapterPdf.title} />}
-          onBack={() => setSelectedChapterPdf(null)}
+          onBack={closeChapterPdf}
           backLabel="Retour au chapitre"
           studyDocument={{
             section: 'cours', part: selectedChapterPdf.type === 'TD' ? 'td' : 'course',
@@ -1608,7 +1819,7 @@ export function CourseExerciseQcmDoubleMode({
             <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
-                onClick={() => setCurrentPage('courses')}
+                onClick={() => navigateToSectionPage('courses')}
                 className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 shadow-sm transition hover:border-[#3978F6] hover:text-[#3978F6] dark:border-white/10 dark:bg-[#122240] dark:text-slate-200"
               >
                 <ArrowLeft size={14} weight="bold" />
@@ -1616,15 +1827,15 @@ export function CourseExerciseQcmDoubleMode({
               </button>
 
               <nav className="flex items-center gap-1.5 text-xs font-semibold text-[#71809A] dark:text-[#91a9c8]">
-                <button type="button" onClick={() => setCurrentPage('matieres')} className="hover:text-[#3978F6]">
+                <button type="button" onClick={() => navigateToSectionPage('matieres')} className="hover:text-[#3978F6]">
                   Niveau {selectedLevel === 'sup' ? 'SUP' : 'SPÉ'}
                 </button>
                 <CaretRight size={12} weight="bold" />
-                <button type="button" onClick={() => setCurrentPage('courses')} className="hover:text-[#3978F6]">
+                <button type="button" onClick={() => navigateToSectionPage('courses')} className="hover:text-[#3978F6]">
                   {currentSubject.name}
                 </button>
                 <CaretRight size={12} weight="bold" />
-                <button type="button" onClick={() => setCurrentPage('courses')} className="hover:text-[#3978F6]">
+                <button type="button" onClick={() => navigateToSectionPage('courses')} className="hover:text-[#3978F6]">
                   Chapitre {currentCourse.chapterNumber}
                 </button>
                 <CaretRight size={12} weight="bold" />
@@ -1895,7 +2106,7 @@ export function CourseExerciseQcmDoubleMode({
           document={publishedPdf(currentCourse, exercisePdfTitle, exercisePdfUrl, 'TD')}
           tools={<StudyWorkDeposit key={exercisePdf.exercise.id} kind="td" resourceId={'exercise/' + currentCourse.id + '/' + exercisePdf.exercise.id}
             title={exercisePdf.exercise.title} correction={exerciseCorrection([exercisePdf.exercise])} />}
-          onBack={() => { setExercisePdf(null); requestAnimationFrame(() => document.getElementById(exercisePdf.exercise.id)?.scrollIntoView()) }}
+          onBack={closeExercisePdf}
           backLabel="Retour à l’exercice"
           studyDocument={{
             section: 'cours', part: 'td',
@@ -1910,7 +2121,7 @@ export function CourseExerciseQcmDoubleMode({
             <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
-                onClick={() => setCurrentPage('courses')}
+                onClick={() => navigateToSectionPage('courses')}
                 className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 shadow-sm transition hover:border-[#3978F6] hover:text-[#3978F6] dark:border-white/10 dark:bg-[#122240] dark:text-slate-200"
               >
                 <ArrowLeft size={14} weight="bold" />
@@ -1918,15 +2129,15 @@ export function CourseExerciseQcmDoubleMode({
               </button>
 
               <nav className="flex items-center gap-1.5 text-xs font-semibold text-[#71809A] dark:text-[#91a9c8]">
-                <button type="button" onClick={() => setCurrentPage('matieres')} className="hover:text-[#3978F6]">
+                <button type="button" onClick={() => navigateToSectionPage('matieres')} className="hover:text-[#3978F6]">
                   Niveau {selectedLevel === 'sup' ? 'SUP' : 'SPÉ'}
                 </button>
                 <CaretRight size={12} weight="bold" />
-                <button type="button" onClick={() => setCurrentPage('courses')} className="hover:text-[#3978F6]">
+                <button type="button" onClick={() => navigateToSectionPage('courses')} className="hover:text-[#3978F6]">
                   {currentSubject.name}
                 </button>
                 <CaretRight size={12} weight="bold" />
-                <button type="button" onClick={() => setCurrentPage('courses')} className="hover:text-[#3978F6]">
+                <button type="button" onClick={() => navigateToSectionPage('courses')} className="hover:text-[#3978F6]">
                   Chapitre {currentCourse.chapterNumber}
                 </button>
                 <CaretRight size={12} weight="bold" />
@@ -2020,10 +2231,7 @@ export function CourseExerciseQcmDoubleMode({
               const exam = selectedConcoursExamItem ?? currentExam
               onReport({ ref: exam.id, title: exam.title })
             })}
-            onBack={() => {
-              setCurrentPage('concours_detail')
-              window.scrollTo({ top: 0, behavior: 'smooth' })
-            }}
+            onBack={() => navigateToSectionPage('concours_detail')}
           />
         </main>
       )}

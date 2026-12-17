@@ -1,0 +1,15 @@
+      if (!active && target.role === 'ADMIN' && await tx.user.count({ where: { role: 'ADMIN', deactivatedAt: null } }) <= 1) {
+        throw new HttpError(409, 'Au moins un compte administrateur doit rester actif.', 'LAST_ACTIVE_ADMIN')
+      }
+
+      const changedAt = new Date()
+      const user = await tx.user.update({
+        where: { id: userId },
+        data: active ? { deactivatedAt: null } : { deactivatedAt: changedAt, sessionVersion: { increment: 1 } },
+        include: withProfile,
+      })
+      if (!active) {
+        await tx.refreshToken.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: changedAt } })
+      }
+      return toPublicUser(user)
+    }, { isolationLevel: 'Serializable' })

@@ -1,0 +1,20 @@
+router.get('/users', requireUser('ADMIN'), async (req, res) => {
+  res.json(await users.listUsers(accountListSchema.parse(req.query)))
+})
+
+router.post('/users', requireUser('ADMIN'), async (req, res) => {
+  res.status(201).json(toPublicUser(await users.createAccount(createAccountSchema.parse(req.body))))
+})
+
+router.get('/users/:id', requireUser('ADMIN'), async (req, res) => {
+  res.json(await users.getUser(z.uuid().parse(req.params.id)))
+})
+
+router.patch('/users/:id', requireUser('ADMIN'), async (req, res) => {
+  res.json(await users.updateProfile(z.uuid().parse(req.params.id), updateAccountSchema.parse(req.body), false))
+})
+
+router.patch('/users/:id/status', requireUser('ADMIN'), async (req, res) => {
+  const { active } = accountStatusSchema.parse(req.body)
+  res.json(await users.setAccountStatus(z.uuid().parse(req.params.id), active, currentUser(req)))
+})

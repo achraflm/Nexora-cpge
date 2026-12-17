@@ -32,6 +32,7 @@ import { PochetteDocuments } from '@/components/PochetteDocuments'
 import { useSessionUser } from '@/components/SessionProvider'
 import { loadPochetteWorkspace, savePochetteWorkspace } from '@/lib/pochette-storage'
 import { groupPochettePages } from '@/lib/pochette-navigation'
+import { readSearchParams, updateUrlParams } from '@/lib/url-navigation'
 import type { SheetBlock } from '@/lib/pochette-flow'
 
 // --------------------------------------------------------------------------
@@ -572,8 +573,9 @@ export function PochettesWorkspace({ onBackToDashboard }: PochettesWorkspaceProp
     return matchesSubject && matchesSearch
   })
 
-  const selectPage = (pageId: string) => {
+  const selectPage = (pageId: string, syncUrl = true) => {
     setSelectedPageId(pageId)
+    if (syncUrl) updateUrlParams({ page: pageId || null }, { replace: true })
   }
 
   const openSheet = (pageId: string) => {
@@ -586,10 +588,35 @@ export function PochettesWorkspace({ onBackToDashboard }: PochettesWorkspaceProp
 
   const handleOpenFolder = (folderId: string) => {
     returnPosition.current = { folderId, scrollY: window.scrollY }
+    const firstPageId = pages.find(page => page.folderId === folderId)?.id ?? ''
     setSelectedFolderId(folderId)
-    selectPage(pages.find(page => page.folderId === folderId)?.id ?? '')
+    selectPage(firstPageId, false)
     setActiveView('workspace')
+    updateUrlParams({ folder: folderId, page: firstPageId || null })
   }
+
+  const handleBackToFolders = () => {
+    setActiveView('folders')
+    updateUrlParams({ folder: null, page: null })
+  }
+
+  useEffect(() => {
+    const syncFromUrl = () => {
+      const params = readSearchParams()
+      const folderParam = params.get('folder')
+      const pageParam = params.get('page')
+      if (folderParam) {
+        setSelectedFolderId(folderParam)
+        if (pageParam) setSelectedPageId(pageParam)
+        setActiveView('workspace')
+      } else {
+        setActiveView('folders')
+      }
+    }
+    syncFromUrl()
+    window.addEventListener('popstate', syncFromUrl)
+    return () => window.removeEventListener('popstate', syncFromUrl)
+  }, [])
 
   // Handle Create Folder
   const handleCreateFolder = (e: React.FormEvent) => {
@@ -745,12 +772,12 @@ export function PochettesWorkspace({ onBackToDashboard }: PochettesWorkspaceProp
             <div className="mx-auto max-w-7xl">
               <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
                 <div>
-                  <div className="flex items-center gap-2">
-                    <span className="rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="whitespace-nowrap rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400">
                       Espace Étudiant • Nexora CPGE
                     </span>
-                    <span className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-                      <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
+                    <span className="flex items-center gap-1.5 whitespace-nowrap text-xs text-slate-500 dark:text-slate-400">
+                      <span className="size-2 rounded-full bg-emerald-500" />
                       <span>Stockage dans ce navigateur</span>
                     </span>
                   </div>
@@ -897,7 +924,7 @@ export function PochettesWorkspace({ onBackToDashboard }: PochettesWorkspaceProp
         <section aria-label={activeFolder.title} className="flex-1 bg-slate-50 dark:bg-slate-950">
           <header className="border-b border-slate-200 bg-white dark:border-white/10 dark:bg-slate-900">
             <div className="mx-auto max-w-7xl space-y-4 px-4 py-5 sm:px-8 sm:py-7">
-              <button type="button" className="ui-button-secondary" onClick={() => setActiveView('folders')}>
+              <button type="button" className="ui-button-secondary" onClick={handleBackToFolders}>
                 <ArrowLeft size={16} aria-hidden="true" /> Mes pochettes
               </button>
               <div className="flex flex-wrap items-end justify-between gap-3">
